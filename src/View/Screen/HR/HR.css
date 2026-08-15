@@ -1,0 +1,210 @@
+.hr-container {
+  padding: 24px;
+}
+
+.hr-header {
+  margin-bottom: 24px;
+}
+
+.hr-header h1 {
+  font-size: 1.5rem;
+  color: var(--text-color, #111827);
+  margin: 0;
+}
+
+/* Date Filter Button Styles */
+.date-filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  padding: 10px 16px;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  color: var(--text-color, #111827);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  height: 42px; /* match dropdown height */
+}
+
+.date-filter-btn:hover {
+  background: var(--bg-hover, #f3f4f6);
+  border-color: #d1d5db;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.date-filter-btn svg {
+  color: #EF4444; /* Give the calendar icon a nice accent color */
+}
+
+body.dark-mode .date-filter-btn {
+  background: #1f2937;
+  border-color: #374151;
+  color: #f9fafb;
+}
+
+body.dark-mode .date-filter-btn:hover {
+  background: #374151;
+  border-color: #4b5563;
+}
+
+/* Tabs Navigation */
+.hr-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--card-bg, #ffffff);
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  margin-bottom: 24px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+
+.hr-tab-btn {
+  background: transparent;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-muted, #6b7280);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-family: var(--sans);
+}
+
+.hr-tab-btn:hover {
+  background: var(--bg-hover, #f3f4f6);
+  color: var(--text-color, #111827);
+}
+
+.hr-tab-btn.active {
+  background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+  color: white;
+  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+}
+
+/* Content Area */
+.hr-content-area {
+  background: var(--card-bg, #ffffff);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color, #e5e7eb);
+  min-height: 400px;
+}
+
+.hr-tab-content h2 {
+  font-size: 1.25rem;
+  color: var(--text-color, #111827);
+  margin-top: 0;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  padding-bottom: 12px;
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Grids & Cards inside Tabs */
+.hr-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.hr-card {
+  background: var(--bg-muted, #f9fafb);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hr-card h3 {
+  font-size: 1.05rem;
+  margin: 0 0 8px 0;
+  color: var(--text-color, #111827);
+}
+
+.hr-card p {
+  font-size: 0.9rem;
+  color: var(--text-muted, #6b7280);
+  margin: 0 0 16px 0;
+  flex-grow: 1;
+}
+
+/* Action Buttons inside Cards */
+.hr-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.hr-btn {
+  background: var(--text-color, #111827);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  font-family: var(--sans);
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.hr-btn:hover {
+  opacity: 0.9;
+}
+.hr-btn:active {
+  transform: scale(0.97);
+}
+
+.hr-btn.danger {
+  background: #EF4444;
+}
+
+.hr-btn.success {
+  background: #10B981;
+}
+
+.hr-btn.outline {
+  background: transparent;
+  color: var(--text-color, #111827);
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+.hr-btn.outline:hover {
+  background: var(--bg-hover, #f3f4f6);
+}
+
+@media (max-width: 768px) {
+  .hr-container {
+    padding: 16px;
+  }
+  .hr-tabs {
+    flex-wrap: nowrap;
+    padding: 8px;
+  }
+  .hr-tab-btn {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+  .hr-content-area {
+    padding: 16px;
+  }
+}

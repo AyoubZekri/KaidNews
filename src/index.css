@@ -1,0 +1,74 @@
+:root {
+  --text: #111827;
+  --text-h: #000000;
+  --bg: #E5E7EB; /* Darker light-mode background so white sidebar pops */
+  --border: #D1D5DB;
+  
+  --sans: 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --card-bg: #FFFFFF;
+
+  font: 16px/145% var(--sans);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.3s, color 0.3s;
+}
+
+body.dark-mode {
+  --text: #F8FAFC;
+  --text-h: #ffffff;
+  --bg: #0F172A; /* Beautiful Slate 900 for dark mode background */
+  --border: #334155; /* Slate 700 for borders */
+  --card-bg: #1E293B; /* Slate 800 for the sidebar card */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+input, button, textarea, select {
+  font-family: inherit;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  direction: rtl; /* Force RTL layout for Arabic app */
+}
+
+#root {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 20px 20px 20px;
+  overflow-y: auto;
+  background-color: var(--bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--heading);
+  margin-top: 0;
+}
+
+/* Responsive Main Content */
+@media (max-width: 1024px) {
+  .main-content {
+    padding: 5px 12px 12px 12px;
+  }
+}

@@ -1,0 +1,467 @@
+/* Base Container - Floating Design */
+.saidpar-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 10px);
+  /* Leave space top and bottom */
+  margin: 5px 5px 5px 0;
+  /* Margin for floating effect on RTL */
+  background-color: #FFFFFF;
+  /* AppColor.cardLight */
+  border-radius: 10px;
+  /* Pill-like rounded corners */
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+  /* Soft shadow */
+  font-family: 'Cairo', sans-serif;
+  /* overflow: hidden; removed to allow floating submenus */
+  border: 1px solid var(--border);
+}
+
+body.dark-mode .saidpar-container {
+  background-color: var(--card-bg);
+  border-color: var(--border);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.saidpar-container.open {
+  width: 260px;
+}
+
+.saidpar-container.closed {
+  width: 80px;
+}
+
+/* Header */
+.saidpar-header {
+  display: flex;
+  align-items: center;
+  padding: 24px 20px;
+  justify-content: space-between;
+}
+
+.saidpar-container.closed .saidpar-header {
+  justify-content: center;
+}
+
+.saidpar-logo-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 35px;
+  height: 35px;
+  background: linear-gradient(135deg, #B71C1C, #E53935);
+  color: white;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.saidpar-logo-text {
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: #111827;
+  white-space: nowrap;
+}
+
+body.dark-mode .saidpar-logo-text {
+  color: #F9FAFB;
+}
+
+.toggle-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #9CA3AF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.toggle-btn:hover {
+  background-color: #F3F4F6;
+  color: #111827;
+}
+
+body.dark-mode .toggle-btn:hover {
+  background-color: #374151;
+  color: #F9FAFB;
+}
+
+/* Search */
+.saidpar-search-container {
+  padding: 0 20px 20px 20px;
+}
+
+.search-input-wrapper {
+  display: flex;
+  align-items: center;
+  background-color: #F9FAFB;
+  border-radius: 12px;
+  padding: 10px 15px;
+  border: 1px solid #E5E7EB;
+  transition: all 0.2s;
+}
+
+body.dark-mode .search-input-wrapper {
+  background-color: #111827;
+  border-color: #374151;
+}
+
+.search-icon {
+  color: #9CA3AF;
+  flex-shrink: 0;
+}
+
+.search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  margin-right: 10px;
+  /* RTL spacing */
+  width: 100%;
+  color: #111827;
+}
+
+body.dark-mode .search-input {
+  color: #F9FAFB;
+}
+
+.saidpar-container.closed .saidpar-search-container {
+  padding: 0 15px 20px 15px;
+}
+
+.saidpar-container.closed .search-input-wrapper {
+  padding: 10px;
+  justify-content: center;
+}
+
+.saidpar-container.closed .search-input {
+  display: none;
+}
+
+/* Scrollable Content (Sections) */
+.saidpar-scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 20px;
+}
+
+/* Allow floating submenus to escape clipping when sidebar is closed */
+.saidpar-container.closed .saidpar-scrollable-content {
+  overflow: visible;
+}
+
+/* Hide scrollbar */
+.saidpar-scrollable-content::-webkit-scrollbar {
+  width: 0;
+}
+
+.menu-section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+  margin-top: 0;
+  font-weight: 700;
+}
+
+.section-divider {
+  height: 1px;
+  background-color: #E5E7EB;
+  margin: 15px 0;
+}
+
+body.dark-mode .section-divider {
+  background-color: #374151;
+}
+
+.saidpar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #6B7280;
+  gap: 14px;
+  position: relative;
+}
+
+body.dark-mode .menu-item {
+  color: #9CA3AF;
+}
+
+.menu-item:hover {
+  background-color: #F3F4F6;
+}
+
+body.dark-mode .menu-item:hover {
+  background-color: #374151;
+}
+
+.menu-item.active {
+  background-color: #FEE2E2;
+  /* Soft red bg */
+  color: #B71C1C;
+  /* Main red */
+  font-weight: 700;
+}
+
+body.dark-mode .menu-item.active {
+  background-color: rgba(248, 113, 113, 0.15);
+  color: #F87171;
+}
+
+.item-icon {
+  flex-shrink: 0;
+}
+
+.menu-label {
+  white-space: nowrap;
+  font-size: 0.95rem;
+}
+
+.saidpar-container.closed .menu-item {
+  justify-content: center;
+  padding: 14px;
+}
+
+.menu-item-wrapper {
+  position: relative;
+}
+
+/* Submenu / Dropdown */
+.dropdown-icon {
+  margin-right: auto;
+}
+
+.submenu-container {
+  display: flex;
+  flex-direction: column;
+  margin-right: 36px;
+  margin-top: 4px;
+  margin-bottom: 8px;
+  gap: 4px;
+  border-right: 2px solid var(--border);
+  padding-right: 12px;
+}
+
+.saidpar-container.closed .submenu-container {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: 65px; /* Sidebar width is ~80px minus padding */
+  width: 180px;
+  background-color: #FFFFFF;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-radius: 8px;
+  z-index: 100;
+  padding: 8px;
+  margin: 0; /* Override margin-right and border-right */
+  border-right: 1px solid var(--border);
+}
+
+.saidpar-container.closed .submenu-container.force-open {
+  display: flex;
+}
+
+body.dark-mode .saidpar-container.closed .submenu-container {
+  background-color: #1F293B; /* var(--card-bg) for dark mode */
+  border-color: #374151;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #6B7280;
+  transition: all 0.2s;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+body.dark-mode .submenu-item {
+  color: #9CA3AF;
+}
+
+.submenu-item:hover {
+  background-color: #F3F4F6;
+  color: #111827;
+}
+
+body.dark-mode .submenu-item:hover {
+  background-color: #374151;
+  color: #F9FAFB;
+}
+
+.submenu-item.active {
+  color: #B71C1C;
+  font-weight: bold;
+}
+
+body.dark-mode .submenu-item.active {
+  color: #F87171;
+}
+
+.submenu-dot {
+  flex-shrink: 0;
+}
+
+/* Theme Toggle Footer */
+.saidpar-footer {
+  padding: 20px;
+  border-top: 1px solid #E5E7EB;
+  margin-top: auto;
+}
+
+body.dark-mode .saidpar-footer {
+  border-color: #374151;
+}
+
+.theme-toggle-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.active-theme-icon {
+  color: #F59E0B;
+  /* Sun / Orange */
+}
+
+body.dark-mode .active-theme-icon {
+  color: #60A5FA;
+  /* Moon / Blue */
+}
+
+.inactive-theme-icon {
+  color: #D1D5DB;
+}
+
+body.dark-mode .inactive-theme-icon {
+  color: #4B5563;
+}
+
+.toggle-switch {
+  width: 48px;
+  height: 24px;
+  background-color: #E5E7EB;
+  border-radius: 20px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+body.dark-mode .toggle-switch {
+  background-color: #4B5563;
+}
+
+.switch-knob {
+  width: 18px;
+  height: 18px;
+  background-color: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 3px;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.switch-knob.light {
+  transform: translateX(3px);
+  /* RTL so right side is off? No, standard is start left */
+  /* Adjusting for RTL - usually starts right */
+  right: 3px;
+}
+
+.switch-knob.dark {
+  right: calc(100% - 21px);
+  /* moves left */
+}
+
+.toggle-btn-small {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #6B7280;
+  padding: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+body.dark-mode .toggle-btn-small {
+  color: #9CA3AF;
+}
+
+/* --- Mobile Responsive Layout --- */
+
+/* Mobile Backdrop Overlay */
+.mobile-backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .mobile-backdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 40;
+    backdrop-filter: blur(2px);
+  }
+
+  .saidpar-container {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100vh;
+    margin: 0;
+    border-radius: 0;
+    z-index: 50;
+    transform: translateX(100%);
+    width: 280px !important;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .saidpar-container.mobile-open {
+    transform: translateX(0);
+  }
+
+  /* Hide normal toggle button on mobile */
+  .toggle-btn {
+    display: none;
+  }
+}
