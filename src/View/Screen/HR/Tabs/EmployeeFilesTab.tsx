@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, X, Paperclip, FileText, Eye } from 'lucide-react';
 import './EmployeeFilesTab.css'; // We will create this
 
@@ -10,6 +11,7 @@ interface EmployeeFile {
 }
 
 export const EmployeeFilesTab: React.FC = () => {
+  const { t } = useTranslation();
   const [files, setFiles] = useState<EmployeeFile[]>([
     {
       id: '1',
@@ -23,7 +25,7 @@ export const EmployeeFilesTab: React.FC = () => {
 
   const handleAddSubmit = () => {
     if (!newFile.name || !newFile.documentName) {
-      alert('يرجى إدخال اسم الملف واختيار الوثيقة.');
+      alert(t('hr_files.fill_required'));
       return;
     }
     
@@ -42,10 +44,10 @@ export const EmployeeFilesTab: React.FC = () => {
   return (
     <div className="files-container fade-in">
       <div className="files-header">
-        <h2>ملفات العمال</h2>
+        <h2>{t('hr_files.title')}</h2>
         <button className="btn-add-file" onClick={() => setIsAddDialogOpen(true)}>
           <Plus size={18} />
-          إضافة ملف جديد
+          {t('hr_files.add_file')}
         </button>
       </div>
 
@@ -57,22 +59,22 @@ export const EmployeeFilesTab: React.FC = () => {
             </div>
             <div className="file-card-content">
               <h3>{file.name}</h3>
-              <p className="file-date">تاريخ الإضافة: {file.dateAdded}</p>
+              <p className="file-date">{t('hr_files.date_added')} {file.dateAdded}</p>
             </div>
             <div className="file-card-actions">
               <button 
                 className="btn-view-doc" 
-                onClick={() => alert(`عرض الوثيقة: ${file.documentName}`)}
+                onClick={() => alert(`${t('hr_files.view_doc')}: ${file.documentName}`)}
               >
                 <Eye size={16} />
-                عرض الوثيقة
+                {t('hr_files.view_doc')}
               </button>
             </div>
           </div>
         ))}
         {files.length === 0 && (
           <div className="no-files-message">
-            لا توجد ملفات حالياً
+            {t('hr_files.no_files')}
           </div>
         )}
       </div>
@@ -81,7 +83,7 @@ export const EmployeeFilesTab: React.FC = () => {
         <div className="file-dialog-overlay" onClick={() => setIsAddDialogOpen(false)}>
           <div className="file-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="file-dialog-header">
-              <h3>إضافة ملف جديد</h3>
+              <h3>{t('hr_files.add_file')}</h3>
               <button className="close-btn" onClick={() => setIsAddDialogOpen(false)}>
                 <X size={20} />
               </button>
@@ -89,17 +91,17 @@ export const EmployeeFilesTab: React.FC = () => {
             
             <div className="file-dialog-form">
               <div className="form-group">
-                <label>اسم الملف</label>
+                <label>{t('hr_files.file_name')}</label>
                 <input 
                   type="text" 
                   value={newFile.name}
                   onChange={e => setNewFile({ ...newFile, name: e.target.value })}
-                  placeholder="مثال: شهادة ميلاد، عقد عمل..."
+                  placeholder={t('hr_files.file_name_placeholder')}
                 />
               </div>
 
               <div className="form-group file-upload-wrapper">
-                <label>الوثيقة</label>
+                <label>{t('hr_files.document')}</label>
                 <div className="custom-file-upload">
                   <input 
                     type="file" 
@@ -116,14 +118,14 @@ export const EmployeeFilesTab: React.FC = () => {
                   />
                   <label htmlFor="doc-upload" className="file-upload-label">
                     <Paperclip size={18} />
-                    <span>{newFile.documentName ? newFile.documentName : 'اضغط لاختيار الوثيقة...'}</span>
+                    <span>{newFile.documentName ? newFile.documentName : t('hr_files.choose_doc')}</span>
                   </label>
                 </div>
               </div>
               
               <div className="file-dialog-actions">
-                <button className="btn-cancel" onClick={() => setIsAddDialogOpen(false)}>إلغاء</button>
-                <button className="btn-submit" onClick={handleAddSubmit}>حفظ الملف</button>
+                <button className="btn-cancel" onClick={() => setIsAddDialogOpen(false)}>{t('hr_files.cancel')}</button>
+                <button className="btn-submit" onClick={handleAddSubmit}>{t('hr_files.save_file')}</button>
               </div>
             </div>
           </div>

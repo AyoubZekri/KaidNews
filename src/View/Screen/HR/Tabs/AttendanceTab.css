@@ -1,0 +1,354 @@
+.attendance-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header & Filter */
+.attendance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  padding-bottom: 16px;
+}
+
+.attendance-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--text-color, #111827);
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+body.dark-mode .attendance-header h2 {
+  color: #f9fafb;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-group label {
+  font-weight: 600;
+  color: var(--text-muted, #6b7280);
+}
+
+body.dark-mode .filter-group label {
+  color: #9ca3af;
+}
+
+/* Table */
+.attendance-table-wrapper {
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+body.dark-mode .attendance-table-wrapper {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.attendance-table th,
+.attendance-table td {
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+body.dark-mode .attendance-table th,
+body.dark-mode .attendance-table td {
+  border-bottom-color: #374151;
+}
+
+.attendance-table th {
+  background: var(--bg-muted, #f9fafb);
+  font-weight: 600;
+  color: var(--text-muted, #4b5563);
+}
+
+body.dark-mode .attendance-table th {
+  background: #111827;
+  color: #9ca3af;
+}
+
+.attendance-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.attendance-table tbody tr:hover {
+  background: var(--bg-hover, #f3f4f6);
+}
+
+body.dark-mode .attendance-table tbody tr:hover {
+  background: #374151;
+}
+
+/* Type Badge */
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.type-badge.absence {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.type-badge.delay {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+}
+
+/* Details Cell */
+.details-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.details-date {
+  font-size: 0.9rem;
+  color: var(--text-color, #111827);
+  font-weight: 500;
+}
+
+body.dark-mode .details-date {
+  color: #f9fafb;
+}
+
+.details-duration {
+  font-size: 0.85rem;
+  color: var(--text-muted, #6b7280);
+}
+
+body.dark-mode .details-duration {
+  color: #9ca3af;
+}
+
+/* Status Badge */
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-badge.justified {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+.status-badge.unjustified {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.status-badge.pending {
+  background: rgba(107, 114, 128, 0.1);
+  color: #6b7280;
+}
+
+/* Actions */
+.actions-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 8px;
+  padding: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--sans);
+}
+
+.action-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.action-btn:active {
+  transform: translateY(0);
+}
+
+.action-btn.request {
+  background: #3b82f6;
+  color: white;
+}
+
+.action-btn.view {
+  background: #6366f1;
+  color: white;
+}
+
+.action-btn.approve {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+.action-btn.approve:hover {
+  background: #10b981;
+  color: white;
+}
+
+.action-btn.reject {
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+.action-btn.reject:hover {
+  background: #ef4444;
+  color: white;
+}
+
+/* Justification Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5); /* Semi-transparent overlay, requested differently? Ah, previously they said "مديرش الشفافة خلف ديالوغ" (don't put dark overlay). I'll use a very light blur or light overlay instead, or no background */
+  background: transparent;
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: var(--card-bg, #ffffff);
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--border-color, #e5e7eb);
+  display: flex;
+  flex-direction: column;
+}
+
+body.dark-mode .modal-content {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.modal-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+body.dark-mode .modal-header {
+  border-bottom-color: #374151;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--text-color, #111827);
+}
+
+body.dark-mode .modal-header h3 {
+  color: #f9fafb;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted, #6b7280);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.close-btn:hover {
+  background: var(--bg-muted, #f3f4f6);
+  color: var(--text-color, #111827);
+}
+
+body.dark-mode .close-btn:hover {
+  background: #374151;
+  color: #f9fafb;
+}
+
+.modal-body {
+  padding: 20px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.justification-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text-color, #111827);
+  background: var(--bg-muted, #f9fafb);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+
+body.dark-mode .justification-text {
+  color: #d1d5db;
+  background: #111827;
+  border-color: #374151;
+}
+
+.document-view {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(59, 130, 246, 0.05);
+  border: 1px dashed #3b82f6;
+  border-radius: 8px;
+  color: #3b82f6;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.document-view:hover {
+  background: rgba(59, 130, 246, 0.1);
+}
+
+.modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-color, #e5e7eb);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+body.dark-mode .modal-footer {
+  border-top-color: #374151;
+}

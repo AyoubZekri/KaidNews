@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus, X, AlertTriangle, Award, ShieldAlert, FileText, CheckCircle } from 'lucide-react';
 import { CustomDropdown } from '../../../widget/CustomDropdown';
-import { useUsersController } from '../../UserManagement/Users/UsersController';
+import { useUsersController } from '../../UsersManagement/Users/UsersController';
 import './DisciplineTab.css';
 
 interface DisciplineRecord {
@@ -13,6 +14,7 @@ interface DisciplineRecord {
 }
 
 export const DisciplineTab: React.FC = () => {
+  const { t } = useTranslation();
   const { users } = useUsersController();
   const [records, setRecords] = useState<DisciplineRecord[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -34,25 +36,25 @@ export const DisciplineTab: React.FC = () => {
 
   const handleAddSubmit = () => {
     if (!employeeId) {
-      alert('يرجى اختيار الموظف');
+      alert(t('hr_discipline.select_employee_err'));
       return;
     }
 
     const employee = users.find(u => u.id === employeeId);
-    const employeeName = employee ? `${employee.firstName} ${employee.lastName}` : 'موظف';
+    const employeeName = employee ? `${employee.firstName} ${employee.lastName}` : t('hr_discipline.employee');
 
     let details: any = {};
     if (actionType === 'penalty') {
-      if (!penaltyType) return alert('يرجى اختيار نوع العقوبة');
-      if (penaltyType === 'deduction' && !deductionAmount) return alert('يرجى إدخال قيمة الخصم');
+      if (!penaltyType) return alert(t('hr_discipline.select_penalty_err'));
+      if (penaltyType === 'deduction' && !deductionAmount) return alert(t('hr_discipline.deduction_amount_err'));
       details = { penaltyType, deductionAmount: penaltyType === 'deduction' ? deductionAmount : null };
     } else if (actionType === 'warning') {
-      if (!warningDesc) return alert('يرجى إدخال وصف الإنذار');
+      if (!warningDesc) return alert(t('hr_discipline.warning_desc_err'));
       details = { warningDesc };
     } else if (actionType === 'discipline') {
-      if (!disciplineName) return alert('يرجى إدخال اسم الإنضباط');
+      if (!disciplineName) return alert(t('hr_discipline.discipline_name_err'));
       if (hasReward) {
-        if (!rewardAmount) return alert('يرجى إدخال القيمة');
+        if (!rewardAmount) return alert(t('hr_discipline.value_err'));
         details = { disciplineName, hasReward: true, rewardType, rewardAmount };
       } else {
         details = { disciplineName, hasReward: false };
@@ -89,30 +91,30 @@ export const DisciplineTab: React.FC = () => {
       case 'penalty':
         return {
           icon: <ShieldAlert size={20} color="#ef4444" />,
-          title: 'عقوبة',
+          title: t('hr_discipline.penalty'),
           colorClass: 'penalty',
           desc: record.details.penaltyType === 'deduction' 
-            ? `خصم: ${record.details.deductionAmount}`
-            : 'زيادة ساعات'
+            ? `${t('hr_discipline.deduction')}: ${record.details.deductionAmount}`
+            : t('hr_discipline.extra_hours')
         };
       case 'warning':
         return {
           icon: <AlertTriangle size={20} color="#f59e0b" />,
-          title: 'إنذار',
+          title: t('hr_discipline.warning'),
           colorClass: 'warning',
           desc: record.details.warningDesc
         };
       case 'discipline':
         return {
           icon: record.details.hasReward ? <Award size={20} color="#10b981" /> : <CheckCircle size={20} color="#3b82f6" />,
-          title: record.details.hasReward ? 'إنضباط ومكافئة' : 'إنضباط',
+          title: record.details.hasReward ? t('hr_discipline.reward_action') : t('hr_discipline.discipline'),
           colorClass: record.details.hasReward ? 'reward' : 'discipline',
           desc: (
             <div>
               <strong>{record.details.disciplineName}</strong>
               {record.details.hasReward && (
                 <div style={{ marginTop: '8px', padding: '6px', background: 'rgba(16, 185, 129, 0.1)', borderRadius: '6px', color: '#059669', fontSize: '0.9rem' }}>
-                  مكافئة: {record.details.rewardType === 'financial' ? 'مبلغ مالي' : 'أخرى'} - {record.details.rewardAmount}
+                  {t('hr_discipline.reward')} {record.details.rewardType === 'financial' ? t('hr_discipline.financial') : t('hr_discipline.other')} - {record.details.rewardAmount}
                 </div>
               )}
             </div>
@@ -132,23 +134,23 @@ export const DisciplineTab: React.FC = () => {
   return (
     <div className="disc-container fade-in">
       <div className="disc-header">
-        <h2>الانضباط والعقوبات والمكافآت</h2>
+        <h2>{t('hr_discipline.title')}</h2>
         <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
           <div style={{ width: '200px', zIndex: 10 }}>
             <CustomDropdown
               value={filterType}
               onChange={(v) => setFilterType(v as any)}
               options={[
-                { value: 'all', label: 'تصفية: الكل' },
-                { value: 'penalty', label: 'عقوبات فقط' },
-                { value: 'warning', label: 'إنذارات فقط' },
-                { value: 'discipline', label: 'إنضباط ومكافآت' }
+                { value: 'all', label: t('hr_discipline.filter_all') },
+                { value: 'penalty', label: t('hr_discipline.penalties_only') },
+                { value: 'warning', label: t('hr_discipline.warnings_only') },
+                { value: 'discipline', label: t('hr_discipline.disciplines_only') }
               ]}
             />
           </div>
           <button className="btn-add-disc" onClick={() => setIsAddDialogOpen(true)}>
             <Plus size={18} />
-            إضافة إجراء جديد
+            {t('hr_discipline.add_action')}
           </button>
         </div>
       </div>
@@ -157,21 +159,21 @@ export const DisciplineTab: React.FC = () => {
         <div className="stat-card penalty" onClick={() => setFilterType(filterType === 'penalty' ? 'all' : 'penalty')}>
           <div className="stat-icon"><ShieldAlert size={24} /></div>
           <div className="stat-info">
-            <h4>عقوبات</h4>
+            <h4>{t('hr_discipline.penalties')}</h4>
             <span className="stat-count">{stats.penalty}</span>
           </div>
         </div>
         <div className="stat-card warning" onClick={() => setFilterType(filterType === 'warning' ? 'all' : 'warning')}>
           <div className="stat-icon"><AlertTriangle size={24} /></div>
           <div className="stat-info">
-            <h4>إنذارات</h4>
+            <h4>{t('hr_discipline.warnings')}</h4>
             <span className="stat-count">{stats.warning}</span>
           </div>
         </div>
         <div className="stat-card discipline" onClick={() => setFilterType(filterType === 'discipline' ? 'all' : 'discipline')}>
           <div className="stat-icon"><CheckCircle size={24} /></div>
           <div className="stat-info">
-            <h4>إنضباط ومكافآت</h4>
+            <h4>{t('hr_discipline.disciplines')}</h4>
             <span className="stat-count">{stats.discipline}</span>
           </div>
         </div>
@@ -205,7 +207,7 @@ export const DisciplineTab: React.FC = () => {
         })}
         {filteredRecords.length === 0 && (
           <div className="no-records">
-            لا توجد سجلات مطابقة للفلتر الحالي
+            {t('hr_discipline.no_records')}
           </div>
         )}
       </div>
@@ -214,7 +216,7 @@ export const DisciplineTab: React.FC = () => {
         <div className="disc-dialog-overlay" onClick={() => setIsAddDialogOpen(false)}>
           <div className="disc-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="disc-dialog-header">
-              <h3>إضافة إجراء جديد</h3>
+              <h3>{t('hr_discipline.add_action')}</h3>
               <button className="close-btn" onClick={() => setIsAddDialogOpen(false)}>
                 <X size={20} />
               </button>
@@ -223,30 +225,30 @@ export const DisciplineTab: React.FC = () => {
             <div className="disc-dialog-form">
               <div className="form-group" style={{ zIndex: 60 }}>
                 <CustomDropdown
-                  label="الموظف"
+                  label={t('hr_discipline.employee')}
                   value={employeeId}
                   onChange={setEmployeeId}
                   options={[
-                    { value: '', label: 'اختر الموظف...' },
+                    { value: '', label: t('hr_discipline.choose_employee') },
                     ...users.map(u => ({ value: u.id, label: `${u.firstName} ${u.lastName}` }))
                   ]}
                 />
               </div>
 
               <div className="form-group">
-                <label>نوع الإجراء</label>
+                <label>{t('hr_discipline.action_type')}</label>
                 <div className="action-type-selector">
                   <label className={`type-btn ${actionType === 'penalty' ? 'active penalty' : ''}`}>
                     <input type="radio" name="actionType" checked={actionType === 'penalty'} onChange={() => setActionType('penalty')} />
-                    عقوبة
+                    {t('hr_discipline.penalty')}
                   </label>
                   <label className={`type-btn ${actionType === 'warning' ? 'active warning' : ''}`}>
                     <input type="radio" name="actionType" checked={actionType === 'warning'} onChange={() => setActionType('warning')} />
-                    إنذار
+                    {t('hr_discipline.warning')}
                   </label>
                   <label className={`type-btn ${actionType === 'discipline' ? 'active discipline' : ''}`}>
                     <input type="radio" name="actionType" checked={actionType === 'discipline'} onChange={() => setActionType('discipline')} />
-                    إنضباط
+                    {t('hr_discipline.discipline')}
                   </label>
                 </div>
               </div>
@@ -256,23 +258,23 @@ export const DisciplineTab: React.FC = () => {
                 <div className="conditional-fields">
                   <div className="form-group" style={{ zIndex: 50 }}>
                     <CustomDropdown
-                      label="نوع العقوبة"
+                      label={t('hr_discipline.penalty_type')}
                       value={penaltyType}
                       onChange={setPenaltyType}
                       options={[
-                        { value: 'deduction', label: 'خصم' },
-                        { value: 'extra_hours', label: 'زيادة ساعات' }
+                        { value: 'deduction', label: t('hr_discipline.deduction') },
+                        { value: 'extra_hours', label: t('hr_discipline.extra_hours') }
                       ]}
                     />
                   </div>
                   {penaltyType === 'deduction' && (
                     <div className="form-group">
-                      <label>قيمة الخصم</label>
+                      <label>{t('hr_discipline.deduction_value')}</label>
                       <input 
                         type="text" 
                         value={deductionAmount} 
                         onChange={e => setDeductionAmount(e.target.value)} 
-                        placeholder="مثال: 500"
+                        placeholder={t('hr_discipline.deduction_placeholder')}
                       />
                     </div>
                   )}
@@ -283,12 +285,12 @@ export const DisciplineTab: React.FC = () => {
               {actionType === 'warning' && (
                 <div className="conditional-fields">
                   <div className="form-group">
-                    <label>وصف الإنذار</label>
+                    <label>{t('hr_discipline.warning_desc')}</label>
                     <textarea 
                       rows={3} 
                       value={warningDesc} 
                       onChange={e => setWarningDesc(e.target.value)}
-                      placeholder="اكتب تفاصيل الإنذار..."
+                      placeholder={t('hr_discipline.warning_placeholder')}
                     />
                   </div>
                 </div>
@@ -298,12 +300,12 @@ export const DisciplineTab: React.FC = () => {
               {actionType === 'discipline' && (
                 <div className="conditional-fields">
                   <div className="form-group">
-                    <label>اسم الإنضباط</label>
+                    <label>{t('hr_discipline.discipline_name')}</label>
                     <input 
                       type="text" 
                       value={disciplineName} 
                       onChange={e => setDisciplineName(e.target.value)}
-                      placeholder="مثال: التزام بمواعيد الحضور، أداء متميز..."
+                      placeholder={t('hr_discipline.discipline_placeholder')}
                     />
                   </div>
 
@@ -315,7 +317,7 @@ export const DisciplineTab: React.FC = () => {
                         onChange={e => setHasReward(e.target.checked)} 
                         style={{ width: '16px', height: '16px' }}
                       />
-                      إرفاق مكافئة مع هذا الإنضباط
+                      {t('hr_discipline.attach_reward')}
                     </label>
                   </div>
                   
@@ -323,22 +325,22 @@ export const DisciplineTab: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginTop: '4px', padding: '12px', background: 'var(--bg-muted, #f8fafc)', borderRadius: '8px', border: '1px solid var(--border, #e2e8f0)' }}>
                       <div className="form-group" style={{ zIndex: 40 }}>
                         <CustomDropdown
-                          label="نوع المكافئة"
+                          label={t('hr_discipline.reward_type')}
                           value={rewardType}
                           onChange={setRewardType}
                           options={[
-                            { value: 'financial', label: 'مبلغ مالي' },
-                            { value: 'other', label: 'أخرى' }
+                            { value: 'financial', label: t('hr_discipline.financial') },
+                            { value: 'other', label: t('hr_discipline.other') }
                           ]}
                         />
                       </div>
                       <div className="form-group">
-                        <label>القيمة</label>
+                        <label>{t('hr_discipline.value')}</label>
                         <input 
                           type="text" 
                           value={rewardAmount} 
                           onChange={e => setRewardAmount(e.target.value)}
-                          placeholder="مثال: 1000"
+                          placeholder={t('hr_discipline.value_placeholder')}
                         />
                       </div>
                     </div>
@@ -347,8 +349,8 @@ export const DisciplineTab: React.FC = () => {
               )}
 
               <div className="disc-dialog-actions">
-                <button className="btn-cancel" onClick={() => setIsAddDialogOpen(false)}>إلغاء</button>
-                <button className="btn-submit" onClick={handleAddSubmit}>حفظ الإجراء</button>
+                <button className="btn-cancel" onClick={() => setIsAddDialogOpen(false)}>{t('hr_discipline.cancel')}</button>
+                <button className="btn-submit" onClick={handleAddSubmit}>{t('hr_discipline.save_action')}</button>
               </div>
             </div>
           </div>

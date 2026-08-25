@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CalendarX, Clock, Award, ShieldCheck, User } from 'lucide-react';
-import { useUsersController } from '../../UserManagement/Users/UsersController';
+import { useUsersController } from '../../UsersManagement/Users/UsersController';
 import './EvaluationTab.css';
 
 interface EvaluationTabProps {
@@ -11,6 +12,7 @@ interface EvaluationTabProps {
 
 export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, startDate, endDate }) => {
   const { users } = useUsersController();
+  const { t } = useTranslation();
 
   // Mock calculation logic for the evaluation
   const evaluationData = useMemo(() => {
@@ -49,8 +51,8 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
   }, [selectedEmployee, startDate, endDate]);
 
   const employeeName = selectedEmployee === 'all' 
-    ? 'كل الموظفين' 
-    : (users.find(u => u.id === selectedEmployee)?.firstName + ' ' + users.find(u => u.id === selectedEmployee)?.lastName || 'موظف غير معروف');
+    ? t('hr_eval.all') 
+    : (users.find(u => u.id === selectedEmployee)?.firstName + ' ' + users.find(u => u.id === selectedEmployee)?.lastName || t('hr_eval.unknown_employee'));
 
   const getScoreColor = (score: number) => {
     if (score >= 90) return '#10b981'; // Green
@@ -63,7 +65,7 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
   return (
     <div className="eval-container fade-in">
       <div className="eval-header">
-        <h2>تقييم الأداء والانضباط</h2>
+        <h2>{t('hr_eval.title')}</h2>
         <div className="eval-context">
           <div className="eval-badge">
             <User size={16} />
@@ -71,7 +73,7 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
           </div>
           {(startDate || endDate) && (
             <div className="eval-badge date-badge">
-              الفترة: {startDate || 'الكل'} إلى {endDate || 'الكل'}
+              {t('hr_eval.period')} {startDate || t('hr_eval.all')} {t('hr.to')} {endDate || t('hr_eval.all')}
             </div>
           )}
         </div>
@@ -84,9 +86,9 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
             <CalendarX size={28} />
           </div>
           <div className="kpi-details">
-            <h3>عدد أيام الغياب</h3>
-            <div className="kpi-value">{evaluationData.absences} <span className="kpi-unit">أيام</span></div>
-            <p className="kpi-desc">إجمالي أيام الغياب خلال الفترة</p>
+            <h3>{t('hr_eval.absences')}</h3>
+            <div className="kpi-value">{evaluationData.absences} <span className="kpi-unit">{t('hr_eval.days')}</span></div>
+            <p className="kpi-desc">{t('hr_eval.absences_desc')}</p>
           </div>
         </div>
 
@@ -96,9 +98,9 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
             <Clock size={28} />
           </div>
           <div className="kpi-details">
-            <h3>التأخر</h3>
-            <div className="kpi-value">{evaluationData.delayHours} <span className="kpi-unit">ساعات</span></div>
-            <p className="kpi-desc">إجمالي ساعات التأخر عن العمل</p>
+            <h3>{t('hr_eval.delays')}</h3>
+            <div className="kpi-value">{evaluationData.delayHours} <span className="kpi-unit">{t('hr_eval.hours')}</span></div>
+            <p className="kpi-desc">{t('hr_eval.delays_desc')}</p>
           </div>
         </div>
 
@@ -108,9 +110,9 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
             <Award size={28} />
           </div>
           <div className="kpi-details">
-            <h3>المكافآت</h3>
-            <div className="kpi-value">{evaluationData.rewards} <span className="kpi-unit">مكافأة</span></div>
-            <p className="kpi-desc">المكافآت وحسن السيرة الممنوحة</p>
+            <h3>{t('hr_eval.rewards')}</h3>
+            <div className="kpi-value">{evaluationData.rewards} <span className="kpi-unit">{t('hr_eval.reward')}</span></div>
+            <p className="kpi-desc">{t('hr_eval.rewards_desc')}</p>
           </div>
         </div>
 
@@ -120,24 +122,24 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
             <ShieldCheck size={28} />
           </div>
           <div className="kpi-details">
-            <h3>مؤشر الانضباط</h3>
+            <h3>{t('hr_eval.discipline_index')}</h3>
             <div className="kpi-value" style={{ color: scoreColor }}>
               {evaluationData.disciplineScore}%
             </div>
             <div className="score-bar-bg">
               <div className="score-bar-fill" style={{ width: `${evaluationData.disciplineScore}%`, backgroundColor: scoreColor }}></div>
             </div>
-            <p className="kpi-desc">التقييم مبني على الغياب، التأخر والمكافآت</p>
+            <p className="kpi-desc">{t('hr_eval.discipline_desc')}</p>
           </div>
         </div>
       </div>
 
       <div className="eval-summary">
-        <h3>ملخص التقييم العام</h3>
+        <h3>{t('hr_eval.summary_title')}</h3>
         <p>
-          {evaluationData.disciplineScore >= 90 && 'أداء ممتاز وانضباط عالي، استمر على هذا المنوال.'}
-          {evaluationData.disciplineScore >= 70 && evaluationData.disciplineScore < 90 && 'أداء جيد جداً، لكن يوجد بعض التأخيرات أو الغيابات التي يمكن تحسينها.'}
-          {evaluationData.disciplineScore < 70 && 'تقييم منخفض نتيجة لكثرة الغيابات أو التأخرات. يتطلب الأمر تحسين الالتزام.'}
+          {evaluationData.disciplineScore >= 90 && t('hr_eval.excellent')}
+          {evaluationData.disciplineScore >= 70 && evaluationData.disciplineScore < 90 && t('hr_eval.good')}
+          {evaluationData.disciplineScore < 70 && t('hr_eval.low')}
         </p>
       </div>
     </div>

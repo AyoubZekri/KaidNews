@@ -30,7 +30,7 @@
   content: '';
   position: absolute;
   bottom: -13px;
-  right: 0;
+  inset-inline-end: 0;
   width: 40px;
   height: 3px;
   background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
@@ -39,6 +39,26 @@
 
 body.dark-mode .leaves-header h2 {
   color: #f9fafb;
+}
+
+.btn-add-leave {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+  transition: all 0.3s ease;
+}
+
+.btn-add-leave:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
 }
 
 .leaves-grid {
@@ -320,8 +340,8 @@ body.dark-mode .leave-btn.print:hover {
 .leave-dialog-overlay {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   bottom: 0;
   background-color: transparent;
   display: flex;

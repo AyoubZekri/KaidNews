@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLeavesTabController } from './LeavesTabController';
 import { Plus, Check, X, FileText, Printer, Paperclip, Calendar } from 'lucide-react';
 import { CustomDropdown } from '../../../widget/CustomDropdown';
 import './LeavesTab.css';
 
 export const LeavesTab: React.FC = () => {
+  const { t } = useTranslation();
   const {
     requests,
     users,
@@ -28,7 +30,7 @@ export const LeavesTab: React.FC = () => {
     const submitEndDate = isSingle ? newReq.startDate : newReq.endDate;
     
     if (!newReq.startDate || (!isSingle && !newReq.endDate) || !newReq.reason) {
-      alert('يرجى تعبئة جميع الحقول المطلوبة.');
+      alert(t('hr_leaves.fill_required'));
       return;
     }
     
@@ -44,9 +46,9 @@ export const LeavesTab: React.FC = () => {
 
   const renderStatus = (status: string) => {
     switch (status) {
-      case 'pending': return <span className="leave-status pending">قيد المراجعة</span>;
-      case 'approved': return <span className="leave-status approved">تمت الموافقة</span>;
-      case 'rejected': return <span className="leave-status rejected">مرفوض</span>;
+      case 'pending': return <span className="leave-status pending">{t('hr_leaves.pending')}</span>;
+      case 'approved': return <span className="leave-status approved">{t('hr_leaves.approved')}</span>;
+      case 'rejected': return <span className="leave-status rejected">{t('hr_leaves.rejected')}</span>;
       default: return null;
     }
   };
@@ -54,10 +56,10 @@ export const LeavesTab: React.FC = () => {
   return (
     <div className="leaves-container fade-in">
       <div className="leaves-header">
-        <h2>طلبات العطل</h2>
-        <button className="hr-btn" onClick={() => setIsAddDialogOpen(true)}>
+        <h2>{t('hr_leaves.title')}</h2>
+        <button className="btn-add-leave" onClick={() => setIsAddDialogOpen(true)}>
           <Plus size={18} />
-          رفع طلب عطلة
+          {t('hr_leaves.add_leave_request')}
         </button>
       </div>
 
@@ -79,24 +81,24 @@ export const LeavesTab: React.FC = () => {
                 <Calendar size={16} />
                 <span>
                   {req.startDate === req.endDate 
-                    ? `يوم: ${req.startDate}`
-                    : `من ${req.startDate} إلى ${req.endDate}`
+                    ? `${t('hr_leaves.day')}: ${req.startDate}`
+                    : `${t('hr_leaves.from')} ${req.startDate} ${t('hr.to')} ${req.endDate}`
                   }
                 </span>
               </div>
               
               <div className="leave-reason">
-                <strong>السبب:</strong> {req.reason}
+                <strong>{t('hr_leaves.reason')}</strong> {req.reason}
               </div>
 
               {req.documentName && (
                 <div 
                   className="leave-document" 
-                  title="عرض المبرر"
-                  onClick={() => alert(`عرض المبرر: ${req.documentName}`)}
+                  title={t('hr_leaves.view_justification')}
+                  onClick={() => alert(`${t('hr_leaves.view_justification')}: ${req.documentName}`)}
                 >
                   <Paperclip size={14} />
-                  مبرر
+                  {t('hr_leaves.justification')}
                 </div>
               )}
             </div>
@@ -105,16 +107,16 @@ export const LeavesTab: React.FC = () => {
               {req.status === 'pending' && (
                 <>
                   <button className="leave-btn approve" onClick={() => updateStatus(req.id, 'approved')}>
-                    <Check size={18} /> موافقة
+                    <Check size={18} /> {t('hr_leaves.approve')}
                   </button>
                   <button className="leave-btn reject" onClick={() => updateStatus(req.id, 'rejected')}>
-                    <X size={18} /> رفض
+                    <X size={18} /> {t('hr_leaves.reject')}
                   </button>
                 </>
               )}
               {req.status === 'approved' && (
                 <button className="leave-btn print" onClick={() => printDocument(req)}>
-                  <Printer size={18} /> طباعة وثيقة العطلة
+                  <Printer size={18} /> {t('hr_leaves.print_doc')}
                 </button>
               )}
             </div>
@@ -122,7 +124,7 @@ export const LeavesTab: React.FC = () => {
         ))}
         {requests.length === 0 && (
           <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-            لا توجد طلبات عطل حالياً
+            {t('hr_leaves.no_requests')}
           </div>
         )}
       </div>
@@ -131,7 +133,7 @@ export const LeavesTab: React.FC = () => {
         <div className="leave-dialog-overlay" onClick={() => setIsAddDialogOpen(false)}>
           <div className="leave-dialog" onClick={(e) => e.stopPropagation()}>
             <div className="leave-dialog-header">
-              <h3>رفع طلب عطلة جديد</h3>
+              <h3>{t('hr_leaves.add_new_leave')}</h3>
               <button className="close-btn" onClick={() => setIsAddDialogOpen(false)}>
                 <X size={20} />
               </button>
@@ -147,7 +149,7 @@ export const LeavesTab: React.FC = () => {
                     onChange={() => setLeaveType('single')}
                     style={{ width: 'auto', margin: 0 }}
                   />
-                  يوم واحد
+                  {t('hr_leaves.one_day')}
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', margin: 0 }}>
                   <input 
@@ -157,13 +159,13 @@ export const LeavesTab: React.FC = () => {
                     onChange={() => setLeaveType('period')}
                     style={{ width: 'auto', margin: 0 }}
                   />
-                  فترة محددة
+                  {t('hr_leaves.specific_period')}
                 </label>
               </div>
 
               <div className="form-row">
                 <div className="form-group">
-                  <label>{leaveType === 'single' ? 'تاريخ العطلة' : 'تاريخ البداية'}</label>
+                  <label>{leaveType === 'single' ? t('hr_leaves.leave_date') : t('hr_leaves.start_date')}</label>
                   <input 
                     type="date" 
                     value={newReq.startDate}
@@ -173,7 +175,7 @@ export const LeavesTab: React.FC = () => {
 
                 {leaveType === 'period' && (
                   <div className="form-group">
-                    <label>تاريخ النهاية</label>
+                    <label>{t('hr_leaves.end_date')}</label>
                     <input 
                       type="date" 
                       value={newReq.endDate}
@@ -184,17 +186,17 @@ export const LeavesTab: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label>سبب العطلة</label>
+                <label>{t('hr_leaves.leave_reason')}</label>
                 <textarea 
                   rows={3}
                   value={newReq.reason}
                   onChange={e => setNewReq({ ...newReq, reason: e.target.value })}
-                  placeholder="اكتب سبب العطلة هنا..."
+                  placeholder={t('hr_leaves.reason_placeholder')}
                 />
               </div>
 
               <div className="form-group file-upload-wrapper">
-                <label>إرفاق مبرر (اختياري)</label>
+                <label>{t('hr_leaves.attach_justification')}</label>
                 <div className="custom-file-upload">
                   <input 
                     type="file" 
@@ -211,14 +213,14 @@ export const LeavesTab: React.FC = () => {
                   />
                   <label htmlFor="file-upload" className="file-upload-label">
                     <Paperclip size={18} />
-                    <span>{newReq.documentName ? newReq.documentName : 'اضغط لاختيار ملف المبرر...'}</span>
+                    <span>{newReq.documentName ? newReq.documentName : t('hr_leaves.choose_file')}</span>
                   </label>
                 </div>
               </div>
               
               <div className="leave-dialog-actions">
-                <button className="btn-cancel" onClick={() => setIsAddDialogOpen(false)}>إلغاء</button>
-                <button className="btn-submit" onClick={handleAddSubmit}>حفظ الطلب</button>
+                <button className="btn-cancel" onClick={() => setIsAddDialogOpen(false)}>{t('hr_leaves.cancel')}</button>
+                <button className="btn-submit" onClick={handleAddSubmit}>{t('hr_leaves.save_request')}</button>
               </div>
             </div>
           </div>

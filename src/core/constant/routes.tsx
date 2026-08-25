@@ -6,4 +6,6 @@ export class Approutes {
   static readonly Roles = "/roles";
   static readonly Users = "/users";
   static readonly HR = "/hr";
+  static readonly AdsRevenues = "/ads-revenues";
+  static readonly AdminDocs = "/admin-docs";
 }

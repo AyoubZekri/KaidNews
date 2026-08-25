@@ -1,6 +1,7 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { useHRController} from './HRController';
-import { useUsersController } from '../UserManagement/Users/UsersController';
+import { useUsersController } from '../UsersManagement/Users/UsersController';
 import { CustomDropdown } from '../../widget/CustomDropdown';
 import './HR.css';
 
@@ -16,6 +17,7 @@ export const HR: React.FC = () => {
   const { activeTab, setActiveTab, selectedEmployee, setSelectedEmployee, startDate, setStartDate, endDate, setEndDate } = useHRController();
   const { users } = useUsersController();
   const [isDateDialogOpen, setIsDateDialogOpen] = React.useState(false);
+  const { t } = useTranslation();
 
   const renderTabContent = () => {
     switch (activeTab) {
@@ -37,13 +39,13 @@ export const HR: React.FC = () => {
   return (
     <div className="hr-container" style={{ fontFamily: 'var(--sans)' }}>
       <div className="hr-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-        <h1>الموارد البشرية وشؤون العمال</h1>
+        <h1>{t('hr.title')}</h1>
         <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
           
           <button className="date-filter-btn" onClick={() => setIsDateDialogOpen(true)}>
             <Calendar size={18} />
             <span>
-              {startDate && endDate ? `${startDate} إلى ${endDate}` : 'تصفية بالتاريخ (من - إلى)'}
+              {startDate && endDate ? `${startDate} ${t('hr.to')} ${endDate}` : t('hr.filter_date')}
             </span>
           </button>
 
@@ -52,7 +54,7 @@ export const HR: React.FC = () => {
               value={selectedEmployee}
               onChange={setSelectedEmployee}
               options={[
-                { value: 'all', label: 'كل الموظفين' },
+                { value: 'all', label: t('hr.all_employees') },
                 ...users.map(u => ({ value: u.id, label: `${u.firstName} ${u.lastName}` }))
               ]}
             />
@@ -65,31 +67,31 @@ export const HR: React.FC = () => {
           className={`hr-tab-btn ${activeTab === 'evaluation' ? 'active' : ''}`}
           onClick={() => setActiveTab('evaluation')}
         >
-          التقييم
+          {t('hr.evaluation')}
         </button>
         <button 
           className={`hr-tab-btn ${activeTab === 'leaves' ? 'active' : ''}`}
           onClick={() => setActiveTab('leaves')}
         >
-          العطل
+          {t('hr.leaves')}
         </button>
         <button 
           className={`hr-tab-btn ${activeTab === 'files' ? 'active' : ''}`}
           onClick={() => setActiveTab('files')}
         >
-          ملفات العمال
+          {t('hr.files')}
         </button>
         <button 
           className={`hr-tab-btn ${activeTab === 'attendance' ? 'active' : ''}`}
           onClick={() => setActiveTab('attendance')}
         >
-          الحضور والغياب والتأخر
+          {t('hr.attendance')}
         </button>
         <button 
           className={`hr-tab-btn ${activeTab === 'discipline' ? 'active' : ''}`}
           onClick={() => setActiveTab('discipline')}
         >
-          الإنضباط والعقوبات
+          {t('hr.discipline')}
         </button>
       </div>
 

@@ -1,0 +1,111 @@
+.ads-container {
+  padding: 0px;
+}
+
+.ads-header {
+  margin-bottom: 24px;
+}
+
+.ads-header h1 {
+  font-size: 1.5rem;
+  color: var(--text-color, #111827);
+  margin: 0;
+}
+
+body.dark-mode .ads-header h1 {
+  color: #f9fafb;
+}
+
+/* Tabs Navigation */
+.ads-tabs {
+  display: flex;
+  gap: 8px;
+  background: var(--card-bg, #ffffff);
+  padding: 8px;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  margin-bottom: 24px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+
+body.dark-mode .ads-tabs {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.ads-tab-btn {
+  background: transparent;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-muted, #6b7280);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+body.dark-mode .ads-tab-btn {
+  color: #9ca3af;
+}
+
+.ads-tab-btn:hover {
+  background: var(--bg-hover, #f3f4f6);
+  color: var(--text-color, #111827);
+}
+
+body.dark-mode .ads-tab-btn:hover {
+  background: #374151;
+  color: #f9fafb;
+}
+
+.ads-tab-btn.active {
+  background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%);
+  color: white;
+  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+}
+
+/* Content Area */
+.ads-content-area {
+  background: var(--card-bg, #ffffff);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color, #e5e7eb);
+  min-height: 400px;
+}
+
+body.dark-mode .ads-content-area {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.ads-tab-content h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--text-color, #111827);
+}
+
+body.dark-mode .ads-tab-content h2 {
+  color: #f9fafb;
+}
+
+/* Responsive AdsRevenues Container */
+@media (max-width: 768px) {
+  .ads-content-area {
+    padding: 16px;
+    min-height: 300px;
+  }
+  
+  .ads-tabs {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .ads-tab-btn {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}

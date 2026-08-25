@@ -259,6 +259,11 @@ body.dark-mode .menu-item.active {
   margin-right: auto;
 }
 
+[dir="ltr"] .dropdown-icon {
+  margin-right: 0;
+  margin-left: auto;
+}
+
 .submenu-container {
   display: flex;
   flex-direction: column;
@@ -268,6 +273,15 @@ body.dark-mode .menu-item.active {
   gap: 4px;
   border-right: 2px solid var(--border);
   padding-right: 12px;
+}
+
+[dir="ltr"] .submenu-container {
+  margin-right: 0;
+  margin-left: 36px;
+  border-right: none;
+  border-left: 2px solid var(--border);
+  padding-right: 0;
+  padding-left: 12px;
 }
 
 .saidpar-container.closed .submenu-container {
@@ -286,6 +300,13 @@ body.dark-mode .menu-item.active {
   border-right: 1px solid var(--border);
 }
 
+[dir="ltr"] .saidpar-container.closed .submenu-container {
+  right: auto;
+  left: 65px;
+  border-right: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
 .saidpar-container.closed .submenu-container.force-open {
   display: flex;
 }
@@ -296,43 +317,64 @@ body.dark-mode .saidpar-container.closed .submenu-container {
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
 
-.submenu-item {
+.sub-menu-item {
   display: flex;
   align-items: center;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
   cursor: pointer;
   color: #6B7280;
-  transition: all 0.2s;
-  gap: 10px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  gap: 12px;
   font-size: 0.9rem;
+  position: relative;
+  overflow: hidden;
 }
 
-body.dark-mode .submenu-item {
+body.dark-mode .sub-menu-item {
   color: #9CA3AF;
 }
 
-.submenu-item:hover {
-  background-color: #F3F4F6;
+.sub-menu-item:hover {
+  background-color: #F8FAFC;
   color: #111827;
+  transform: translateX(-4px); /* Slight hover effect for RTL */
 }
 
-body.dark-mode .submenu-item:hover {
+[dir="ltr"] .sub-menu-item:hover {
+  transform: translateX(4px);
+}
+
+body.dark-mode .sub-menu-item:hover {
   background-color: #374151;
   color: #F9FAFB;
 }
 
-.submenu-item.active {
+.sub-menu-item.active {
   color: #B71C1C;
-  font-weight: bold;
+  font-weight: 700;
+  background-color: #FEF2F2;
 }
 
-body.dark-mode .submenu-item.active {
+body.dark-mode .sub-menu-item.active {
   color: #F87171;
+  background-color: rgba(248, 113, 113, 0.1);
 }
 
-.submenu-dot {
+.sub-menu-bullet {
   flex-shrink: 0;
+  opacity: 0.5;
+  transition: all 0.3s ease;
+}
+
+.sub-menu-item.active .sub-menu-bullet {
+  opacity: 1;
+  color: #B71C1C;
+  transform: scale(1.5);
+}
+
+body.dark-mode .sub-menu-item.active .sub-menu-bullet {
+  color: #F87171;
 }
 
 /* Theme Toggle Footer */
