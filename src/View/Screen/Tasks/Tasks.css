@@ -1,0 +1,1351 @@
+/* The tasks: what the shared kit (tk-*) does not have — the conversation, the status changer, the appointments' times */
+
+
+/* The home page's sections: urgent, appointments, voice notes, normal tasks, then the archive */
+.tsk-sections { display: flex; flex-direction: column; gap: 22px; }
+.tsk-sec { display: flex; flex-direction: column; gap: 10px; }
+.tsk-sec-head {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--tk-text);
+  font-size: 1rem;
+  font-weight: 900;
+}
+.tsk-sec-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--tk-t) 14%, transparent);
+  color: var(--tk-t);
+}
+.tsk-sec-head b {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--tk-t) 14%, transparent);
+  color: var(--tk-t);
+  font-size: 0.78rem;
+  text-align: center;
+}
+.tsk-sec .tsk-mlist { margin-bottom: 0; }
+.tsk-sections > .tsk-sec:last-child .tsk-mlist,
+.tsk-sections > .tsk-sec:last-child .tk-more { margin-bottom: 140px; }
+.tsk-sec.archive .tk-table td { color: var(--text-muted); }
+.tsk-sec.archive { margin-top: 10px; }
+
+/* The home page's titles (tasks, archive): a bar in the club's orange, like the finance page's */
+.tsk-sections .tsk-sec-head {
+  --tk-t: #EF4444;
+  padding: 14px 20px;
+  border: 1px solid #FECACA;
+  border-radius: 16px;
+  background: #fff4ec;
+  color: #B91C1C;
+  font-size: 1.05rem;
+  font-weight: 800;
+  gap: 12px;
+}
+.tsk-sections .tsk-sec-icon {
+  width: auto;
+  height: auto;
+  padding: 10px;
+  border-radius: 14px;
+  background: #EF4444;
+  color: #fff;
+}
+.tsk-sections .tsk-sec-icon svg { width: 22px; height: 22px; }
+.tsk-sections .tsk-sec-head b { margin-inline-start: auto; background: #EF4444; color: #fff; }
+body.dark-mode .tsk-sections .tsk-sec-head { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #FCA5A5; }
+
+/* The home page: each row in its kind's colour — urgent red, appointment orange, voice note pale blue, normal white */
+.tk-table tbody tr.tsk-tint-urgent td { background: #fef2f2; }
+.tk-table tbody tr.tsk-tint-scheduled td { background: #FEF2F2; }
+.tk-table tbody tr.tsk-tint-voice td { background: #eff6ff; }
+.tk-table tbody tr.tsk-tint-urgent:hover td { background: #fee2e2; }
+.tk-table tbody tr.tsk-tint-scheduled:hover td { background: #FEE2E2; }
+.tk-table tbody tr.tsk-tint-voice:hover td { background: #dbeafe; }
+body.dark-mode .tk-table tbody tr.tsk-tint-urgent td, body.dark-mode .tsk-mrow.tsk-tint-urgent { background: rgba(239, 68, 68, 0.12); }
+body.dark-mode .tk-table tbody tr.tsk-tint-scheduled td, body.dark-mode .tsk-mrow.tsk-tint-scheduled { background: rgba(239, 68, 68, 0.12); }
+body.dark-mode .tk-table tbody tr.tsk-tint-voice td, body.dark-mode .tsk-mrow.tsk-tint-voice { background: rgba(59, 130, 246, 0.12); }
+/* An open urgent task: a glowing red edge, a live beacon before its title, a solid red badge */
+.tk-table tbody tr.tsk-tint-urgent:not(.done) td:first-child,
+.tsk-mrow.tsk-tint-urgent:not(.done) { position: relative; }
+.tk-table tbody tr.tsk-tint-urgent:not(.done) td:first-child::before,
+.tsk-mrow.tsk-tint-urgent:not(.done)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f87171, #dc2626);
+  animation: tsk-urgent-edge 1.6s ease-in-out infinite;
+}
+@keyframes tsk-urgent-edge {
+  0%, 100% { box-shadow: 0 0 0 rgba(239, 68, 68, 0); opacity: 0.85; }
+  50% { box-shadow: 0 0 10px 2px rgba(239, 68, 68, 0.6); opacity: 1; }
+}
+.tsk-tint-urgent:not(.done) .tk-badge.tone-red {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 4px 12px -4px rgba(220, 38, 38, 0.6);
+}
+.tsk-live {
+  position: relative;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-inline-end: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ef4444;
+  vertical-align: middle;
+}
+.tsk-live::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: tsk-live-ring 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes tsk-live-ring { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tsk-live::after, .tk-table tbody tr.tsk-tint-urgent td::before, .tsk-mrow.tsk-tint-urgent::before { animation: none; }
+}
+
+
+/* The task's details (read only): a head in its kind's colour (normal: white), the deadline (when it has one), who,
+   its other dates on a timeline, its details */
+.tsk-d { display: flex; flex-direction: column; gap: 14px; }
+
+.tsk-d-hero {
+  --k: #475569;
+  --k2: #1e293b;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--k), var(--k2));
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 14px 28px -18px var(--k);
+}
+.tsk-d-hero.kind-urgent { --k: #ef4444; --k2: #b91c1c; }
+.tsk-d-hero.kind-scheduled { --k: #F87171; --k2: #DC2626; }
+.tsk-d-hero.kind-voice { --k: #60a5fa; --k2: #2563eb; }
+.tsk-d-hero.kind-normal {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-border);
+  color: var(--tk-text);
+  box-shadow: 0 10px 24px -18px rgba(15, 23, 42, 0.45);
+}
+.tsk-d-hero.live { animation: tsk-d-glow 1.8s ease-in-out infinite; }
+@keyframes tsk-d-glow {
+  0%, 100% { box-shadow: 0 14px 28px -18px #ef4444, 0 0 0 0 rgba(239, 68, 68, 0); }
+  50% { box-shadow: 0 14px 30px -14px #ef4444, 0 0 0 4px rgba(239, 68, 68, 0.2); }
+}
+.tsk-d-hero-mark { position: absolute; inset-inline-end: -14px; bottom: -18px; opacity: 0.13; pointer-events: none; }
+.tsk-d-hero-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.tsk-d-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  backdrop-filter: blur(4px);
+}
+.tsk-d-pill.status { background: #fff; color: var(--tk-t); }
+.tsk-d-pill .tsk-live, .tsk-d-pill .tsk-live::after { width: 7px; height: 7px; margin-inline-end: 2px; background: #fff; }
+.tsk-d-hero h2 { position: relative; margin: 0; font-size: 1.2rem; font-weight: 900; line-height: 1.6; overflow-wrap: anywhere; }
+.tsk-d-hero-foot { position: relative; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; font-weight: 700; opacity: 0.95; }
+.tsk-d-hero-foot span { display: inline-flex; align-items: center; gap: 6px; }
+.tsk-d-hero.kind-normal .tsk-d-pill { background: rgba(239, 68, 68, 0.12); color: #DC2626; }
+.tsk-d-hero.kind-normal .tsk-d-pill.status { background: color-mix(in srgb, var(--tk-t) 14%, transparent); color: var(--tk-t); }
+.tsk-d-hero.kind-normal .tsk-d-hero-foot { color: var(--tk-muted); }
+.tsk-d-hero.kind-normal .tsk-d-hero-foot svg { color: var(--tk-accent); }
+.tsk-d-hero.kind-normal .tsk-d-hero-mark { color: var(--tk-accent); opacity: 0.08; }
+
+/* A task's event, from its details: a button on its head */
+.tsk-d-event {
+  position: relative;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--k2, #DC2626);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.6);
+}
+.tsk-d-hero.kind-normal .tsk-d-event { background: rgba(239, 68, 68, 0.12); color: #DC2626; box-shadow: none; }
+
+.tsk-d-due {
+  --d: #3b82f6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--d) 30%, transparent);
+  background: color-mix(in srgb, var(--d) 8%, var(--tk-card));
+}
+.tsk-d-due.late { --d: #ef4444; }
+.tsk-d-due-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--d);
+  color: #fff;
+}
+.tsk-d-due > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tsk-d-due small { color: var(--tk-muted); font-size: 0.74rem; font-weight: 700; }
+.tsk-d-due strong { color: var(--d); font-size: 1rem; font-weight: 900; }
+.tsk-d-due > b { color: var(--tk-text); font-size: 0.8rem; font-weight: 800; white-space: nowrap; }
+
+.tsk-d-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.tsk-d-people > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--tk-border);
+  background: var(--tk-card);
+}
+.tsk-d-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FCA5A5, #EF4444);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+.tsk-d-people > div + div .tsk-d-avatar { background: linear-gradient(135deg, #cbd5e1, #64748b); }
+.tsk-d-people > div > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tsk-d-people small { color: var(--tk-muted); font-size: 0.74rem; font-weight: 700; }
+.tsk-d-people strong { color: var(--tk-text); font-size: 0.88rem; font-weight: 800; overflow-wrap: anywhere; }
+
+.tsk-d-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--tk-border);
+  background: var(--tk-card);
+}
+.tsk-d-card h4 { margin: 0; display: flex; align-items: center; gap: 7px; color: var(--tk-text); font-size: 0.88rem; font-weight: 900; }
+.tsk-d-card h4 svg { color: var(--tk-accent); }
+.tsk-d-text {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border-inline-start: 3px solid var(--tk-accent);
+  background: var(--tk-field);
+  color: var(--tk-text);
+  font-size: 0.92rem;
+  line-height: 1.85;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tsk-d-timeline { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.tsk-d-timeline li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.tsk-d-timeline li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 13px;
+  top: 36px;
+  bottom: -8px;
+  width: 2px;
+  background: var(--tk-border);
+}
+.tsk-d-dot {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tk-t) 14%, var(--tk-card));
+  color: var(--tk-t);
+}
+.tsk-d-timeline small { color: var(--tk-muted); font-size: 0.8rem; font-weight: 700; }
+.tsk-d-timeline strong { color: var(--tk-text); font-size: 0.84rem; font-weight: 800; }
+.tsk-d-timeline li.tone-red strong { color: #ef4444; }
+
+@media (max-width: 420px) {
+  .tsk-d-people { grid-template-columns: 1fr; }
+  .tsk-d-due { flex-wrap: wrap; }
+  .tsk-d-due > b { width: 100%; padding-inline-start: 52px; }
+}
+@media (prefers-reduced-motion: reduce) { .tsk-d-hero.live { animation: none; } }
+
+/* ⋮ with a dot when a message is new */
+.tsk-menu-cell { position: relative; display: inline-flex; }
+.tsk-menu-dot {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid var(--tk-card, #fff);
+  pointer-events: none;
+}
+
+/* The status dialog: one line per status */
+.tsk-status-list { display: flex; flex-direction: column; gap: 6px; }
+.tsk-status-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--tk-border);
+  background: var(--tk-field);
+  color: var(--tk-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.tsk-status-list button strong { flex: 1; font-size: 0.9rem; font-weight: 800; }
+.tsk-status-list button em { color: var(--tk-muted); font-size: 0.74rem; font-style: normal; font-weight: 700; }
+.tsk-status-list button.on { border-color: var(--tk-t); background: color-mix(in srgb, var(--tk-t) 10%, transparent); }
+.tsk-status-list button:disabled { cursor: default; opacity: 0.6; }
+.tsk-status-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tk-t) 14%, transparent);
+  color: var(--tk-t);
+}
+
+/* Desktop table: a new task (not opened yet), and the unread messages next to the title */
+.tk-table .tk-title-cell strong { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tk-scope .tk-table .tsk-unread { margin-inline-start: 0; }
+.tsk-dot-new { width: 8px; height: 8px; border-radius: 50%; background: #EF4444; flex-shrink: 0; }
+
+/* The event / day a task was created for */
+.tsk-event {
+  margin: 0;
+  color: var(--tk-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Unread messages */
+.tk-scope .tsk-unread {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #EF4444;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.tk-mbase-chips .tsk-unread { margin-inline-start: 0; }
+.tk-mbase-chips .tsk-unread svg { color: #fff; }
+.tsk-new { flex-shrink: 0; }
+
+/* An appointment's alert and deadline */
+.tsk-times {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tsk-times span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--tk-field);
+  color: var(--tk-muted);
+}
+.tsk-times small { font-size: 0.72rem; font-weight: 700; }
+.tsk-times b { grid-column: 1 / -1; color: var(--tk-text); font-size: 0.82rem; font-weight: 800; line-height: 1.5; }
+
+/* The form */
+.tsk-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tk-mobile-body .tsk-events { grid-template-columns: 1fr; }
+.tsk-nature button { gap: 6px; }
+/* An appointment's alert and deadline: its name and what it comes to, then its controls across the whole width */
+/* A periodic appointment's day: the week's seven days in even columns (four a row on phones), the month's day */
+.tk-days.tsk-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tk-days.tsk-week button { min-width: 0; min-height: 40px; padding: 6px 2px; text-align: center; }
+.tk-mobile-body .tk-days.tsk-week { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tk-scope .tk-input.tsk-month-day { text-align: center; }
+
+.tsk-time { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tsk-time-head { display: flex; min-width: 0; }
+.tsk-time-head em {
+  margin-inline-start: auto;
+  min-width: 0;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--tk-t) 14%, transparent);
+  color: var(--tk-t);
+  font-size: 0.74rem;
+  font-style: normal;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tsk-time-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.tsk-time-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tsk-time-row.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tk-scope .tsk-time-row .tk-input { min-width: 0; width: 100%; }
+.tk-scope .tsk-time-row .tk-input.num { flex: none; }
+.tsk-time-row .tk-seg button { min-height: 34px; }
+.tk-scope .tk-kind button.on.tone-red { border-color: #ef4444; background: rgba(239, 68, 68, 0.07); }
+.tk-scope .tk-kind button:disabled { opacity: 0.4; cursor: not-allowed; }
+.tk-scope .tk-kind button.on.tone-red svg { color: #ef4444; }
+.tk-scope .tk-kind button.on.tone-violet { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.07); }
+.tk-scope .tk-kind button.on.tone-violet svg { color: #8b5cf6; }
+
+/* The voice note's own button: green, next to «new task» (phones: a second floating button above it) */
+.tk-actions-row .btn-primary.tsk-voice-add { background: #10b981; }
+.tk-actions-row .btn-primary.tsk-voice-add:hover { background: #059669; }
+.tk-scope .tk-kind button.on.tone-red small { color: #ef4444; }
+.tk-scope .tk-kind button.on.tone-violet small { color: #8b5cf6; }
+
+/* A voice note's recording, without words: the microphone in fine rings (emerald; red while it listens), a thin
+   waveform and the time while it listens, then the text in a clean card (to correct once it stops) */
+.tsk-rec { --g: #10b981; --g2: #047857; display: flex; flex-direction: column; align-items: stretch; gap: 16px; }
+.tsk-rec.live { --g: #f43f5e; --g2: #be123c; }
+.tsk-rec-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 26px 16px 18px;
+  border-radius: 28px;
+  background: radial-gradient(90% 80% at 50% 30%, color-mix(in srgb, var(--g) 10%, var(--tk-card)), var(--tk-card) 70%);
+  border: 1px solid color-mix(in srgb, var(--g) 16%, var(--tk-border));
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+.tsk-rec-mic-wrap { display: flex; align-items: center; justify-content: center; }
+.tsk-rec-mic {
+  position: relative;
+  z-index: 1;
+  width: 92px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--g) 65%, #fff) 0%, var(--g) 45%, var(--g2) 100%);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 20px 36px -16px var(--g2), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.2s ease, background 0.4s ease, box-shadow 0.4s ease;
+}
+.tsk-rec-mic:hover { transform: translateY(-1px); }
+.tsk-rec-mic:active { transform: scale(0.95); }
+.tsk-rec-wave { height: 28px; display: flex; align-items: center; gap: 3px; opacity: 0; transition: opacity 0.3s ease; }
+.tsk-rec.live .tsk-rec-wave { opacity: 1; }
+.tsk-rec-wave span { width: 3px; height: 4px; border-radius: 3px; background: linear-gradient(180deg, var(--g), var(--g2)); }
+.tsk-rec.live .tsk-rec-wave span { animation: tsk-rec-bar 1s ease-in-out infinite; }
+.tsk-rec.live .tsk-rec-wave span:nth-child(3n) { animation-duration: 0.75s; }
+.tsk-rec.live .tsk-rec-wave span:nth-child(4n + 1) { animation-duration: 1.2s; }
+@keyframes tsk-rec-bar { 0%, 100% { height: 4px; } 50% { height: 26px; } }
+.tsk-rec-time {
+  min-height: 20px;
+  color: var(--g2);
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.tsk-rec.live .tsk-rec-time { opacity: 1; }
+
+/* The words' field: soft, rounded, its border glowing in the recording's colour while it listens */
+.tsk-rec-field {
+  position: relative;
+  padding: 2px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--g) 30%, var(--tk-border)), var(--tk-border) 60%);
+  box-shadow: 0 16px 32px -26px rgba(15, 23, 42, 0.55);
+  transition: background 0.4s ease, box-shadow 0.4s ease;
+}
+.tsk-rec.live .tsk-rec-field {
+  background: linear-gradient(120deg, var(--g), color-mix(in srgb, var(--g) 30%, #fff), var(--g2), var(--g));
+  background-size: 300% 300%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--g) 12%, transparent), 0 18px 34px -24px var(--g2);
+  animation: tsk-rec-glow 3s linear infinite;
+}
+@keyframes tsk-rec-glow { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+.tsk-rec-text {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  padding-inline-end: 52px;
+  border: none;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--tk-card), color-mix(in srgb, var(--g) 3%, var(--tk-card)));
+  color: var(--tk-text);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.95;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tsk-rec-text > span { color: var(--tk-muted); font-weight: 500; }
+.tk-scope textarea.tsk-rec-text { resize: none; overflow: hidden; outline: none; }
+.tsk-rec-field:focus-within { background: linear-gradient(135deg, var(--g), color-mix(in srgb, var(--g) 40%, var(--tk-border))); }
+.tsk-rec-caret { display: inline-block; width: 2px; height: 1.15em; margin-inline-start: 3px; vertical-align: middle; border-radius: 2px; background: var(--g); animation: tsk-rec-blink 1s steps(2, start) infinite; }
+@keyframes tsk-rec-blink { to { visibility: hidden; } }
+.tsk-rec-clear {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 10px;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--tk-field);
+  color: var(--tk-muted);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.tsk-rec-clear:hover { background: rgba(244, 63, 94, 0.12); color: #e11d48; }
+@media (prefers-reduced-motion: reduce) {
+  .tsk-rec.live .tsk-rec-wave span, .tsk-rec-caret, .tsk-rec.live .tsk-rec-field { animation: none; }
+}
+
+/* The voice note's second step: the recorded text, then who and the nature */
+.tsk-voice-quote {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tk-field);
+  color: var(--tk-text);
+  font-size: 0.92rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
+/* The status changer (management) */
+.tsk-status-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tsk-status-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--tk-border);
+  background: var(--tk-field);
+  color: var(--tk-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tsk-status-row button svg { color: var(--tk-t); }
+.tsk-status-row button:hover:not(:disabled) { border-color: color-mix(in srgb, var(--tk-t) 50%, var(--tk-border)); }
+.tsk-status-row button.on { border-color: var(--tk-t); background: color-mix(in srgb, var(--tk-t) 12%, transparent); }
+.tsk-status-row button.current {
+  border-color: transparent;
+  background: var(--tk-t);
+  color: #fff;
+  cursor: default;
+}
+.tsk-status-row button.current svg { color: #fff; }
+.tsk-status-row button:disabled:not(.current) { opacity: 0.5; cursor: default; }
+.tsk-status-note { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.tsk-status-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* The conversation: the messages by day (mine orange, the others white cards) */
+.tsk-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 300px;
+  padding: 2px;
+}
+
+.tsk-chat-empty {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 10px;
+  color: var(--tk-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}
+.tsk-chat-empty > span {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--tk-accent);
+}
+.tsk-chat-empty strong { color: var(--tk-text); font-size: 0.95rem; font-weight: 900; }
+.tsk-chat-empty small { font-size: 0.8rem; font-weight: 600; }
+
+/* A day: a line with its name in the middle */
+.tsk-chat-day { display: flex; justify-content: center; margin: 10px 0 6px; }
+.tsk-chat-day span {
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--tk-field);
+  border: 1px solid var(--tk-border);
+  color: var(--tk-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.tsk-msg { display: flex; align-items: flex-end; gap: 8px; max-width: 82%; }
+.tsk-msg.first { margin-top: 6px; }
+.tsk-msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+.tsk-msg-avatar {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #cbd5e1, #64748b);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+.tsk-msg-avatar.ghost { visibility: hidden; }
+.tsk-bubble {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px 6px;
+  border-radius: 16px;
+  background: var(--tk-card);
+  border: 1px solid var(--tk-border);
+  box-shadow: 0 4px 12px -10px rgba(15, 23, 42, 0.45);
+}
+.tsk-msg.first .tsk-bubble { border-end-start-radius: 5px; }
+.tsk-msg.mine .tsk-bubble {
+  border-color: transparent;
+  background: linear-gradient(135deg, #F87171, #DC2626);
+  box-shadow: 0 6px 14px -10px rgba(220, 38, 38, 0.8);
+}
+.tsk-msg.mine.first .tsk-bubble { border-end-start-radius: 16px; border-end-end-radius: 5px; }
+.tsk-bubble b { display: flex; align-items: center; gap: 6px; color: var(--tk-accent, #EF4444); font-size: 0.74rem; font-weight: 900; }
+.tsk-bubble b em {
+  padding: 0 7px;
+  border-radius: 99px;
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: 800;
+}
+.tsk-bubble p { margin: 0; color: var(--tk-text); font-size: 0.9rem; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.tsk-bubble small { align-self: flex-end; color: var(--tk-muted); font-size: 0.66rem; font-weight: 700; direction: ltr; }
+.tsk-msg.mine .tsk-bubble p { color: #fff; }
+.tsk-msg.mine .tsk-bubble small { color: rgba(255, 255, 255, 0.8); }
+
+/* The message box: a rounded field and a round send button (the dialog's footer) */
+.tsk-chat-input {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.tsk-chat-input textarea {
+  flex: 1;
+  min-height: 46px;
+  max-height: 140px;
+  margin: 0;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  border-radius: 23px;
+  border: 1px solid var(--tk-border);
+  background: var(--tk-field);
+  color: var(--tk-text);
+  font: inherit;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  resize: none;
+  overflow-y: hidden;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.tsk-chat-input textarea:focus { border-color: var(--tk-accent); box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14); }
+.tsk-chat-send {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F87171, #DC2626);
+  color: #fff;
+  box-shadow: 0 8px 16px -8px rgba(220, 38, 38, 0.8);
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.tsk-chat-send svg { transform: scaleX(-1); }
+.tsk-chat-send:active:not(:disabled) { transform: scale(0.94); }
+.tsk-chat-send:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+
+
+
+/* An appointment as a card (phones): one colour and one size for every kind; a stopped one dimmed */
+.tsk-acard {
+  --a: #EF4444;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--tk-border);
+  background: var(--tk-card);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.tsk-acard.off { opacity: 0.62; }
+.tsk-acard-state {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--tk-field);
+  color: var(--tk-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+.tsk-acard-state i { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+.tsk-acard-state.on { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.tsk-acard-state.on i { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+
+/* The appointments page's two sides: the switch takes the page's whole width, two equal halves */
+.tsk-tabs { align-self: stretch; display: flex; width: 100%; }
+.tsk-tabs button { flex: 1; justify-content: center; }
+
+/* An appointment's task still to come (the appointments page's other side), in how soon it shows on the home page:
+   within a day red, three days orange, later blue — its edge and its countdown */
+.tsk-urow { --u: #3b82f6; --a: #EF4444; }
+.tsk-urow.periodic { --a: #8b5cf6; }
+.tsk-urow.near { --u: #EF4444; }
+.tsk-urow.soon { --u: #ef4444; }
+.tsk-utable tbody tr.tsk-urow td:first-child { position: relative; }
+.tsk-utable tbody tr.tsk-urow td:first-child::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--u);
+}
+.tsk-utable tbody tr.tsk-urow:hover td { background: color-mix(in srgb, var(--u) 5%, transparent); }
+.tsk-utitle { display: flex; align-items: center; gap: 12px; padding-inline-start: 8px; }
+.tsk-uicon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--a) 70%, #fff), var(--a));
+  color: #fff;
+  box-shadow: 0 6px 12px -8px var(--a);
+}
+.tsk-ushow { color: var(--u); font-size: 0.86rem; font-weight: 900; unicode-bidi: isolate; }
+.tsk-uwho { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+.tsk-unassigned {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.tsk-hcard-meta .tsk-unassigned { align-self: flex-start; }
+
+/* Phones: the home page's appointment card, on white here; its alert's date in the appointment's orange */
+.tsk-ucards .tsk-hcard.kind-scheduled,
+body.dark-mode .tsk-ucards .tsk-hcard.kind-scheduled { --k-bg: var(--tk-card); --k-line: var(--tk-border); }
+.tsk-hcard-meta .tsk-ucard-alert { color: #DC2626; }
+.tsk-ucards .tsk-hcard-top .tsk-menu-cell { margin-inline-start: auto; }
+.tsk-hcard-meta .tsk-ucard-alert b { color: #DC2626; }
+.tsk-ucards { margin-bottom: 80px; }
+
+/* Deleting several: hold a task to select it, then tap the others */
+.tsk-selectable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tk-row.tsk-picked > td { background: var(--accent-bg) !important; }
+.tk-row.tsk-picked > td:first-child { box-shadow: inset -3px 0 0 var(--accent); }
+.tsk-hcard.tsk-picked,
+.tsk-mrow.tsk-picked { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-bg); }
+.tsk-mrow.tsk-picked .tsk-mrow-icon { background: var(--accent); color: #fff; }
+.tsk-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-inline-end: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  vertical-align: middle;
+}
+
+.tsk-selbar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  box-shadow: 0 18px 40px -16px rgba(15, 23, 42, 0.45);
+  direction: rtl;
+  animation: tsk-selbar-in 0.18s ease-out;
+}
+.tsk-selbar.mobile {
+  left: 12px;
+  right: 12px;
+  transform: none;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+@keyframes tsk-selbar-in { from { opacity: 0; translate: 0 12px; } }
+.tsk-selbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.tsk-selbar-x { width: 40px; padding: 0 !important; justify-content: center; background: var(--accent-bg); color: var(--text-secondary, #64748b); }
+.tsk-selbar-count { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--text-primary, inherit); white-space: nowrap; }
+.tsk-selbar-count b {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 99px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.82rem;
+}
+.tsk-selbar-all { margin-inline-start: auto; background: var(--accent-bg); color: var(--accent); }
+.tsk-selbar-del { background: #ef4444; color: #fff; box-shadow: 0 8px 18px -10px rgba(239, 68, 68, 0.8); }
+.tsk-selbar-del:disabled { opacity: 0.5; cursor: default; }
+.tsk-selbar.mobile .tsk-selbar-all { padding: 0 10px; }
+
+/* The selection bar on phones: always inside the screen, whatever its width */
+.tsk-selbar { box-sizing: border-box; max-width: calc(100vw - 24px); }
+.tsk-selbar > * { flex-shrink: 0; }
+.tsk-selbar.mobile {
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+}
+.tsk-selbar.mobile .tsk-selbar-count { flex: 1 1 auto; min-width: 0; overflow: hidden; }
+.tsk-selbar.mobile .tsk-selbar-count > span { overflow: hidden; text-overflow: ellipsis; }
+.tsk-selbar.mobile .tsk-selbar-all { margin-inline-start: 0; }
+.tsk-selbar.mobile button { height: 38px; padding: 0 10px; font-size: 0.82rem; gap: 5px; min-width: 0; }
+.tsk-selbar.mobile .tsk-selbar-x { width: 38px; }
+/* Narrow phones: «تحديد الكل» as its icon, then «محددة» goes too (the number stays) */
+@media (max-width: 380px) {
+  .tsk-selbar.mobile .tsk-selbar-all { width: 38px; padding: 0; justify-content: center; }
+  .tsk-selbar.mobile .tsk-selbar-all > span { display: none; }
+}
+@media (max-width: 300px) {
+  .tsk-selbar.mobile .tsk-selbar-count > span { display: none; }
+}
+
+/* A voice note's recording: a round play button, its bars filling as it plays, its time (form and details) */
+.tsk-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 2px;
+  padding: 8px 10px 8px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-bg);
+}
+.tsk-player-btn {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F87171, #EF4444 55%, #DC2626);
+  color: #fff;
+  box-shadow: 0 8px 18px -10px rgba(220, 38, 38, 0.9);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.tsk-player-btn:active { transform: scale(0.92); }
+.tsk-player.playing .tsk-player-btn { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.18), 0 8px 18px -10px rgba(220, 38, 38, 0.9); }
+.tsk-player-bars { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 2px; cursor: pointer; }
+.tsk-player-bars span { flex: 1; min-width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 30%, transparent); transition: background 0.15s ease; }
+.tsk-player-bars span.on { background: var(--accent); }
+.tsk-player-time { flex-shrink: 0; min-width: 38px; font-size: 0.85rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.tsk-player audio { display: none; }
+
+/* The task's conversation in its details: a box of its own; new messages make it glow, with how many */
+.tsk-d-chat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--tk-border);
+  border-radius: 18px;
+  background: var(--tk-card);
+  color: var(--tk-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.tsk-d-chat:hover { border-color: rgba(239, 68, 68, 0.45); }
+.tsk-d-chat:active { transform: scale(0.99); }
+.tsk-d-chat-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #EF4444;
+}
+.tsk-d-chat-icon i {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid var(--tk-card, #fff);
+}
+.tsk-d-chat-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tsk-d-chat-text strong { font-size: 0.95rem; font-weight: 800; }
+.tsk-d-chat-text small { color: var(--tk-muted); font-size: 0.8rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tsk-d-chat-go { flex-shrink: 0; color: var(--tk-muted); }
+.tsk-d-chat-new {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #EF4444;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 900;
+  animation: tsk-new-pulse 1.6s ease-in-out infinite;
+}
+.tsk-d-chat.has-new {
+  border-color: #EF4444;
+  background: color-mix(in srgb, #EF4444 6%, var(--tk-card));
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+}
+.tsk-d-chat.has-new .tsk-d-chat-text small { color: var(--tk-text); font-weight: 700; }
+
+/* A new message, on the cards, rows and ⋮: it pulses so it is seen */
+@keyframes tsk-new-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+.tk-scope .tsk-unread, .tsk-menu-dot { animation: tsk-new-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .tsk-d-chat-new, .tk-scope .tsk-unread, .tsk-menu-dot { animation: none; }
+}
+
+/* A task's conversation button, beside its ⋮ (cards, rows, table): a soft orange bubble; with new messages a warm
+   gradient, a ring that keeps spreading out, and their number in a white tag */
+.tsk-menu-cell { align-items: center; gap: 8px; }
+.tsk-chat-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(248, 113, 113, 0.16), rgba(239, 68, 68, 0.08));
+  color: #DC2626;
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.tsk-chat-btn svg { position: relative; z-index: 1; }
+.tsk-chat-btn:hover {
+  background: linear-gradient(145deg, rgba(248, 113, 113, 0.26), rgba(239, 68, 68, 0.14));
+  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.4), 0 6px 14px -8px rgba(220, 38, 38, 0.6);
+}
+.tsk-chat-btn:active { transform: scale(0.9); }
+.tsk-chat-btn:focus-visible { outline: 2px solid #EF4444; outline-offset: 2px; }
+
+.tsk-chat-btn.has-new {
+  background: linear-gradient(135deg, #F87171, #EF4444 55%, #DC2626);
+  color: #fff;
+  box-shadow: 0 8px 18px -8px rgba(220, 38, 38, 0.85);
+}
+/* The ring: spreads out from the bubble and fades, again and again */
+.tsk-chat-btn.has-new::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid #EF4444;
+  animation: tsk-chat-ring 1.8s ease-out infinite;
+}
+@keyframes tsk-chat-ring {
+  0% { transform: scale(1); opacity: 0.75; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+/* The bubble breathes a little */
+.tsk-chat-btn.has-new svg { animation: tsk-chat-wiggle 1.8s ease-in-out infinite; }
+@keyframes tsk-chat-wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  78% { transform: rotate(-12deg); }
+  86% { transform: rotate(10deg); }
+  94% { transform: rotate(-4deg); }
+}
+.tsk-chat-btn b {
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  inset-inline-end: -7px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: 99px;
+  background: #fff;
+  color: #DC2626;
+  box-shadow: 0 0 0 2px #EF4444, 0 3px 8px -2px rgba(15, 23, 42, 0.35);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 19px;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tsk-chat-btn.has-new::before, .tsk-chat-btn.has-new svg { animation: none; }
+}
+
+/* A message's ticks (mine): a clock on its way, ✓ saved, ✓✓ read (orange); not sent: a red mark to send again */
+.tsk-bubble small { display: inline-flex; align-items: center; gap: 4px; }
+.tsk-tick { opacity: 0.75; flex-shrink: 0; }
+.tsk-tick.read { opacity: 1; color: #EF4444; }
+.tsk-msg.mine .tsk-tick.read { color: #FEF2F2; filter: drop-shadow(0 0 1px rgba(220, 38, 38, 0.9)); }
+.tsk-msg-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border: none;
+  border-radius: 99px;
+  background: #ef4444;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* ── The messages like WhatsApp: bubbles with a tail on a run's first one, the time and ticks at the end of the
+   message's last line, the day in a floating label ── */
+.tsk-chat { gap: 2px; padding: 8px 4px 4px; }
+.tsk-msg { max-width: 85%; gap: 0; }
+.tsk-msg.first { margin-top: 8px; }
+/* No pictures, as in a chat of two */
+.tsk-msg-avatar { display: none; }
+
+.tsk-bubble {
+  position: relative;
+  padding: 6px 9px 7px;
+  border: none;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+.tsk-msg.mine .tsk-bubble {
+  background: #ffe7d4;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+/* The tail: on a run's first message, at the top corner on the writer's side */
+.tsk-msg.first .tsk-bubble { border-start-start-radius: 0; border-end-start-radius: 9px; }
+.tsk-msg.mine.first .tsk-bubble { border-start-start-radius: 9px; border-start-end-radius: 0; border-end-end-radius: 9px; }
+.tsk-msg.first .tsk-bubble::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline-start: -8px;
+  width: 8px;
+  height: 13px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+[dir='rtl'] .tsk-msg.first .tsk-bubble::before { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.tsk-msg.mine.first .tsk-bubble::before { inset-inline-start: auto; inset-inline-end: -8px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+[dir='rtl'] .tsk-msg.mine.first .tsk-bubble::before { clip-path: polygon(0 0, 100% 0, 100% 100%); }
+
+/* The writer's name (the others), in colour */
+.tsk-bubble b { color: #B91C1C; font-size: 0.8rem; margin-bottom: 1px; }
+.tsk-bubble p, .tsk-msg.mine .tsk-bubble p { color: #111b21; font-size: 0.93rem; line-height: 1.5; }
+/* The time and ticks: small, in the bubble's bottom corner */
+.tsk-bubble small, .tsk-msg.mine .tsk-bubble small {
+  align-self: flex-end;
+  margin-top: -2px;
+  color: #667781;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.tsk-tick { opacity: 1; color: #8696a0; }
+.tsk-tick.read, .tsk-msg.mine .tsk-tick.read { color: #53bdeb; filter: none; }
+
+/* The day: a floating label in the middle */
+.tsk-chat-day { margin: 12px 0 8px; }
+.tsk-chat-day span {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 8px;
+  background: #fff;
+  color: #54656f;
+  font-size: 0.74rem;
+  font-weight: 700;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+}
+.tsk-chat-empty > span { background: #fff; box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); }
+
+/* Dark: WhatsApp's night colours */
+body.dark-mode .tsk-bubble { background: #202c33; }
+body.dark-mode .tsk-msg.mine .tsk-bubble { background: #7F1D1D; }
+body.dark-mode .tsk-bubble p, body.dark-mode .tsk-msg.mine .tsk-bubble p { color: #e9edef; }
+body.dark-mode .tsk-bubble small { color: #8696a0; }
+body.dark-mode .tsk-chat-day span, body.dark-mode .tsk-chat-empty > span { background: #182229; color: #8696a0; }
+
+/* On the page's own background: the others' bubbles light grey, the day label too */
+.tsk-bubble { background: var(--tk-field, #f1f5f9); }
+.tsk-chat-day span, .tsk-chat-empty > span { background: var(--tk-field, #f1f5f9); }
+
+/* The time and ticks at the end of the message's last line (WhatsApp): the bubble holds the text, a little room is
+   left at its end, and the time sits in the bubble's bottom corner — on the same line, or under a full one */
+.tsk-bubble { display: block; padding: 6px 9px 6px; }
+.tsk-bubble b { margin-bottom: 2px; }
+.tsk-bubble p { display: block; }
+.tsk-msg-pad { display: inline-block; width: 46px; height: 1px; }
+.tsk-msg.mine .tsk-msg-pad { width: 66px; }
+.tsk-bubble small, .tsk-msg.mine .tsk-bubble small {
+  position: absolute;
+  bottom: 4px;
+  right: 8px;
+  margin: 0;
+  line-height: 1;
+}
+/* The time reads left to right inside: placed by the page's side, where the text ends (the left in Arabic) */
+[dir='rtl'] .tsk-bubble small, [dir='rtl'] .tsk-msg.mine .tsk-bubble small { right: auto; left: 8px; }
+
+/* The appointment's four kinds: two rows on a phone, each name whole */
+@media (max-width: 480px) {
+  .tsk-form .tk-seg.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The appointments' table (computer), like the equipment movements': its rules here, the page not loading theirs */
+.tsk-atable .users-table-container { overflow: visible; }
+.tsk-atable .tsk-atitle { font-weight: 700; color: var(--text-h, #1f2937); }
+.tsk-atable .tsk-atitle small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 0.76rem; font-weight: 600; }
+.tsk-atable tr.off td { opacity: 0.55; }
+.tsk-atable tr.off td.actions-cell { opacity: 1; }
+.tsk-astate { font-weight: 700; color: var(--text-muted); }
+.tsk-astate.on { color: #10b981; }
+.tsk-atable th, .tsk-atable td { white-space: nowrap; }
+.tsk-atable td.tsk-atitle { white-space: normal; min-width: 160px; }
+
+/* A task form's field to type left empty: a red edge, and its message right under it */
+.tk-scope .tk-field.tk-missing .tk-input { border-color: #ef4444 !important; }
+.tk-field-error { display: flex; align-items: center; gap: 5px; margin-top: 6px; color: #ef4444; font-size: 0.78rem; font-weight: 700; }
+
+/* An appointment's row: a click opens its details */
+.tsk-atable tr.tsk-arow { cursor: pointer; }
+.tsk-atable tr.tsk-arow:hover td { background: var(--bg); }
+
+/* Appointments selected to be deleted together (hold one, then tap the others) */
+.tsk-atable tr.tsk-picked > td { background: var(--accent-bg) !important; }
+.tsk-atable tr.tsk-picked > td:first-child { box-shadow: inset -3px 0 0 var(--accent); }
+.tsk-acard.tsk-picked { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-bg); }
+
+/* «تعديل» in the selection bar: only while one is selected */
+.tsk-selbar .tsk-selbar-edit { background: rgba(16, 185, 129, 0.12); color: #059669; }
+@media (max-width: 380px) {
+  .tsk-selbar.mobile .tsk-selbar-edit { width: 38px; padding: 0; justify-content: center; }
+  .tsk-selbar.mobile .tsk-selbar-edit > span { display: none; }
+}
+
+/* Phones: «تحديد الكل» and «تعديل» as their icons (square), so the bar never overlaps, even with a large font;
+   the count and «حذف» keep their words */
+.tsk-selbar.mobile .tsk-selbar-all,
+.tsk-selbar.mobile .tsk-selbar-edit { width: 38px; padding: 0; justify-content: center; }
+.tsk-selbar.mobile .tsk-selbar-all > span,
+.tsk-selbar.mobile .tsk-selbar-edit > span { display: none; }
+.tsk-selbar.mobile .tsk-selbar-del { margin-inline-start: 0; }
+.tsk-selbar.mobile .tsk-selbar-count > span { white-space: nowrap; }
+@media (max-width: 340px) {
+  .tsk-selbar.mobile .tsk-selbar-count > span { display: none; }
+}
+
+/* Phones: the count as a square like the icon buttons (the number alone), then the actions at the end */
+.tsk-selbar.mobile .tsk-selbar-count {
+  flex: 0 0 auto;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--accent-bg);
+  overflow: visible;
+}
+.tsk-selbar.mobile .tsk-selbar-count > span { display: none; }
+.tsk-selbar.mobile .tsk-selbar-count b { min-width: 0; height: auto; padding: 0; border-radius: 0; background: none; color: var(--accent); font-size: 0.95rem; font-weight: 800; }
+.tsk-selbar.mobile .tsk-selbar-all { margin-inline-start: auto; }
+
+/* The computer: the same bar as the phones — ✕ and the count as squares, «تحديد الكل» and «تعديل» as their icons */
+.tsk-selbar:not(.mobile) .tsk-selbar-count {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  box-sizing: border-box;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--accent-bg);
+}
+.tsk-selbar:not(.mobile) .tsk-selbar-count > span { display: none; }
+.tsk-selbar:not(.mobile) .tsk-selbar-count b { min-width: 0; height: auto; padding: 0; border-radius: 0; background: none; color: var(--accent); font-size: 1rem; font-weight: 800; }
+.tsk-selbar:not(.mobile) .tsk-selbar-all,
+.tsk-selbar:not(.mobile) .tsk-selbar-edit { width: 40px; padding: 0; justify-content: center; }
+.tsk-selbar:not(.mobile) .tsk-selbar-all > span,
+.tsk-selbar:not(.mobile) .tsk-selbar-edit > span { display: none; }
+
+/* A task's details: one block — the deadline (and its date) beside the assignee, who gave it, the recording, the details */
+.tsk-d-block { display: flex; flex-direction: column; border-radius: 18px; border: 1px solid var(--tk-border); background: var(--tk-card); overflow: hidden; }
+.tsk-d-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tsk-d-cell { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 14px; }
+.tsk-d-cell + .tsk-d-cell { border-inline-start: 1px solid var(--tk-border); }
+.tsk-d-cell > span:last-child { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tsk-d-cell small, .tsk-d-row small { color: var(--tk-muted); font-size: 0.74rem; font-weight: 700; }
+.tsk-d-cell strong, .tsk-d-row strong { color: var(--tk-text); font-size: 0.9rem; font-weight: 800; overflow-wrap: anywhere; }
+.tsk-d-cell em { font-style: normal; color: var(--tk-muted); font-size: 0.78rem; font-weight: 700; text-align: start; }
+.tsk-d-cell-icon { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: rgba(59, 130, 246, 0.12); color: #3b82f6; }
+.tsk-d-cell.late .tsk-d-cell-icon { background: rgba(239, 68, 68, 0.12); color: #dc2626; }
+.tsk-d-cell.late strong { color: #dc2626; }
+.tsk-d-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--tk-border); }
+.tsk-d-part { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-top: 1px solid var(--tk-border); }
+.tsk-d-part h4 { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--tk-text); font-size: 0.88rem; font-weight: 800; }
+.tsk-d-part h4 svg { color: var(--tk-accent, #EF4444); }
+@media (max-width: 420px) {
+  .tsk-d-pair { grid-template-columns: 1fr; }
+  .tsk-d-cell + .tsk-d-cell { border-inline-start: none; border-top: 1px solid var(--tk-border); }
+}
+.tsk-d-block > .tsk-d-pair + .tsk-d-pair { border-top: 1px solid var(--tk-border); }
+.tsk-d-cell-icon.alert { background: rgba(239, 68, 68, 0.12); color: #DC2626; }
+
+/* The home page: its buttons and filters stay on top while the tasks scroll (computer: the top of the page; phone:
+   under the fixed app bar) */
+.tk-actions-row.tsk-sticky { position: sticky; top: 0; z-index: 20; margin-top: -20px; padding: 20px 0 12px; background: var(--bg); }
+.tk-toolbar.tsk-sticky-m, .rsec-mrow.tsk-sticky-m { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 20; margin-inline: -20px; padding: 8px 20px 10px; background: var(--bg); }
+
+/* The computer: a page's top (its actions, then its tabs) stays on top while the list scrolls — as the home page */
+.tsk-sticky-top { position: sticky; top: 0; z-index: 20; padding: 8px 0 12px; background: var(--bg); }
+.tsk-sticky-top > .tk-actions-row { margin-bottom: 12px; }
+.tsk-sticky-top > :last-child { margin-bottom: 0; }

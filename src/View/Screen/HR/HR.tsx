@@ -55,7 +55,7 @@ export const HR: React.FC = () => {
               onChange={setSelectedEmployee}
               options={[
                 { value: 'all', label: t('hr.all_employees') },
-                ...users.map(u => ({ value: u.id, label: `${u.firstName} ${u.lastName}` }))
+                ...users.map(u => ({ value: u.id, label: u.fullName }))
               ]}
             />
           </div>

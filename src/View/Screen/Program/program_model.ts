@@ -1,0 +1,73 @@
+import { STATUS_META, OVERDUE_META } from '../Tasks/taskUtils';
+import { Camera, Scissors, Send, Mic, MessageCircle, BookOpen, CalendarCheck, type LucideIcon } from 'lucide-react';
+
+/** The activity types of «الشبكة البرامجية»: each its colour and icon (never the colour alone) */
+/** other: named by its title only (the add window asks only for it); the others: activities written before */
+export type ActivityType = 'other' | 'shoot' | 'edit' | 'publish' | 'host' | 'reply' | 'prep';
+
+export const TYPE_META: Record<ActivityType, { label: string; icon: LucideIcon; tone: string }> = {
+  other: { label: 'نشاط', icon: CalendarCheck, tone: 'red' },
+  shoot: { label: 'تصوير', icon: Camera, tone: 'coral' },
+  edit: { label: 'مونتاج', icon: Scissors, tone: 'purple' },
+  publish: { label: 'نشر', icon: Send, tone: 'blue' },
+  host: { label: 'تقديم', icon: Mic, tone: 'amber' },
+  reply: { label: 'رد على الرسائل', icon: MessageCircle, tone: 'teal' },
+  prep: { label: 'تحضير وتدريب', icon: BookOpen, tone: 'gray' },
+};
+export const TYPES = Object.keys(TYPE_META) as ActivityType[];
+
+export interface Slot { id: number; label: string; start_time: string; end_time: string }
+export interface Member { id: number; name: string; position: string | null; photo: string | null }
+export interface Entry {
+  id: number; date: string; user_id: number; slot_id: number; span: number;
+  type: ActivityType; title: string | null; task_id: number | null; task_status: string | null;
+  /** Its task: the alert (minutes from its start, negative = before) and its nature */
+  alert_offset?: number; nature?: 'internal' | 'external' | 'call';
+}
+export interface Week {
+  from: string; to: string; today: string; all: boolean;
+  slots: Slot[]; members: Member[]; entries: Entry[];
+}
+
+/** The week from Saturday, as the presentation's day buttons */
+export const WEEK_DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+
+/** Dates as «YYYY-MM-DD», counted in UTC (no time zone shift) */
+export const addDays = (iso: string, n: number) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+};
+export const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+/** «1/12» */
+export const shortDate = (iso: string) => { const [, m, d] = iso.split('-'); return `${Number(d)}/${Number(m)}`; };
+export const dayName = (iso: string, from: string) => WEEK_DAYS[Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000)] || '';
+
+/** An activity's place: its first slot's index and its time (start of the first slot → end of the last) */
+export const placeOf = (e: Entry, slots: Slot[]) => {
+  const start = Math.max(0, slots.findIndex(s => s.id === e.slot_id));
+  const end = Math.min(slots.length - 1, start + Math.max(1, e.span) - 1);
+  return { start, end, from: slots[start]?.start_time || '', to: slots[end]?.end_time || '' };
+};
+
+/** «HH:MM» → minutes of the day */
+export const minutes = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
+
+export const STATUS_WORDS: Record<string, string> = { new: 'جديدة', in_progress: 'قيد الإنجاز', on_hold: 'معلقة', done: 'منجزة', cancelled: 'ملغاة' };
+
+/**
+ * An activity's icon: done or late (its end passed, not finished) from its task on the home page; otherwise the
+ * activity's own icon.
+ */
+export const taskStateOf = (e: Entry, slots: Slot[], now = new Date()) => {
+  const st = e.task_status;
+  if (st === 'done') return { key: 'done', label: STATUS_META.done.label, icon: STATUS_META.done.icon };
+  const open = st === 'new' || st === 'in_progress' || st === 'on_hold';
+  const end = new Date(`${e.date}T${placeOf(e, slots).to || '23:59'}:00`);
+  if (open && end.getTime() < now.getTime()) return { key: 'overdue', label: OVERDUE_META.label, icon: OVERDUE_META.icon };
+  const meta = TYPE_META[e.type] || TYPE_META.other;
+  return { key: 'none', label: meta.label, icon: meta.icon };
+};

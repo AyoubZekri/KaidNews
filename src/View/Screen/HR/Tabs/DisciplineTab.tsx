@@ -41,7 +41,7 @@ export const DisciplineTab: React.FC = () => {
     }
 
     const employee = users.find(u => u.id === employeeId);
-    const employeeName = employee ? `${employee.firstName} ${employee.lastName}` : t('hr_discipline.employee');
+    const employeeName = employee ? employee.fullName : t('hr_discipline.employee');
 
     let details: any = {};
     if (actionType === 'penalty') {
@@ -230,7 +230,7 @@ export const DisciplineTab: React.FC = () => {
                   onChange={setEmployeeId}
                   options={[
                     { value: '', label: t('hr_discipline.choose_employee') },
-                    ...users.map(u => ({ value: u.id, label: `${u.firstName} ${u.lastName}` }))
+                    ...users.map(u => ({ value: u.id, label: u.fullName }))
                   ]}
                 />
               </div>

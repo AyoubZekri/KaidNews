@@ -7,6 +7,17 @@
   --sans: 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: 'Cairo', system-ui, 'Segoe UI', Roboto, sans-serif;
   --card-bg: #FFFFFF;
+  /* The sidebar's and the top bar's (OEO's design), in the project's red */
+  --text-muted: #6b7280;
+  --bg-body: #f8fafc;
+  --bg-hover: #e5e7eb;
+  --bg-hover-strong: #f1f5f9;
+  --danger: #ef4444;
+  --accent: #EF4444;
+  --accent-secondary: #B91C1C;
+  --accent-bg: rgba(239, 68, 68, 0.1);
+  --accent-border: rgba(239, 68, 68, 0.5);
+  --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
   font: 16px/145% var(--sans);
   font-synthesis: none;
@@ -27,6 +38,16 @@ body.dark-mode {
   --bg: #0F172A; /* Beautiful Slate 900 for dark mode background */
   --border: #334155; /* Slate 700 for borders */
   --card-bg: #1E293B; /* Slate 800 for the sidebar card */
+  --text-muted: #9ca3af;
+  --bg-body: #0F172A;
+  --bg-hover: #334155;
+  --bg-hover-strong: #475569;
+  --danger: #f87171;
+  --accent: #F87171;
+  --accent-secondary: #EF4444;
+  --accent-bg: rgba(248, 113, 113, 0.15);
+  --accent-border: rgba(248, 113, 113, 0.5);
+  --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
 }
 
 * {
@@ -70,4 +91,38 @@ h1, h2, h3, h4, h5, h6 {
   .main-content {
     padding: 5px 12px 12px 12px;
   }
+}
+
+/* Phones: room under the pages for the bottom bar */
+@media (max-width: 768px) {
+  .main-content { padding-bottom: 90px; }
+}
+
+/*
+ * OEO's sticky button rows pull themselves 20px up (into OEO's page padding); in KaidNews the top bar is there, so they
+ * covered its bottom. Here they start under the top bar (a small gap), and still stick to the top while scrolling.
+ */
+.main-content .sticky-top,
+.main-content .tk-actions-row.tsk-sticky { margin-top: 0 !important; padding-top: 8px; }
+.main-content .roles-top { margin-top: 0; padding-top: 8px; }
+.main-content .members-container { padding-top: 0; }
+
+/* OEO's main button on its pages (the home page, the appointments, «الشبكة البرامجية»): the project's red */
+.tk-scope .btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 16px; border: none; border-radius: 12px; cursor: pointer; white-space: nowrap;
+  font-family: var(--sans); font-weight: 600; font-size: .95rem;
+  background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); color: #fff; transition: opacity .2s;
+}
+.tk-scope .btn-primary:hover { opacity: .9; }
+
+/* Phones: OEO's app bar reaches past its page padding (20px); KaidNews's phone pages have 5px on top and 12px on the
+   sides — the bar fits them exactly (no sideways scroll) */
+@media (max-width: 768px) {
+  .main-content .m-appbar-slot { margin: -5px -12px 0; }
+  /* The same for OEO's sticky filter rows under the app bar */
+  .main-content .sticky-top-m,
+  .main-content .tsk-sticky-m,
+  .main-content .tk-toolbar.tsk-sticky-m,
+  .main-content .rsec-mrow.tsk-sticky-m { margin-inline: -12px; padding-inline: 12px; }
 }

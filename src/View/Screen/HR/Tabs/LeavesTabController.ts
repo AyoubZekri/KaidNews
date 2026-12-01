@@ -30,13 +30,13 @@ export const useLeavesTabController = () => {
 
   const addRequest = (req: Omit<LeaveRequest, 'id' | 'status' | 'employeeName' | 'employeeId'>) => {
     // Simulate current logged-in user
-    const currentUser = users.length > 0 ? users[0] : { id: '99', firstName: 'مستخدم', lastName: 'حالي' };
+    const currentUser = users.length > 0 ? users[0] : { id: '99', fullName: 'مستخدم حالي' };
     
     const newReq: LeaveRequest = {
       ...req,
       id: Date.now().toString(),
       employeeId: currentUser.id,
-      employeeName: `${currentUser.firstName} ${currentUser.lastName}`,
+      employeeName: currentUser.fullName,
       status: 'pending'
     };
     setRequests([newReq, ...requests]);

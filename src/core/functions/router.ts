@@ -1,0 +1,29 @@
+/**
+ * KaidNews has no react-router (its pages are the sidebar's items). The tasks (OEO's) use two of its hooks:
+ * - useNavigate: a task's event / member link — the page is opened by its address ('/members?member=…' → «الأعضاء»)
+ * - useSearchParams: '?task=ID' (a task opened from a link)
+ */
+import { useCallback, useState } from 'react';
+
+/** Opens a page by its address (SaidparController listens) */
+export const NAVIGATE_EVENT = 'kn:navigate';
+
+export const useNavigate = () =>
+  useCallback((to: string | number) => {
+    if (typeof to === 'number') { window.history.go(to); return; }
+    window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: to }));
+  }, []);
+
+export const useSearchParams = () => {
+  const [params, set] = useState(() => new URLSearchParams(window.location.search));
+  const setParams = useCallback((next: URLSearchParams | ((p: URLSearchParams) => URLSearchParams), _o?: { replace?: boolean }) => {
+    void _o;
+    set(prev => {
+      const value = typeof next === 'function' ? next(new URLSearchParams(prev)) : next;
+      const q = value.toString();
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${q ? `?${q}` : ''}`);
+      return new URLSearchParams(value);
+    });
+  }, []);
+  return [params, setParams] as const;
+};

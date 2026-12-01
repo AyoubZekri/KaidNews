@@ -1,0 +1,45 @@
+{
+  // F5 / the green ▶ in «Run and Debug»: pick what to run from the list
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "🌐 Web (المتصفح)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev"
+    },
+    {
+      "name": "📱 Web (للهاتف على نفس الشبكة)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev:phone"
+    },
+    {
+      "name": "🗄️ Backend (Laravel)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "php artisan serve",
+      "cwd": "${workspaceFolder}/../KaidNewsBackend"
+    },
+    {
+      "name": "📦 Build",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run build"
+    },
+    {
+      "name": "👀 Preview (بعد البناء)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run preview"
+    }
+  ],
+  "compounds": [
+    {
+      // The site and the Laravel API together
+      "name": "⚡ Web + Backend",
+      "configurations": ["🌐 Web (المتصفح)", "🗄️ Backend (Laravel)"],
+      "stopAll": true
+    }
+  ]
+}

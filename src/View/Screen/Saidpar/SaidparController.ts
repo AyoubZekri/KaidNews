@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
-import { ClipboardList, Users } from 'lucide-react';
+import { ClipboardList, Users, UsersRound, House, CalendarClock, CalendarRange } from 'lucide-react';
+import { NAVIGATE_EVENT } from '../../../core/functions/router';
 import { Approutes } from '../../../core/constant/routes';
+import { useAuth } from '../../../core/context/AuthContext';
+import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
 import { Megaphone, FileText, CalendarDays } from 'lucide-react';
 
 export interface SubMenuItem {
@@ -27,7 +30,11 @@ export const useSaidparController = () => {
   const [isOpen, setIsOpen] = useState(true);
   const [activeItem, setActiveItem] = useState('Home');
   const [searchQuery, setSearchQuery] = useState('');
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const { logout } = useAuth();
+  // The theme is kept for the next visit
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    try { return localStorage.getItem('theme') === 'dark'; } catch { return false; }
+  });
   const [openDropdowns, setOpenDropdowns] = useState<Record<string, boolean>>({});
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
@@ -38,6 +45,28 @@ export const useSaidparController = () => {
     }));
   };
 
+  // The phone pages' app bar opens the menu (KaidNews has no bottom bar)
+  useEffect(() => {
+    const open = () => setIsMobileOpen(true);
+    window.addEventListener('kn:open-menu', open);
+    return () => window.removeEventListener('kn:open-menu', open);
+  }, []);
+
+  // A page opened by its address (a task's link, OEO's way): '/' the home page, '/tasks' the appointments,
+  // '/members?member=ID' a member's details
+  useEffect(() => {
+    const go = (e: Event) => {
+      const to = String((e as CustomEvent<string>).detail || '/');
+      const [path, query = ''] = to.split('?');
+      const page = path === '/' ? 'Home' : path === '/tasks' ? 'Appointments' : path === '/members' ? 'Members' : path === '/roles' ? 'Roles' : null;
+      if (!page) return;
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
+      setActiveItem(page);
+    };
+    window.addEventListener(NAVIGATE_EVENT, go);
+    return () => window.removeEventListener(NAVIGATE_EVENT, go);
+  }, []);
+
   const toggleMobileSidebar = () => {
     setIsMobileOpen(!isMobileOpen);
   };
@@ -45,6 +74,7 @@ export const useSaidparController = () => {
   // Load initial theme from local storage or system preference if desired
   useEffect(() => {
     // For now, let's just sync it with a basic body class to show the effect
+    try { localStorage.setItem('theme', isDarkMode ? 'dark' : 'light'); } catch { /* private window */ }
     if (isDarkMode) {
       document.body.classList.add('dark-mode');
     } else {
@@ -66,14 +96,40 @@ export const useSaidparController = () => {
     }
   };
 
+  const handleLogout = () => {
+    logout();
+  };
+
   const toggleTheme = () => {
     setIsDarkMode(!isDarkMode);
   };
 
-  const menuSections: MenuSection[] = [
+  const allMenuSections: MenuSection[] = [
     {
-      title: 'sidebar.navigation', // You might need a key for this if it's shown, but it says "المتابعة المركزية" originally. Let's say sidebar.dashboard or something? Wait, it's just "المتابعة المركزية". Let's use 'navigation' or omit. Let's add "navigation": "المتابعة المركزية" to locales. But wait, I'll just skip the title or translate it in Saidpar.tsx. Let's use `sidebar.navigation`.
+      // No title: «المتابعة المركزية» is not shown above these pages
+      title: '',
       items: [
+        {
+          // OEO's home page: the tasks given to the members (or one's own)
+          name: 'Home',
+          icon: House,
+          isDropdown: false,
+          label: 'sidebar.home',
+        },
+        {
+          // OEO's appointments: the ones that create tasks (or one's own)
+          name: 'Appointments',
+          icon: CalendarClock,
+          isDropdown: false,
+          label: 'sidebar.appointments',
+        },
+        {
+          // «الشبكة البرامجية»: the team's day by time slots, Briefing and Debriefing
+          name: 'Program',
+          icon: CalendarRange,
+          isDropdown: false,
+          label: 'sidebar.program',
+        },
         {
           name: 'Tasks',
           icon: ClipboardList,
@@ -82,22 +138,19 @@ export const useSaidparController = () => {
           route: Approutes.News,
         },
         {
-          name: 'UsersManagement',
+          // The members (OEO's members page)
+          name: 'Members',
+          icon: UsersRound,
+          isDropdown: false,
+          label: 'sidebar.members',
+        },
+        {
+          // One page, as OEO's: the roles, each with its members (the users page lives in the role's window)
+          name: 'Roles',
           icon: Users,
-          isDropdown: true,
+          isDropdown: false,
           label: 'sidebar.users_management',
-          subItems: [
-            {
-              name: 'Roles',
-              label: 'sidebar.roles',
-              route: Approutes.Roles,
-            },
-            {
-              name: 'Users',
-              label: 'sidebar.users',
-              route: Approutes.Users,
-            }
-          ]
+          route: Approutes.Roles,
         },
         {
           name: 'HR',
@@ -202,6 +255,11 @@ export const useSaidparController = () => {
     },
   ];
 
+  // The pages shown for now (core/constant/visiblePages.ts): the others are hidden, their code kept
+  const menuSections: MenuSection[] = allMenuSections
+    .map(section => ({ ...section, items: section.items.filter(item => VISIBLE_PAGES.includes(item.name)) }))
+    .filter(section => section.items.length > 0);
+
   return {
     isOpen,
     activeItem,
@@ -209,6 +267,7 @@ export const useSaidparController = () => {
     setSearchQuery,
     isDarkMode,
     toggleTheme,
+    handleLogout,
     toggleSidebar,
     handleItemClick,
     menuSections,

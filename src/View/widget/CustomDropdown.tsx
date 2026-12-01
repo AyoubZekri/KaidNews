@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useIsMobile } from '../../core/functions/useIsMobile';
+import { MobileSelect } from '../Mobile/widgets/MobileSelect';
 
 export interface DropdownOption<T extends string> {
   value: T;
@@ -19,6 +21,7 @@ export const CustomDropdown = <T extends string>({
   options,
   onChange
 }: CustomDropdownProps<T>) => {
+  const mobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -33,6 +36,36 @@ export const CustomDropdown = <T extends string>({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // A phone: the same field, its list a sheet from the bottom of the screen
+  if (mobile) {
+    return (
+      <MobileSelect
+        label={label || 'اختر'}
+        value={value}
+        options={options.map(o => ({ value: o.value, label: o.label }))}
+        onChange={v => onChange(v as T)}
+        searchable={options.length > 5}
+        renderTrigger={open => (
+          <div className="form-group">
+            {label && <label>{label}</label>}
+            <div
+              onClick={open}
+              style={{
+                display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 12px',
+                border: '1px solid var(--border, #d1d5db)', borderRadius: '8px',
+                cursor: 'pointer', background: 'var(--bg, #fff)', color: 'var(--text, #111827)'
+              }}
+            >
+              {selectedOption?.icon}
+              <span>{selectedOption?.label}</span>
+              <span style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#6b7280' }}>▼</span>
+            </div>
+          </div>
+        )}
+      />
+    );
+  }
 
   return (
     <div className="form-group" style={{ position: 'relative' }} ref={dropdownRef}>

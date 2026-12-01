@@ -1,17 +1,14 @@
 import React from 'react';
 import { useSaidparController } from './SaidparController';
-import { Search, Sun, Moon, PanelRightClose, PanelRightOpen, ChevronDown, ChevronLeft, Circle } from 'lucide-react';
+import { PanelRightClose, PanelRightOpen, ChevronDown, Circle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import './Saidpar.css';
 
+/** The sidebar — OEO's design: collapsible, sections, drop-down groups, sign out at the bottom */
 export const Saidpar: React.FC<{ controller: ReturnType<typeof useSaidparController> }> = ({ controller }) => {
   const {
     isOpen,
     activeItem,
-    searchQuery,
-    setSearchQuery,
-    isDarkMode,
-    toggleTheme,
     toggleSidebar,
     handleItemClick,
     menuSections,
@@ -21,8 +18,9 @@ export const Saidpar: React.FC<{ controller: ReturnType<typeof useSaidparControl
     toggleMobileSidebar,
   } = controller;
 
-  const { t, i18n } = useTranslation();
-  const isRTL = i18n.language === 'ar';
+  const { t } = useTranslation();
+
+  const effectivelyOpen = isOpen || isMobileOpen;
 
   return (
     <>
@@ -31,82 +29,93 @@ export const Saidpar: React.FC<{ controller: ReturnType<typeof useSaidparControl
         <div className="mobile-backdrop" onClick={toggleMobileSidebar}></div>
       )}
 
-      <aside className={`saidpar-container open ${isMobileOpen ? 'mobile-open' : ''}`}>
+      <aside className={`saidpar-container ${effectivelyOpen ? 'open' : 'closed'} ${isMobileOpen ? 'mobile-open' : ''}`}>
         {/* Header (Logo + Toggle) */}
         <div className="saidpar-header">
-          <div className="saidpar-logo-area">
-            <div className="logo-icon">ق</div>
-            <span className="saidpar-logo-text">القائد NEWS</span>
-          </div>
-      </div>
+          {effectivelyOpen && (
+            <div className="saidpar-logo-area">
+              <div className="logo-icon">
+                <img src="/icon-192.png" alt="القائد NEWS" />
+              </div>
+              <span className="saidpar-logo-text">القائد NEWS</span>
+            </div>
+          )}
+          <button onClick={toggleSidebar} className="toggle-btn" aria-label="Toggle Sidebar">
+            {effectivelyOpen ? <PanelRightClose size={20} /> : <PanelRightOpen size={20} />}
+          </button>
+        </div>
 
-      {/* Menu Sections */}
-      <div className="saidpar-scrollable-content">
-        {menuSections.map((section, idx) => (
-          <div key={idx} className="menu-section">
-            <h4 className="section-title">{t(section.title)}</h4>
-            <nav className="saidpar-menu">
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isDropdownOpen = openDropdowns[item.name];
-                const hasSubItems = item.subItems && item.subItems.length > 0;
-                const isEffectivelyDropdown = item.isDropdown && hasSubItems;
-                
-                return (
-                  <div key={item.name} className="menu-item-wrapper">
+        {/* Menu Sections */}
+        <div className="saidpar-scrollable-content">
+          {menuSections.map((section, idx) => (
+            <div key={idx} className="menu-section">
+              {effectivelyOpen && section.title && <h4 className="section-title">{t(section.title)}</h4>}
+              {!effectivelyOpen && <div className="section-divider"></div>}
+
+              <nav className="saidpar-menu">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isDropdownOpen = openDropdowns[item.name];
+                  const hasSubItems = item.subItems && item.subItems.length > 0;
+                  const isEffectivelyDropdown = item.isDropdown && hasSubItems;
+
+                  return (
+                    <div key={item.name} className="menu-item-wrapper">
                       <div
                         className={`menu-item ${activeItem === item.name ? 'active' : ''} ${isDropdownOpen ? 'dropdown-open' : ''}`}
                         onClick={() => {
                           if (isEffectivelyDropdown) {
+                            if (!effectivelyOpen) toggleSidebar();
                             toggleDropdown(item.name);
                           } else {
                             handleItemClick(item.name);
                           }
                         }}
                       >
-                        <Icon className="menu-icon" size={22} />
-                        <span className="menu-label">{t(item.label)}</span>
-                        {isEffectivelyDropdown && (
-                          <div className="dropdown-icon">
-                            {isDropdownOpen ? <ChevronDown size={16} /> : (isRTL ? <ChevronLeft size={16} /> : <ChevronDown size={16} style={{transform: 'rotate(-90deg)'}} />)}
-                          </div>
+                        <Icon className="menu-icon" size={18} />
+                        {effectivelyOpen && <span className="menu-text">{t(item.label)}</span>}
+                        {isEffectivelyDropdown && effectivelyOpen && (
+                          <ChevronDown size={16} className={`dropdown-arrow ${isDropdownOpen ? 'open' : ''}`} />
                         )}
                       </div>
-                    {isEffectivelyDropdown && isDropdownOpen && (
-                      <div className="submenu-container">
-                        {item.subItems?.map(subItem => (
-                          <div
-                            key={subItem.name}
-                            className={`sub-menu-item ${activeItem === subItem.name ? 'active' : ''}`}
-                            onClick={() => handleItemClick(subItem.name)}
-                          >
-                            <Circle size={6} className="sub-menu-bullet" />
-                            <span>{t(subItem.label)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </nav>
-          </div>
-        ))}
-      </div>
-
-      {/* Bottom Area (Theme Toggle) */}
-      <div className="saidpar-footer">
-        <div className="theme-toggle-container">
-            <>
-              <Sun size={18} className={!isDarkMode ? 'active-theme-icon' : 'inactive-theme-icon'} />
-              <div className="toggle-switch" onClick={toggleTheme}>
-                <div className={`switch-knob ${isDarkMode ? 'dark' : 'light'}`}></div>
-              </div>
-              <Moon size={18} className={isDarkMode ? 'active-theme-icon' : 'inactive-theme-icon'} />
-            </>
+                      {isEffectivelyDropdown && (isDropdownOpen || !effectivelyOpen) && (
+                        <div className={`submenu-container ${(!effectivelyOpen && isDropdownOpen) ? 'force-open' : ''}`}>
+                          {item.subItems?.map(subItem => (
+                            <div
+                              key={subItem.name}
+                              className={`sub-menu-item ${activeItem === subItem.name ? 'active' : ''}`}
+                              onClick={() => handleItemClick(subItem.name)}
+                            >
+                              <Circle size={6} className="sub-menu-bullet" />
+                              <span>{t(subItem.label)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </nav>
+            </div>
+          ))}
         </div>
-      </div>
-    </aside>
+
+        {/* Bottom Area (Logout) */}
+        <div className="saidpar-footer">
+          <div
+            className="logout-btn"
+            onClick={controller.handleLogout}
+            title={!effectivelyOpen ? t('sidebar.logout', 'تسجيل الخروج') : ''}
+          >
+            <svg className="logout-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            {effectivelyOpen && <span className="logout-text">{t('sidebar.logout', 'تسجيل الخروج')}</span>}
+          </div>
+        </div>
+      </aside>
     </>
   );
 };

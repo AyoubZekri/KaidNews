@@ -1,0 +1,35 @@
+{
+  // The same, from «Terminal ← Run Task…» (Ctrl+Shift+B runs the web one)
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "🌐 Web (المتصفح)",
+      "type": "npm",
+      "script": "dev",
+      "group": { "kind": "build", "isDefault": true },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "📱 Web (للهاتف على نفس الشبكة)",
+      "type": "npm",
+      "script": "dev:phone",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "🗄️ Backend (Laravel)",
+      "type": "shell",
+      "command": "php artisan serve",
+      "options": { "cwd": "${workspaceFolder}/../KaidNewsBackend" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "📦 Build",
+      "type": "npm",
+      "script": "build",
+      "problemMatcher": []
+    }
+  ]
+}

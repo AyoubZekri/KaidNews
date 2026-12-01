@@ -1,6 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Bell, Globe, ChevronDown, Menu } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Menu, Sun, Moon, Home, Power } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../../core/context/AuthContext';
+import { TOPBAR_SLOT_ID } from '../../widget/TopbarSearch';
 import './Topbar.css';
 
 interface TopbarProps {
@@ -8,79 +10,89 @@ interface TopbarProps {
   controller: any;
 }
 
+/** The top bar — OEO's design: the page's search in the middle, home, theme and the account's menu */
 export const Topbar: React.FC<TopbarProps> = ({ title, controller }) => {
-  const { t, i18n } = useTranslation();
-  const [langMenuOpen, setLangMenuOpen] = useState(false);
-  const langMenuRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
 
+  // Escape closes the account menu
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
-        setLangMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
-  const changeLanguage = (lang: string) => {
-    i18n.changeLanguage(lang);
-    setLangMenuOpen(false);
-  };
+  const name = user?.fullName || t('topbar.user_name');
+  const roleName = user?.role_name || user?.position || 'مستخدم';
+  const initial = user?.first_name ? user.first_name.charAt(0) : t('topbar.avatar_initial');
+  const avatar = (big?: boolean) => (
+    <span className={`profile-avatar ${big ? 'lg' : ''}`} style={user?.photo ? { backgroundImage: `url(${user.photo})`, backgroundSize: 'cover', backgroundPosition: 'center', color: 'transparent' } : undefined}>
+      {initial}<i className="profile-online" />
+    </span>
+  );
+  const run = (action: () => void) => () => { setMenuOpen(false); action(); };
 
   return (
     <header className="topbar-container">
-      {/* Title & Mobile Menu */}
+      {/* Start (right): the menu button on small screens, then the page's search when it has one */}
       <div className="topbar-right-group">
         <button className="mobile-menu-btn" onClick={controller.toggleMobileSidebar} aria-label={t('topbar.menu')}>
           <Menu size={24} />
         </button>
-        <h1 className="topbar-title">{title}</h1>
+        {/* On a phone the page title stays in the bar */}
+        <h1 className="topbar-title tb-phone-title">{title}</h1>
+        <div id={TOPBAR_SLOT_ID} className="topbar-slot" />
       </div>
 
-      {/* Actions */}
+      {/* End (left): home, theme, then the account */}
       <div className="topbar-actions">
-        {/* Language Switcher Dropdown */}
-        <div className="lang-dropdown-wrapper" ref={langMenuRef}>
-          <button className="lang-toggle" aria-label={t('topbar.language')} onClick={() => setLangMenuOpen(!langMenuOpen)}>
-            <Globe size={18} />
-            <span>{i18n.language === 'ar' ? 'العربية' : 'English'}</span>
-            <ChevronDown size={14} />
-          </button>
-          
-          {langMenuOpen && (
-            <div className="lang-dropdown-menu">
-              <button 
-                className={`lang-option ${i18n.language === 'ar' ? 'active' : ''}`} 
-                onClick={() => changeLanguage('ar')}
-              >
-                العربية
-              </button>
-              <button 
-                className={`lang-option ${i18n.language === 'en' ? 'active' : ''}`} 
-                onClick={() => changeLanguage('en')}
-              >
-                English
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Notifications */}
-        <button className="topbar-icon-btn" aria-label={t('topbar.notifications')}>
-          <Bell size={20} />
-          <span className="notification-badge"></span>
+        <button
+          type="button"
+          className={`topbar-icon-btn ${controller.activeItem === 'Home' ? 'active' : ''}`}
+          onClick={() => controller.handleItemClick('Home')}
+          aria-label="الرئيسية"
+          title="الرئيسية"
+        >
+          <Home size={22} />
+        </button>
+        <button className="topbar-icon-btn" onClick={controller.toggleTheme} aria-label="Toggle Theme" title={controller.isDarkMode ? 'الوضع الفاتح' : 'الوضع الداكن'}>
+          {controller.isDarkMode ? <Moon size={22} /> : <Sun size={22} />}
         </button>
 
-        {/* Profile */}
         <div className="profile-section">
-          <div className="profile-avatar">
-            {t('topbar.avatar_initial')}
-          </div>
-          <div className="profile-info">
-            <span className="profile-name">{t('topbar.user_name')}</span>
-            <span className="profile-role">{t('topbar.admin')}</span>
-          </div>
+          <button
+            type="button"
+            className={`profile-button ${menuOpen ? 'open' : ''}`}
+            onClick={() => setMenuOpen(o => !o)}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-label={name}
+          >
+            {avatar()}
+          </button>
+
+          {menuOpen && (
+            <>
+              <div className="space-menu-backdrop" onClick={() => setMenuOpen(false)} />
+              <div className="tb-menu" role="menu">
+                <div className="tb-menu-head">
+                  {avatar(true)}
+                  <span className="tb-menu-who">
+                    <strong>{name}</strong>
+                    <small>{roleName}</small>
+                  </span>
+                </div>
+                <div className="tb-menu-list">
+                  <button type="button" role="menuitem" className="danger" onClick={run(controller.handleLogout)}>
+                    <Power size={20} />
+                    <span>{t('sidebar.logout', 'تسجيل الخروج')}</span>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </header>

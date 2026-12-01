@@ -1,0 +1,138 @@
+/* The role's users, chosen in the role's window */
+.rup { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rup-label { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; color: var(--text-h); font-size: 0.9rem; font-weight: 700; }
+.rup-label svg { color: #EF4444; }
+.rup-label b { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: rgba(239, 68, 68, 0.12); color: #DC2626; font-size: 0.75rem; text-align: center; }
+.rup-search { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text-muted); }
+.rup-search input { flex: 1; min-width: 0; height: 100%; border: none; outline: none; background: transparent; color: var(--text-h); font: inherit; font-size: 0.88rem; }
+.rup-list { display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto; padding: 2px; }
+.rup-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-bg, var(--bg)); color: var(--text-h); font: inherit; text-align: start; cursor: pointer; }
+.rup-item.on { border-color: #EF4444; background: rgba(239, 68, 68, 0.07); }
+.rup-check { width: 20px; height: 20px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 1.5px solid var(--border); color: #fff; }
+.rup-item.on .rup-check { border-color: #EF4444; background: #EF4444; }
+.rup-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rup-text strong { font-size: 0.88rem; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rup-text small { font-size: 0.74rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.rup-item em { flex-shrink: 0; font-style: normal; font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--bg); color: var(--text-muted); border: 1px solid var(--border); }
+.rup-loading { display: flex; justify-content: center; padding: 16px; color: #EF4444; }
+.rup-spin { animation: rup-spin 0.9s linear infinite; }
+@keyframes rup-spin { to { transform: rotate(360deg); } }
+.rup-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rup-add { flex-shrink: 0; white-space: nowrap; line-height: 1.2; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 10px; border-radius: 10px; border: 1.5px solid #EF4444; background: transparent; color: #DC2626; font: inherit; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+.rup-add:hover { background: rgba(239, 68, 68, 0.08); }
+.rup-add svg { flex-shrink: 0; }
+
+/* The members linked to the role, on top: the same rows as the list, kept apart from «إضافة» under them */
+.rup-linked { max-height: none; margin-bottom: 10px; }
+.rup > .rd-levels,
+.rup > .mus-levels { margin-bottom: 6px; }
+
+/* A linked member: a tap shows their permissions (focused), only the tick takes them off the role */
+.rup-item.focusable { cursor: pointer; }
+.rup-item.focused { background: #EF4444; border-color: #EF4444; color: #fff; box-shadow: 0 10px 22px -14px rgba(220, 38, 38, 0.9); }
+.rup-item.focused .rup-text small { color: rgba(255, 255, 255, 0.85); }
+.rup-item.focused .rup-check { background: #fff; border-color: #fff; color: #DC2626; }
+button.rup-check { padding: 0; font: inherit; cursor: pointer; }
+.rup-item.on button.rup-check:hover { background: #dc2626; border-color: #dc2626; }
+
+/* A linked member's row: the tick, the name and email (cut, never over the rest), the marks, then ⋮ at the end */
+.rup-item .rup-text { flex: 1; min-width: 0; }
+.rup-item em { flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rup-menu { flex-shrink: 0; display: inline-flex; }
+.rup-item.focused .rup-menu button { color: #fff; }
+
+/* A user's row, everything shown: tick, initial, the name and email in full (they wrap), their post and role under,
+   ⋮ at the top of its end — nothing cut, nothing over another */
+.rup-item { align-items: flex-start; gap: 10px; padding: 11px 12px; border-radius: 14px; transition: border-color 0.15s ease, background 0.15s ease; }
+.rup-item:hover { border-color: #FCA5A5; }
+.rup-item .rup-check { margin-top: 10px; }
+.rup-av { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(135deg, #F87171, #DC2626); color: #fff; font-size: 1rem; font-weight: 900; }
+.rup-item:not(.on) .rup-av { background: linear-gradient(135deg, #cbd5e1, #94a3b8); }
+.rup-item.focused .rup-av { background: rgba(255, 255, 255, 0.22); }
+.rup-text { flex: 1; min-width: 0; gap: 2px; }
+.rup-text strong { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.45; font-size: 0.9rem; }
+.rup-text small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.4; }
+.rup-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.rup-meta em { max-width: 100%; font-style: normal; font-size: 0.7rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: normal; overflow-wrap: anywhere; }
+.rup-meta em.post { background: rgba(239, 68, 68, 0.1); color: #B91C1C; border: none; }
+.rup-meta em.role { background: rgba(100, 116, 139, 0.12); color: #475569; border: none; }
+.rup-item.focused .rup-meta em { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.rup-item .rup-menu { margin-top: 4px; }
+body.dark-mode .rup-meta em.post { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; }
+body.dark-mode .rup-meta em.role { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+.rup-item.focused .rup-menu button { background: rgba(255, 255, 255, 0.2); border-color: transparent; color: #fff; }
+
+/* Name and post only, bold: a bigger name, solid chips */
+.rup-item { align-items: center; padding: 12px 14px; }
+.rup-item .rup-check { margin-top: 0; }
+.rup-av { width: 44px; height: 44px; border-radius: 14px; font-size: 1.1rem; box-shadow: 0 8px 16px -10px rgba(220, 38, 38, 0.9); }
+.rup-text strong { font-size: 1rem; font-weight: 900; letter-spacing: -0.01em; }
+.rup-meta { margin-top: 6px; }
+.rup-meta em { font-size: 0.74rem; font-weight: 900; padding: 3px 11px; }
+.rup-meta em.post { background: #EF4444; color: #fff; }
+.rup-meta em.role { background: #334155; color: #fff; }
+.rup-item.focused .rup-meta em.post { background: #fff; color: #DC2626; }
+.rup-item.focused .rup-meta em.role { background: rgba(15, 23, 42, 0.35); color: #fff; }
+.rup-item .rup-menu { margin-top: 0; }
+body.dark-mode .rup-meta em.post { background: #EF4444; color: #fff; }
+body.dark-mode .rup-meta em.role { background: #475569; color: #fff; }
+
+/* ── The rows, final: light and clear — [tick] [name, its chips under] [⋮]; the selected one light orange with a side bar ── */
+.rup-list .rup-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--card-bg, #fff);
+  color: var(--text-h, #0f172a);
+  box-shadow: none;
+}
+.rup-list .rup-item.on { border-color: #FECACA; background: var(--card-bg, #fff); }
+.rup-list .rup-item.focused {
+  border-color: #EF4444;
+  background: #FEF2F2;
+  color: var(--text-h, #0f172a);
+  box-shadow: inset -4px 0 0 #EF4444, 0 8px 18px -14px rgba(220, 38, 38, 0.9);
+}
+.rup-list .rup-item .rup-text { gap: 4px; }
+.rup-list .rup-item .rup-text strong { color: var(--text-h, #0f172a); font-size: 0.95rem; font-weight: 800; line-height: 1.4; }
+.rup-list .rup-item.focused .rup-text strong { color: #B91C1C; }
+.rup-list .rup-meta { margin-top: 0; gap: 6px; }
+.rup-list .rup-meta em { font-size: 0.72rem; font-weight: 800; padding: 2px 10px; border-radius: 999px; }
+.rup-list .rup-meta em.post,
+.rup-list .rup-item.focused .rup-meta em.post { background: rgba(239, 68, 68, 0.12); color: #B91C1C; }
+.rup-list .rup-meta em.role,
+.rup-list .rup-item.focused .rup-meta em.role { background: rgba(100, 116, 139, 0.12); color: #475569; }
+.rup-list .rup-item .rup-check { margin: 0; }
+.rup-list .rup-item.focused .rup-check { background: #EF4444; border-color: #EF4444; color: #fff; }
+.rup-list .rup-menu { margin: 0; }
+.rup-list .rup-item .rup-menu button,
+.rup-list .rup-item.focused .rup-menu button { background: transparent; border-color: transparent; color: var(--text-muted, #64748b); }
+.rup-list .rup-item .rup-menu button:hover { background: rgba(239, 68, 68, 0.1); color: #DC2626; }
+body.dark-mode .rup-list .rup-item.focused { background: rgba(239, 68, 68, 0.12); }
+body.dark-mode .rup-list .rup-item.focused .rup-text strong { color: #FCA5A5; }
+body.dark-mode .rup-list .rup-meta em.post { background: rgba(239, 68, 68, 0.18); color: #FCA5A5; }
+body.dark-mode .rup-list .rup-meta em.role { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+/* Squarer: a small radius on the rows and their chips */
+.rup-list .rup-item { border-radius: 6px; }
+.rup-list .rup-meta em { border-radius: 4px; }
+.rup-list .rup-item .rup-check { border-radius: 4px; }
+.rup-list .rup-item .rup-menu button { border-radius: 4px; }
+
+/* A long role name: its chip on one line, cut with «…» (the whole name on hover) — the row stays neat */
+.rup-list .rup-meta { flex-wrap: wrap; min-width: 0; }
+.rup-list .rup-meta em.role { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rup-list .rup-meta em.post { flex-shrink: 0; white-space: nowrap; }
+
+/* A little rounder */
+.rup-list .rup-item { border-radius: 10px; }
+.rup-list .rup-meta em { border-radius: 6px; }
+.rup-list .rup-item .rup-check { border-radius: 5px; }
+.rup-list .rup-item .rup-menu button { border-radius: 6px; }
+
+/* The selected member: no side bar (its orange border and background are enough) */
+.rup-list .rup-item.focused { box-shadow: 0 8px 18px -14px rgba(220, 38, 38, 0.9); }

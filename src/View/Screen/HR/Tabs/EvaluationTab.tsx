@@ -52,7 +52,7 @@ export const EvaluationTab: React.FC<EvaluationTabProps> = ({ selectedEmployee, 
 
   const employeeName = selectedEmployee === 'all' 
     ? t('hr_eval.all') 
-    : (users.find(u => u.id === selectedEmployee)?.firstName + ' ' + users.find(u => u.id === selectedEmployee)?.lastName || t('hr_eval.unknown_employee'));
+    : (users.find(u => u.id === selectedEmployee)?.fullName || t('hr_eval.unknown_employee'));
 
   const getScoreColor = (score: number) => {
     if (score >= 90) return '#10b981'; // Green

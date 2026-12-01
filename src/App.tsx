@@ -5,7 +5,6 @@ import { useSaidparController } from './View/Screen/Saidpar/SaidparController';
 import { DailyTasks } from './View/Screen/Tasks/DailyTasks/DailyTasks';
 import { Topbar } from './View/Screen/Topbar/Topbar';
 import { Roles } from './View/Screen/UsersManagement/Roles/Roles';
-import { Users } from './View/Screen/UsersManagement/Users/Users';
 import { HR } from './View/Screen/HR/HR';
 import { AdsRevenues } from './View/Screen/AdsRevenues/AdsRevenues';
 import { AdminDocs } from './View/Screen/AdminDocs/AdminDocs';
@@ -14,10 +13,27 @@ import { DecisionsTab } from './View/Screen/MeetingsGroup/Tabs/Decisions/Decisio
 import { DamageReportsTab } from './View/Screen/MeetingsGroup/Tabs/DamageReports/DamageReportsTab';
 import { AgendaTab } from './View/Screen/MonitoringPlanning/Agenda/AgendaTab';
 import './App.css'; 
+import { useIsMobile } from './core/functions/useIsMobile';
+import { MobileBottomNav } from './View/Mobile/MobileBottomNav/MobileBottomNav';
+import { Members } from './View/Screen/Members/Members';
+import { HomeTasks } from './View/Screen/Tasks/HomeTasks';
+import { MyHome } from './View/Screen/Tasks/MyHome';
+import { TasksHome } from './View/Screen/Tasks/TasksHome';
+import { MyAppointments } from './View/Screen/Tasks/MyAppointments';
+import { useCan } from './core/functions/useCan';
+import { Program } from './View/Screen/Program/Program';
+import { usePublishReminders } from './core/functions/usePublishReminders';
+import { DocViewerHost } from './View/widget/DocViewer';
 
 function App() {
   const controller = useSaidparController();
   const { t, i18n } = useTranslation();
+  const isMobile = useIsMobile();
+  // Phones: the pages with their own app bar (as OEO's) show it instead of the top bar
+  const ownAppBar = isMobile && ['Home', 'Appointments', 'Program', 'Members', 'Roles'].includes(controller.activeItem);
+  const can = useCan();
+  // The publishing rule of «الشبكة البرامجية»: a reminder every 5 minutes of the last half hour, anywhere in the app
+  usePublishReminders(true);
 
   // Manage HTML direction
   useEffect(() => {
@@ -27,10 +43,12 @@ function App() {
 
   // Determine page title based on active item
   let pageTitle = t('sidebar.dashboard');
-  if (controller.activeItem === 'Home') pageTitle = t('sidebar.dashboard');
+  if (controller.activeItem === 'Home') pageTitle = t('sidebar.home', 'الرئيسية');
+  if (controller.activeItem === 'Appointments') pageTitle = t('sidebar.appointments', 'المواعيد');
+  if (controller.activeItem === 'Program') pageTitle = t('sidebar.program', 'الشبكة البرامجية');
   if (controller.activeItem === 'Tasks') pageTitle = t('sidebar.tasks');
-  if (controller.activeItem === 'Roles') pageTitle = t('sidebar.roles');
-  if (controller.activeItem === 'Users') pageTitle = t('sidebar.users');
+  if (controller.activeItem === 'Roles') pageTitle = t('sidebar.users_management');
+  if (controller.activeItem === 'Members') pageTitle = t('sidebar.members', 'الأعضاء');
   if (controller.activeItem === 'HR') pageTitle = t('sidebar.hr');
   if (controller.activeItem === 'AdsRevenues-AdvertisersContracts') pageTitle = t('sidebar.advertisers_contracts');
   if (controller.activeItem === 'AdsRevenues-Ads') pageTitle = t('sidebar.ads');
@@ -47,27 +65,31 @@ function App() {
 
   return (
     <>
-      <Saidpar controller={controller} />
+      {/* Phones: no sidebar (the pages are in the bottom bar) */}
+      {!isMobile && <Saidpar controller={controller} />}
       <main className="main-content">
-        <Topbar title={pageTitle} controller={controller} />
+        {!ownAppBar && <Topbar title={pageTitle} controller={controller} />}
 
         {/* Simple Router based on activeItem */}
-        {controller.activeItem === 'Home' && (
-          <div>
-            <p>{t('sidebar.dashboard', 'لوحة القيادة')}</p>
-          </div>
-        )}
+        {/* OEO's home page: the tasks given to the members (with the tasks' permission), else one's own */}
+        {controller.activeItem === 'Home' && (can('tasks') ? <HomeTasks /> : <MyHome />)}
+
+        {/* OEO's appointments: all of them (with their permission), else one's own */}
+        {controller.activeItem === 'Appointments' && (can('appointments') ? <TasksHome /> : <MyAppointments />)}
+
+        {/* «الشبكة البرامجية»: the team's grid (with its permission), else one's own day */}
+        {controller.activeItem === 'Program' && <Program />}
 
         {controller.activeItem === 'Tasks' && (
           <DailyTasks />
         )}
 
-        {controller.activeItem === 'Roles' && (
-          <Roles />
+        {controller.activeItem === 'Members' && (
+          <Members />
         )}
 
-        {controller.activeItem === 'Users' && (
-          <Users />
+        {controller.activeItem === 'Roles' && (
+          <Roles />
         )}
 
         {controller.activeItem === 'HR' && (
@@ -131,6 +153,10 @@ function App() {
         )}
 
       </main>
+      {/* The documents' viewer (a member's documents open in it) */}
+      <DocViewerHost />
+      {/* Phones: the bottom bar (as OEO's) */}
+      {isMobile && <MobileBottomNav activeItem={controller.activeItem} onNavigate={controller.handleItemClick} />}
     </>
   );
 }

@@ -1,0 +1,70 @@
+/*
+ * OEO's dialog base (its Members.css), kept to OEO's windows (SidePanel: .tk-desk / .tk-dialog) so the other
+ * KaidNews pages' own .dialog-* styles are not touched.
+ */
+.tk-desk.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: tkFadeIn 0.2s ease-out;
+}
+
+.tk-dialog.dialog-content {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 90%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  animation: tkSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--sans);
+}
+
+.tk-dialog .dialog-header {
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--card-bg);
+}
+
+.tk-dialog .dialog-title { display: flex; align-items: center; gap: 12px; color: var(--text-h); }
+.tk-dialog .dialog-title h2 { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.tk-dialog .dialog-title span { color: var(--text-muted); font-size: 0.9rem; }
+
+.tk-dialog .close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.tk-dialog .close-btn:hover { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+.tk-dialog .dialog-body { padding: 32px; overflow-y: auto; }
+
+.tk-dialog .dialog-footer {
+  padding: 20px 32px;
+  border-top: 1px solid var(--border);
+  background-color: var(--card-bg);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+@keyframes tkFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tkSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
