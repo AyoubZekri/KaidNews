@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">القائد NEWS</string>
+    <string name="title_activity_main">القائد NEWS</string>
+    <string name="package_name">com.kaidnews.app</string>
+    <string name="custom_url_scheme">com.kaidnews.app</string>
+</resources>

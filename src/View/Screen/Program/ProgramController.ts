@@ -5,6 +5,13 @@ import { showSnackbar } from '../../../core/functions/Snacpar';
 import { useCan } from '../../../core/functions/useCan';
 import { useAuth } from '../../../core/context/AuthContext';
 import { addDays, localToday, type Entry, type Slot, type Week } from './program_model';
+import { PARAMS_EVENT } from '../../../core/functions/router';
+
+/** ?date=YYYY-MM-DD in the address, or null */
+const dateInAddress = () => {
+  const d = new URLSearchParams(window.location.search).get('date');
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+};
 
 const errorText = (e: unknown, fallback: string) => {
   const msg = (e as { response?: { data?: { message?: unknown } } })?.response?.data?.message;
@@ -22,7 +29,13 @@ export type EntryDraft = { entry?: Entry; user_id?: number; slot_id?: number; da
 export const useProgram = () => {
   const can = useCan();
   const me = Number(useAuth().user?.id || 0);
-  const [date, setDate] = useState(localToday);
+  // Its day: today, or the one in the address (?date=, a notification's)
+  const [date, setDate] = useState(() => dateInAddress() || localToday());
+  useEffect(() => {
+    const again = () => { const d = dateInAddress(); if (d) setDate(d); };
+    window.addEventListener(PARAMS_EVENT, again);
+    return () => window.removeEventListener(PARAMS_EVENT, again);
+  }, []);
   const [week, setWeek] = useState<Week | null>(null);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<EntryDraft | null>(null);

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, X, AlertTriangle, Award, ShieldAlert, FileText, CheckCircle } from 'lucide-react';
+import { Plus, X, AlertTriangle, Award, ShieldAlert, CheckCircle } from 'lucide-react';
 import { CustomDropdown } from '../../../widget/CustomDropdown';
 import { useUsersController } from '../../UsersManagement/Users/UsersController';
 import './DisciplineTab.css';

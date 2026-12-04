@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Power } from 'lucide-react';
+import { Power, Bell } from 'lucide-react';
 import { useAuth } from '../../../core/context/AuthContext';
+import { alertsBell, useAlertsBell } from '../../widget/TaskAlerts/alertsBell';
 import './MobileAppBar.css';
 
 interface MobileAppBarProps {
@@ -18,6 +19,8 @@ export const OPEN_MENU_EVENT = 'kn:open-menu';
  */
 export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title }) => {
   const { user, logout } = useAuth();
+  // The alerts' bell (OEO's): their number, opens them all
+  const { count } = useAlertsBell();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -43,6 +46,10 @@ export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title }) => {
       <header className="m-appbar" dir="rtl">
         <img className="m-appbar-logo" src="/icon-192.png" alt="القائد NEWS" style={{ borderRadius: '50%' }} />
         <h1 className="m-appbar-title">{title}</h1>
+        <button type="button" className="m-appbar-bell" onClick={alertsBell.open} aria-label={count ? `التنبيهات: ${count}` : 'التنبيهات'}>
+          <Bell size={22} />
+          {count > 0 && <span className="m-appbar-count">{count > 99 ? '99+' : count}</span>}
+        </button>
         <div className="profile-section m-appbar-account">
           <button type="button" className={`profile-button ${open ? 'open' : ''}`} onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={name}>
             {avatar()}

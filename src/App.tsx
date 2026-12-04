@@ -23,6 +23,8 @@ import { MyAppointments } from './View/Screen/Tasks/MyAppointments';
 import { useCan } from './core/functions/useCan';
 import { Program } from './View/Screen/Program/Program';
 import { usePublishReminders } from './core/functions/usePublishReminders';
+import { usePushNotifications } from './core/functions/usePushNotifications';
+import { TaskAlerts } from './View/widget/TaskAlerts/TaskAlertStack';
 import { DocViewerHost } from './View/widget/DocViewer';
 
 function App() {
@@ -34,6 +36,8 @@ function App() {
   const can = useCan();
   // The publishing rule of «الشبكة البرامجية»: a reminder every 5 minutes of the last half hour, anywhere in the app
   usePublishReminders(true);
+  // The Android app's notifications (Firebase): this phone's token for the account, a tapped one's place
+  usePushNotifications();
 
   // Manage HTML direction
   useEffect(() => {
@@ -155,6 +159,8 @@ function App() {
       </main>
       {/* The documents' viewer (a member's documents open in it) */}
       <DocViewerHost />
+      {/* The alerts inside the app (computer: at the side; phone: behind the app bar's bell) */}
+      <TaskAlerts />
       {/* Phones: the bottom bar (as OEO's) */}
       {isMobile && <MobileBottomNav activeItem={controller.activeItem} onNavigate={controller.handleItemClick} />}
     </>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ClipboardList, Users, UsersRound, House, CalendarClock, CalendarRange } from 'lucide-react';
-import { NAVIGATE_EVENT } from '../../../core/functions/router';
+import { NAVIGATE_EVENT, PARAMS_EVENT } from '../../../core/functions/router';
 import { Approutes } from '../../../core/constant/routes';
 import { useAuth } from '../../../core/context/AuthContext';
 import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
@@ -58,10 +58,12 @@ export const useSaidparController = () => {
     const go = (e: Event) => {
       const to = String((e as CustomEvent<string>).detail || '/');
       const [path, query = ''] = to.split('?');
-      const page = path === '/' ? 'Home' : path === '/tasks' ? 'Appointments' : path === '/members' ? 'Members' : path === '/roles' ? 'Roles' : null;
+      const page = path === '/' ? 'Home' : path === '/tasks' ? 'Appointments' : path === '/members' ? 'Members' : path === '/roles' ? 'Roles' : path === '/program' ? 'Program' : null;
       if (!page) return;
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
       setActiveItem(page);
+      // The page already open reads its address again (a task to open, a day)
+      window.dispatchEvent(new Event(PARAMS_EVENT));
     };
     window.addEventListener(NAVIGATE_EVENT, go);
     return () => window.removeEventListener(NAVIGATE_EVENT, go);

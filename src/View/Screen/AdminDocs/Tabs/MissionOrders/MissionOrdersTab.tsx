@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, XCircle, User, Printer, MapPin, Calendar, FileText, Car, ArrowLeft, Eye, Edit2, Trash2, Users } from 'lucide-react';
+import { Plus, XCircle, User, Printer, MapPin, Calendar, FileText, Car, ArrowLeft, Edit2, Trash2, Users } from 'lucide-react';
 import { useMissionOrdersController } from './MissionOrdersController';
 import { CustomDropdown } from '../../../../widget/CustomDropdown';
 import { PrintableMissionOrder } from './PrintableMissionOrder';
@@ -12,7 +12,6 @@ export const MissionOrdersTab: React.FC = () => {
     isAddOpen,
     setIsAddOpen,
     orderToPrint,
-    setOrderToPrint,
     isManualEntry,
     toggleManualEntry,
     selectedEmpId,

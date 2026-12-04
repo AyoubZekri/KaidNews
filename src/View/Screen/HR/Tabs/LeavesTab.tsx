@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLeavesTabController } from './LeavesTabController';
-import { Plus, Check, X, FileText, Printer, Paperclip, Calendar } from 'lucide-react';
-import { CustomDropdown } from '../../../widget/CustomDropdown';
+import { Plus, Check, X, Printer, Paperclip, Calendar } from 'lucide-react';
 import './LeavesTab.css';
 
 export const LeavesTab: React.FC = () => {
   const { t } = useTranslation();
   const {
     requests,
-    users,
     isAddDialogOpen,
     setIsAddDialogOpen,
     addRequest,

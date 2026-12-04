@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, XCircle, Printer, Edit2, Trash2, Mail, FileText } from 'lucide-react';
+import { Plus, XCircle, Printer, Edit2, Trash2, FileText } from 'lucide-react';
 import { useCorrespondencesController } from './CorrespondencesController';
 import { PrintableCorrespondence } from './PrintableCorrespondence';
 import '../MissionOrders/MissionOrdersTab.css'; // Reusing the premium styling

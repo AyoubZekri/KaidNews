@@ -16,7 +16,6 @@ export const ExitPermitsTab: React.FC = () => {
     isAddOpen,
     setIsAddOpen,
     permitToPrint,
-    setPermitToPrint,
     isManualEntry,
     toggleManualEntry,
     selectedEmpId,

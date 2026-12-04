@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { useDecisionsController, type Decision } from '../../../MeetingsGroup/Tabs/Decisions/DecisionsController';
+import { useDecisionsController } from '../../../MeetingsGroup/Tabs/Decisions/DecisionsController';
 import { useMeetingsController, mockEmployees } from '../../../MeetingsGroup/Tabs/Meetings/MeetingsController';
 import { Plus, Edit2, Trash2, Calendar, Users, CheckCircle, Clock, Filter, X, Eye, ClipboardList } from 'lucide-react';
 import { CustomDropdown } from '../../../../widget/CustomDropdown';
@@ -9,12 +9,11 @@ import './DecisionsTab.css';
 export const DecisionsTab: React.FC = () => {
   const { t } = useTranslation();
   const { 
-    decisions, 
     updateProgress, 
     toggleChecklistItem,
     selectedMeetingId, setSelectedMeetingId,
     isModalOpen, setIsModalOpen,
-    editingId, setEditingId,
+    editingId,
     readingDecision, setReadingDecision,
     detailsDecision, setDetailsDecision,
     newItemText, setNewItemText,
@@ -36,9 +35,6 @@ export const DecisionsTab: React.FC = () => {
     return mockEmployees.find(e => e.id === id);
   };
 
-  const handleQuickProgress = (id: string, currentProgress: number, addAmount: number) => {
-    updateProgress(id, currentProgress + addAmount);
-  };
 
   return (
     <div style={{ padding: '0px' }}>
@@ -276,7 +272,7 @@ export const DecisionsTab: React.FC = () => {
                             if (e.key === 'Enter') {
                               e.preventDefault();
                               if (newItemText.trim()) {
-                                setFormData({ ...formData, checklistItems: [...formData.checklistItems, { id: Date.now().toString(), text: newItemText.trim(), checked: false }] });
+                                setFormData({ ...formData, checklistItems: [...(formData.checklistItems ?? []), { id: Date.now().toString(), text: newItemText.trim(), checked: false }] });
                                 setNewItemText('');
                               }
                             }
@@ -289,7 +285,7 @@ export const DecisionsTab: React.FC = () => {
                           type="button"
                           onClick={() => {
                             if (newItemText.trim()) {
-                              setFormData({ ...formData, checklistItems: [...formData.checklistItems, { id: Date.now().toString(), text: newItemText.trim(), checked: false }] });
+                              setFormData({ ...formData, checklistItems: [...(formData.checklistItems ?? []), { id: Date.now().toString(), text: newItemText.trim(), checked: false }] });
                               setNewItemText('');
                             }
                           }}
@@ -299,9 +295,9 @@ export const DecisionsTab: React.FC = () => {
                         </button>
                       </div>
                       
-                      {formData.checklistItems.length > 0 ? (
+                      {(formData.checklistItems ?? []).length > 0 ? (
                         <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                          {formData.checklistItems.map((item, index) => (
+                          {(formData.checklistItems ?? []).map((item, index) => (
                             <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'white', padding: '12px 16px', borderRadius: '10px', border: '1px solid #e2e8f0', boxShadow: '0 1px 2px rgba(0,0,0,0.02)' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                 <div style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#f1f5f9', color: '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 'bold' }}>{index + 1}</div>
@@ -309,7 +305,7 @@ export const DecisionsTab: React.FC = () => {
                               </div>
                               <button 
                                 type="button" 
-                                onClick={() => setFormData({ ...formData, checklistItems: formData.checklistItems.filter(i => i.id !== item.id) })}
+                                onClick={() => setFormData({ ...formData, checklistItems: (formData.checklistItems ?? []).filter(i => i.id !== item.id) })}
                                 style={{ background: 'rgba(239, 68, 68, 0.1)', border: 'none', color: '#ef4444', cursor: 'pointer', padding: '6px', borderRadius: '8px', display: 'flex', transition: 'all 0.2s' }}
                                 onMouseOver={e => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.2)'}
                                 onMouseOut={e => e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'}

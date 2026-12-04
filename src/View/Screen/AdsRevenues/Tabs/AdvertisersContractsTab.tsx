@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Edit2, Calendar, CreditCard, User, Phone, CheckCircle, Clock, XCircle, UploadCloud, Users, FileText, DollarSign, Wallet, TrendingDown } from 'lucide-react';
+import { Plus, Edit2, CreditCard, CheckCircle, Clock, XCircle, UploadCloud, Users, FileText, DollarSign, TrendingDown } from 'lucide-react';
 import './AdvertisersContractsTab.css';
 
 interface Advertiser {

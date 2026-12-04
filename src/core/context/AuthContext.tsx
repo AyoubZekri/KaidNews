@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { Applink } from '../../LinkApi';
 import { getData, postData } from '../api/api';
+import { forgetPushToken } from '../functions/usePushNotifications';
 import { UserModel } from '../../View/Screen/UsersManagement/Users/user_model';
 import { type AppPermissions, RoleModel, NO_ROLE_PERMISSIONS } from '../../View/Screen/UsersManagement/Roles/role_model';
 
@@ -85,6 +86,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    // The Android app: this phone gets the account's notifications no more
+    forgetPushToken(localStorage.getItem('token'));
     try { await postData(Applink.logout, {}); } catch { /* signed out here anyway */ }
     clear();
   };

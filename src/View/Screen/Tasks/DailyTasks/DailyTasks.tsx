@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Clock, Users, Flame, AlertCircle, ArrowDownCircle, Plus, Edit2, FileText, Building2, Phone, PersonStanding } from 'lucide-react';
+import { Clock, Users, Flame, AlertCircle, ArrowDownCircle, Plus, Edit2, FileText } from 'lucide-react';
 import { useDailyTasksController, type Task } from './DailyTasksController';
 import { TaskDialog } from './TaskDialog';
 import { DetailDialog } from './DetailDialog';
@@ -34,19 +34,7 @@ export const DailyTasks: React.FC = () => {
     }
   };
 
-  const getRecurrenceLabel = (rec: string) => {
-    if (rec === 'always') return t('daily_tasks.always');
-    if (rec === 'today_only') return t('daily_tasks.today_only');
-    if (rec === 'period') return t('daily_tasks.period');
-    return rec;
-  };
 
-  const getClassificationBadge = (cls: string) => {
-    if (cls === 'internal') return { text: t('daily_tasks.internal'), icon: <Building2 size={12} />, color: '#10B981', bg: 'rgba(16, 185, 129, 0.1)' };
-    if (cls === 'phone') return { text: t('daily_tasks.phone'), icon: <Phone size={12} />, color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.1)' };
-    if (cls === 'field') return { text: t('daily_tasks.field'), icon: <PersonStanding size={12} />, color: '#3B82F6', bg: 'rgba(59, 130, 246, 0.1)' };
-    return { text: cls, icon: null, color: '#6B7280', bg: 'rgba(107, 114, 128, 0.1)' };
-  };
 
   return (
     <div className="daily-tasks-container">
@@ -153,6 +141,7 @@ export const DailyTasks: React.FC = () => {
       />
 
       <ViewDetailsDialog 
+        isOpen={!!taskToViewDetails}
         task={taskToViewDetails}
         onClose={() => setTaskToViewDetails(null)}
       />

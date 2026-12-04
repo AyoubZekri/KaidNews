@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, Building2, Phone, PersonStanding, CalendarClock, ListChecks, LayoutList } from 'lucide-react';
+import { X, Building2, Phone, PersonStanding, CalendarClock, LayoutList } from 'lucide-react';
 import type { Task } from './DailyTasksController';
 
 interface ViewDetailsDialogProps {

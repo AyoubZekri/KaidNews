@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Plus, Edit2, Trash2, Calendar, Clock, MapPin, Users, List, CheckCircle, XCircle, X, Check } from 'lucide-react';
-import { useMeetingsController, type Attendee, type Meeting } from './MeetingsController';
+import React from 'react';
+import { Plus, Edit2, Trash2, Calendar, Clock, MapPin, Users, List, XCircle, X, Check } from 'lucide-react';
+import { useMeetingsController } from './MeetingsController';
 import { useTranslation } from 'react-i18next';
 import '../../../AdminDocs/Tabs/MissionOrders/MissionOrdersTab.css'; // Reusing base styles
 import './MeetingsTab.css';
@@ -15,8 +15,8 @@ export const MeetingsTab: React.FC = () => {
     date, setDate,
     time, setTime,
     room, setRoom,
-    attendees, setAttendees,
-    points, setPoints,
+    attendees,
+    points,
     openAdd,
     openEdit,
     closeEditor,
@@ -25,13 +25,11 @@ export const MeetingsTab: React.FC = () => {
     changeAttendeeStatus,
     mockEmployees,
     
-    newAttendeeName, setNewAttendeeName,
     newPoint, setNewPoint,
     activeReasonModal, setActiveReasonModal,
     absenceReason, setAbsenceReason,
     expandedMeetingId, setExpandedMeetingId,
     toggleEmployee,
-    handleRemoveAttendee,
     handleAddPoint,
     handleRemovePoint,
     submitAbsence

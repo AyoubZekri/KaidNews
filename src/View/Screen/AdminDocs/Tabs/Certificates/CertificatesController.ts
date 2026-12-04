@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useCertificateTemplatesController, type CertificateTemplate } from '../CertificateTemplates/CertificateTemplatesController';
+import { useCertificateTemplatesController } from '../CertificateTemplates/CertificateTemplatesController';
 
 export interface TextElement {
   text: string;

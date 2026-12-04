@@ -1,8 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDamageReportsController } from './DamageReportsController';
-import { Plus, Edit2, Trash2, Calendar, CheckCircle, Clock, X, AlertTriangle, Users, Package } from 'lucide-react';
-import { CustomDropdown } from '../../../../widget/CustomDropdown';
+import { Plus, Edit2, Trash2, Calendar, CheckCircle, X, AlertTriangle, Users, Package } from 'lucide-react';
 import './DamageReportsTab.css';
 
 export const DamageReportsTab: React.FC = () => {
