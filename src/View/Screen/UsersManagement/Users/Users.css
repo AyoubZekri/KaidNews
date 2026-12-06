@@ -374,7 +374,8 @@ body.dark-mode .badge-purple {
 
 .custom-table tbody tr {
   border-bottom: 1px solid var(--border);
-  transition: all 0.2s ease;
+  /* Only the colour changes: the rows never move (opening a row's actions menu must not shift the table) */
+  transition: background-color 0.2s ease;
 }
 
 .custom-table tbody tr:last-child {
@@ -383,7 +384,6 @@ body.dark-mode .badge-purple {
 
 .custom-table tbody tr:hover {
   background-color: var(--bg-hover);
-  transform: scale(1.002);
 }
 
 .custom-table td {

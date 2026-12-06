@@ -10,6 +10,7 @@ import { RoleUsersPicker } from './RoleUsersPicker';
 import { useMemberPerms, type MemberChanges } from './useMemberPerms';
 import './Roles.css';
 import './RoleDialog.css';
+import { GroupLevel, levelOf } from './GroupLevel';
 
 interface RoleDialogProps {
   isOpen: boolean;
@@ -195,8 +196,8 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
               </div>
               {domains.map(domain => {
                 const items = modulesConfig.filter(module => domain.modules.includes(module.key));
-                // The whole group on or off at once
-                const groupOn = items.every(m => Object.values(permsShown(m.key)).every(Boolean));
+                // The group's state: all, some, none (from its pages)
+                const level = levelOf(items.map(m => permsShown(m.key)));
                 return (
                   <div key={domain.key} className="rd-domain">
                     <h3 className="rd-domain-title">
@@ -212,19 +213,18 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
                       >
                         <ChevronDown size={18} />
                       </button>
-                      {/* The whole group on or off: the same switch as a page's */}
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={groupOn}
-                        aria-label={`${t(`roles_permissions.domains.${domain.key}`)} كاملاً`}
-                        title={groupOn ? 'إلغاء القسم' : 'تفعيل القسم'}
-                        className={`rd-switch rd-domain-switch ${groupOn ? 'on' : ''}`}
+                      {/* The whole group: none, some (view only, then chosen page by page), all */}
+                      <GroupLevel
+                        level={level}
+                        label={t(`roles_permissions.domains.${domain.key}`)}
                         disabled={member.focus?.self}
-                        onClick={() => items.forEach(m => handleModuleToggle(m.key, !groupOn))}
-                      >
-                        <i />
-                      </button>
+                        onPick={l => {
+                          if (l === 'part') {
+                            if (level !== 'part') items.forEach(m => { handleModuleToggle(m.key, false); handleActionChange(m.key, 'view', true); });
+                            setFolded(f => { const n = new Set(f); n.delete(domain.key); return n; });
+                          } else items.forEach(m => handleModuleToggle(m.key, l === 'all'));
+                        }}
+                      />
                     </h3>
                     <div className={`rd-fold ${folded.has(domain.key) ? 'closed' : ''}`}><div className="rd-fold-in"><div className="rd-fold-pad">
                     <div className={`rd-modules ${member.focus?.self ? 'locked' : ''}`}>

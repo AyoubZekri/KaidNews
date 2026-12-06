@@ -24,3 +24,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# The web upload (npm run build:web)
+KaidNews-web.zip

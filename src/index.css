@@ -126,3 +126,11 @@ h1, h2, h3, h4, h5, h6 {
   .main-content .tk-toolbar.tsk-sticky-m,
   .main-content .rsec-mrow.tsk-sticky-m { margin-inline: -12px; padding-inline: 12px; }
 }
+
+/*
+ * Moving between pages: the new page fades in (opacity only — a transform would move the fixed bars and buttons inside
+ * it while it plays). The wrapper keeps the main area's column layout.
+ */
+.page-view { flex: 1 0 auto; display: flex; flex-direction: column; animation: page-in .24s ease-out; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .page-view { animation: none; } }

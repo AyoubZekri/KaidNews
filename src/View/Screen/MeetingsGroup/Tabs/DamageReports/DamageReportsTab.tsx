@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useDamageReportsController } from './DamageReportsController';
 import { Plus, Edit2, Trash2, Calendar, CheckCircle, X, AlertTriangle, Users, Package } from 'lucide-react';
 import './DamageReportsTab.css';
+import { DateInput } from '../../../../shared/DateInput';
 
 export const DamageReportsTab: React.FC = () => {
   const { t } = useTranslation();
@@ -113,7 +114,7 @@ export const DamageReportsTab: React.FC = () => {
               <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 <div>
                   <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500', color: '#334155' }}>تاريخ المحضر</label>
-                  <input
+                  <DateInput
                     type="date"
                     className="premium-input"
                     value={formData.date}

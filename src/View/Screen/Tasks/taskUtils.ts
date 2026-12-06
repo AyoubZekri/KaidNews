@@ -29,7 +29,10 @@ export interface Task {
   template_id: number | null;
   /** The event it was created for (an appointment's task), to open it: a birthday's is the member */
   event: { type: EventType; id: number } | null;
+  /** Who does it: its first member's id, every member named («أحمد، سارة») */
   assignee: TaskUser | null;
+  /** Every member it is given to (one task for all of them), the first one first */
+  assignees?: TaskUser[];
   created_by: string | null;
   /** The member opened it */
   seen: boolean;
@@ -56,7 +59,10 @@ export interface TaskTemplate {
   alert_offset: number;
   due_offset: number;
   status: 'active' | 'paused';
+  /** Who does it: its first member's id, every member named («أحمد، سارة») */
   assignee: TaskUser | null;
+  /** Every member it is given to (one task for all of them), the first one first */
+  assignees?: TaskUser[];
   created_by: string | null;
   tasks_count: number;
   created_at: string | null;

@@ -13,6 +13,7 @@ import '../../Screen/Debts/Debts.css';
 import '../../Screen/Tasks/Tasks.css';
 import './MobileTasks.css';
 import { StateIcon } from '../../widget/StateIcon';
+import { ColorLegend } from '../../Screen/Tasks/parts/ColorLegend';
 
 const ARCHIVE_PAGE = 10;
 
@@ -52,6 +53,7 @@ export const MobileMyHome: React.FC<{
               <h3 className="tsk-sec-head">
                 <span className="tsk-sec-icon"><ClipboardList size={16} /></span>مهامي<b>{live.length}</b>
               </h3>
+              {live.length > 0 && <ColorLegend />}
               {live.length
                 ? <div className="tsk-hcards">{live.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} mine onChat={onChat} />)}</div>
                 : <StateIcon />}

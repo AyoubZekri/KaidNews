@@ -13,9 +13,10 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
   const canEdit = c.allowed('edit');
   const canDelete = c.allowed('delete');
   const press = useLongPress();
-  // The members whose activities are hidden (a tap on the card's head shows / hides them)
-  const [hidden, setHidden] = useState<Set<number>>(() => new Set());
-  const toggle = (id: number) => setHidden(h => { const n = new Set(h); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  // The members whose activities are shown: every card starts closed, a tap on its head opens / closes it
+  const [open, setOpen] = useState<Set<number>>(() => new Set());
+  const toggle = (id: number) => setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const isHidden = (id: number) => !open.has(id);
   const choosing = c.selected.length > 0;
   // A long press chooses; while choosing, a tap adds / removes; otherwise it opens the activity
   const tap = (e: Entry) => {
@@ -28,18 +29,19 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
       {members.map(m => {
         const list = c.dayEntries.filter(e => e.user_id === m.id).map(e => ({ e, ...placeOf(e, slots) })).sort((a, b) => minutes(a.from) - minutes(b.from));
         return (
-          <article key={m.id} className={`pg-team-card ${hidden.has(m.id) ? 'folded' : ''}`}>
+          <article key={m.id} className={`pg-team-card ${isHidden(m.id) ? 'folded' : ''}`}>
             <header>
-              <button type="button" className="pg-team-head" onClick={() => toggle(m.id)} aria-expanded={!hidden.has(m.id)} aria-label={`${hidden.has(m.id) ? 'إظهار' : 'إخفاء'} أنشطة ${m.name}`}>
+              <button type="button" className="pg-team-head" onClick={() => toggle(m.id)} aria-expanded={!isHidden(m.id)} aria-label={`${isHidden(m.id) ? 'إظهار' : 'إخفاء'} أنشطة ${m.name}`}>
                 <img src={m.photo ? fileUrl(m.photo) : defaultAvatar} alt="" onError={e => { e.currentTarget.src = defaultAvatar; }} />
                 <span><strong>{m.name}</strong>{m.position && <small>{m.position}</small>}</span>
+                {list.length > 0 && <em className="pg-team-count" aria-label={`${list.length} أنشطة`}>{list.length}</em>}
                 <ChevronDown size={18} className="pg-team-caret" />
               </button>
               {canAdd && (
                 <button type="button" className="pg-icon-btn" onClick={() => c.setDraft({ date: c.date, user_id: m.id, slot_id: slots[0]?.id })} aria-label={`إضافة نشاط لـ ${m.name}`}><Plus size={18} /></button>
               )}
             </header>
-            {hidden.has(m.id) ? null : list.length === 0 ? <p className="pg-hint">لا أنشطة.</p> : (
+            {isHidden(m.id) ? null : list.length === 0 ? <p className="pg-hint">لا أنشطة.</p> : (
               <div className="pg-team-list">
                 {list.map(({ e, from, to }) => {
                   const meta = TYPE_META[e.type];

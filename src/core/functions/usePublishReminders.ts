@@ -10,7 +10,7 @@ import { showSnackbar } from './Snacpar';
 const CHECK_MS = 30000;
 const RELOAD_MS = 5 * 60000;
 
-type Mine = { slots: { id: number; start_time: string; end_time: string }[]; entries: { id: number; slot_id: number; span: number; type: string; title: string | null }[] };
+type Mine = { slots: { id: number; start_time: string; end_time: string }[]; entries: { id: number; slot_id: number; span: number; type: string; title: string | null; task_deleted?: boolean }[] };
 
 const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
 
@@ -51,7 +51,8 @@ export const usePublishReminders = (enabled: boolean) => {
       const now = new Date();
       const nowMin = now.getHours() * 60 + now.getMinutes();
       const slots = data.slots;
-      data.entries.filter(e => e.type === 'publish').forEach(e => {
+      // Its task deleted from the home page: no reminder that day (the activity stays in the grid)
+      data.entries.filter(e => e.type === 'publish' && !e.task_deleted).forEach(e => {
         const i = slots.findIndex(s => s.id === e.slot_id);
         if (i < 0) return;
         const last = slots[Math.min(slots.length - 1, i + Math.max(1, e.span) - 1)];

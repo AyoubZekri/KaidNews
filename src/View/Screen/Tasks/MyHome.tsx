@@ -16,6 +16,7 @@ import '../Travels/Travels.css';
 import '../Debts/Debts.css';
 import './Tasks.css';
 import { StateIcon } from '../../widget/StateIcon';
+import { ColorLegend } from './parts/ColorLegend';
 
 const ARCHIVE_PAGE = 10;
 
@@ -91,6 +92,7 @@ export const MyHome: React.FC = () => {
               <h3 className="tsk-sec-head">
                 <span className="tsk-sec-icon"><ClipboardList size={16} /></span>مهامي<b>{live.length}</b>
               </h3>
+              {live.length > 0 && <ColorLegend />}
               {live.length
                 ? <div className="table-pagination-wrapper"><TaskTable tasks={live} onOpen={c.openTask} mine menu={menu} tint onChat={chat} /></div>
                 : <StateIcon />}

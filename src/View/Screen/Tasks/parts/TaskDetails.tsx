@@ -173,7 +173,7 @@ const dayLabel = (d: Date) => {
   const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
   if (dayKey(d) === dayKey(today)) return 'اليوم';
   if (dayKey(d) === dayKey(yesterday)) return 'أمس';
-  return new Intl.DateTimeFormat('ar-DZ', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  return new Intl.DateTimeFormat('ar-DZ-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
 };
 const timeText = (d: Date | null) => (d ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : '');
 

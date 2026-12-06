@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Search, ChevronRight, ChevronLeft, ChevronDown, Clock, Trash2, X, Loader2, CalendarDays, Check } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Search, ChevronRight, ChevronLeft, ChevronDown, Clock, Trash2, X, Loader2, CalendarDays, CalendarSearch, Check } from 'lucide-react';
 import { MobileSheet } from '../../Mobile/widgets/MobileSheet';
 import { TopbarSearch } from '../../widget/TopbarSearch';
 import '../../Mobile/MobileMembers/MobileMembers.css';
@@ -72,12 +72,42 @@ export const Program: React.FC = () => {
     c.moveEntry(entry, { date: d });
   };
 
+  // Straight to any day: the date picker (its week loads, that day chosen)
+  const dateInput = useRef<HTMLInputElement>(null);
+  const openDatePicker = () => {
+    const input = dateInput.current;
+    if (!input) return;
+    try { input.showPicker(); } catch { input.focus(); input.click(); }
+  };
+  // The field beside the button (not inside it), let go once a day is chosen: the phone does not open it again
+  const goToDay = (
+    <span className="pg-go-day">
+      <button type="button" className="pg-tool pg-go-day-btn" onClick={openDatePicker} title="الذهاب إلى يوم" aria-label="الذهاب إلى يوم">
+        <CalendarSearch size={22} />
+      </button>
+      <input
+        ref={dateInput}
+        type="date"
+        className="pg-go-day-input"
+        value={c.date}
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={e => {
+          const day = e.target.value;
+          e.target.blur();
+          if (day) { c.setDate(day); setPickingDay(false); }
+        }}
+      />
+    </span>
+  );
+
   const slotsButton = team && c.allowed('slots') && (
     <button type="button" className="pg-tool" onClick={() => setEditingSlots(true)}><Clock size={16} />الفترات</button>
   );
 
   // The phone: the chosen day in one button; the week's days in a bottom sheet
-  const dayIndex = week ? Math.max(0, days.indexOf(c.date)) : 0;
+  // The chosen day's name from its date (right even while its week loads): Saturday first
+  const dayIndex = (new Date(`${c.date}T00:00:00`).getDay() + 1) % 7;
   const phoneDays = (
     <div className="pg-days-row">
       <button type="button" className="pg-day-picker" onClick={() => setPickingDay(true)} aria-haspopup="dialog">
@@ -88,6 +118,7 @@ export const Program: React.FC = () => {
         </span>
         <ChevronDown size={18} className="pg-day-picker-caret" />
       </button>
+      {goToDay}
     </div>
   );
 
@@ -143,6 +174,7 @@ export const Program: React.FC = () => {
         ))}
         <button type="button" className="pg-week-btn" onClick={c.nextWeek} aria-label="الأسبوع القادم" title="الأسبوع القادم"><ChevronLeft size={18} /></button>
       </div>
+      {goToDay}
       {/* The day's slots (the grid's columns), beside the days */}
       {slotsButton}
     </div>

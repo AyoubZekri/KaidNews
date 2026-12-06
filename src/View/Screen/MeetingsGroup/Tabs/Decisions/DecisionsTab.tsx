@@ -5,6 +5,7 @@ import { useMeetingsController, mockEmployees } from '../Meetings/MeetingsContro
 import { Plus, Edit2, Trash2, Calendar, Users, CheckCircle, Clock, Filter, X, Eye, ClipboardList } from 'lucide-react';
 import { CustomDropdown } from '../../../../widget/CustomDropdown';
 import './DecisionsTab.css';
+import { DateInput } from '../../../../shared/DateInput';
 
 export const DecisionsTab: React.FC = () => {
   const { t } = useTranslation();
@@ -384,7 +385,7 @@ export const DecisionsTab: React.FC = () => {
                         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.9rem', color: '#475569', marginBottom: '8px', fontWeight: '600' }}>
                           <Calendar size={16} color="#64748b" /> {t('admin_docs.decision_deadline', 'الأجل الزمني')} <span style={{ fontWeight: '400', fontSize: '0.8rem', color: '#94a3b8' }}>(اختياري)</span>
                         </label>
-                        <input 
+                        <DateInput 
                           type="date" 
                           value={formData.deadline} 
                           onChange={e => setFormData({...formData, deadline: e.target.value})}

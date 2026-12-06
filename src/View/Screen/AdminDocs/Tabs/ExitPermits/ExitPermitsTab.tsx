@@ -8,6 +8,7 @@ import { PrintableExitPermit } from './PrintableExitPermit';
 // We can reuse the CSS from MissionOrdersTab for the cards layout, 
 // since the user wanted the beautiful layout we just created.
 import '../MissionOrders/MissionOrdersTab.css'; 
+import { DateInput } from '../../../../shared/DateInput';
 
 export const ExitPermitsTab: React.FC = () => {
   const { t } = useTranslation();
@@ -183,17 +184,17 @@ export const ExitPermitsTab: React.FC = () => {
 
                 <div className="form-group">
                   <label>{t('admin_docs.date_label', 'التاريخ:')}</label>
-                  <input type="date" value={date} onChange={e => setDate(e.target.value)} required />
+                  <DateInput type="date" value={date} onChange={e => setDate(e.target.value)} required />
                 </div>
 
                 <div className="form-group">
                   <label>{t('admin_docs.exit_time')}</label>
-                  <input type="time" value={exitTime} onChange={e => setExitTime(e.target.value)} required />
+                  <DateInput type="time" value={exitTime} onChange={e => setExitTime(e.target.value)} required />
                 </div>
 
                 <div className="form-group">
                   <label>{t('admin_docs.return_time')}</label>
-                  <input type="time" value={returnTime} onChange={e => setReturnTime(e.target.value)} required />
+                  <DateInput type="time" value={returnTime} onChange={e => setReturnTime(e.target.value)} required />
                 </div>
 
                 <div className="form-group full-width">

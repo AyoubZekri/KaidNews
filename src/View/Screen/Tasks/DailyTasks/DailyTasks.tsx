@@ -8,6 +8,7 @@ import { ViewDetailsDialog } from './ViewDetailsDialog';
 import { TaskStatusDropdown } from './TaskStatusDropdown';
 import { CustomDropdown } from '../../../widget/CustomDropdown';
 import './DailyTasks.css';
+import { DateInput } from '../../../shared/DateInput';
 
 export const DailyTasks: React.FC = () => {
   const {
@@ -43,7 +44,7 @@ export const DailyTasks: React.FC = () => {
 
         <div className="filters-container" style={{ flex: 1, display: 'flex', justifyContent: 'center', gap: '16px' }}>
           <div className="date-filter">
-            <input
+            <DateInput
               type="date"
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}

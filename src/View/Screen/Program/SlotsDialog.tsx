@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Clock, Plus, Save, Trash2, Loader2 } from 'lucide-react';
 import { SidePanel } from '../../shared/SidePanel';
+import { PickerField } from '../../shared/PickerField';
 import type { Slot } from './program_model';
 import type { ProgramController } from './ProgramController';
 import '../../shared/kit.css';
@@ -49,8 +50,8 @@ export const SlotsDialog: React.FC<{ c: ProgramController; mobile: boolean; onCl
         <div className="pg-slot-row two head"><span>البداية</span><span>النهاية</span><span /></div>
         {rows.map(r => (
           <div key={r.key} className="pg-slot-row two">
-            <input className="tk-input" type="time" value={r.start_time || ''} onChange={e => set(r.key, { start_time: e.target.value })} aria-label="البداية" />
-            <input className="tk-input" type="time" value={r.end_time || ''} onChange={e => set(r.key, { end_time: e.target.value })} aria-label="النهاية" />
+            <PickerField type="time" value={r.start_time || ''} onChange={v => set(r.key, { start_time: v })} aria-label="البداية" />
+            <PickerField type="time" value={r.end_time || ''} onChange={v => set(r.key, { end_time: v })} aria-label="النهاية" />
             <button type="button" className="pg-icon-btn danger" onClick={() => setRows(x => x.filter(y => y.key !== r.key))} aria-label="حذف الفترة" title="حذف الفترة"><Trash2 size={16} /></button>
           </div>
         ))}

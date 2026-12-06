@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Mic, Square, RotateCcw } from 'lucide-react';
 import { Capacitor } from '../../../../core/functions/native';
-import { fromBase64, VoiceNote } from './voiceNote';
+import { fromBase64, MOBILE_WEB, VoiceNote } from './voiceNote';
 import { SpeechRecognition as NativeSpeech } from '../../../../core/functions/native';
 
 /* The browser's speech recognition (Chrome, Edge, Safari): not in TypeScript's DOM types */
@@ -47,8 +47,9 @@ const best = (r: RecognitionResult) => {
 /** In the Android app (Capacitor): the phone's own speech recognition (its WebView has none) */
 const NATIVE = Capacitor.isNativePlatform();
 
-/** The voice recorded along with its words: in the computer's browser (the Android app has its own, see voiceNote.ts) */
-const RECORDS_ALONG = !NATIVE;
+/** The voice recorded along with its words: in the computer's browser only (the Android app has its own, see voiceNote.ts;
+ * a phone's browser gives its microphone to the writing alone) */
+const RECORDS_ALONG = !NATIVE && !MOBILE_WEB;
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 

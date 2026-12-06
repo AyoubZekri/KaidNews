@@ -18,8 +18,8 @@ const EMPTY_FORM: UserForm = {
   bank_account_number: '', position: '', status: 'active',
 };
 
-/** The posts (for now only these two) */
-export const POSITIONS = ['مشرف', 'موظف'];
+/** The posts: «القائد» (formerly «مشرف»), «مدير تنفيذي», «موظف» */
+export const POSITIONS = ['القائد', 'مدير تنفيذي', 'موظف'];
 
 /**
  * The users page (members and their accounts, one table) — the same as OEO's members:
@@ -139,7 +139,7 @@ export const useUsersController = () => {
     const empty: Record<string, boolean> = {
       first_name: !formData.first_name.trim(),
       last_name: !formData.last_name.trim(),
-      // The post is required (مشرف / موظف)
+      // The post is required (القائد / مدير تنفيذي / موظف)
       position: !String(formData.position || '').trim(),
       // Empty: the default one (kaidnews<id>@kaidnews.com); typed: it must be right
       email: !!email && !/^\S+@\S+\.\S+$/.test(email),
@@ -179,10 +179,9 @@ export const useUsersController = () => {
 
     setIsSaving(true);
     try {
-      const res = await postForm(userToEdit ? Applink.updateUser : Applink.createUser, fd);
-      // The login to hand over, set with the form's closing (a window waiting for it stays open)
-      if (!userToEdit && res.account) setCreatedAccount(res.account);
-      else showSnackbar('تم', 'تم حفظ التعديلات', '#16a34a');
+      await postForm(userToEdit ? Applink.updateUser : Applink.createUser, fd);
+      // Saved: a short note only (the new account's login is not shown)
+      showSnackbar('تم', userToEdit ? 'تم حفظ التعديلات' : 'تمت إضافة العضو', '#16a34a');
       closeDialog();
       await fetchUsers();
     } catch (err) {

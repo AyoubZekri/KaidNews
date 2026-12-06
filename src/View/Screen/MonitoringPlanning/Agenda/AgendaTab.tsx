@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Calendar, MapPin, Clock, Search, CheckCircle, XCircle, HelpCircle, Users, Camera, X, ChevronDown, Check, Filter } from 'lucide-react';
 import { useAgendaController, mockTeamMembers, mockEquipment, type CoverageDecision } from './AgendaController';
 import './AgendaTab.css'; 
+import { DateInput } from '../../../shared/DateInput';
 
 export const AgendaTab: React.FC = () => {
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -126,7 +127,7 @@ export const AgendaTab: React.FC = () => {
                   {/* Date Badge */}
                   <div className="agenda-date-badge">
                     <span className="agenda-date-month">
-                      {new Date(event.date).toLocaleDateString('ar-DZ', { month: 'short' })}
+                      {new Date(event.date).toLocaleDateString('ar-DZ-u-nu-latn', { month: 'short' })}
                     </span>
                     <span className="agenda-date-day">
                       {new Date(event.date).getDate()}
@@ -262,14 +263,14 @@ export const AgendaTab: React.FC = () => {
                   <label className="agenda-form-label">{t('agenda.event_date', 'تاريخ الحدث')}</label>
                   <div className="agenda-input-wrapper">
                     <Calendar size={18} className="agenda-input-icon" />
-                    <input type="date" className="agenda-input with-icon-right" value={formData.date || ''} onChange={e => setFormData({...formData, date: e.target.value})} />
+                    <DateInput type="date" className="agenda-input with-icon-right" value={formData.date || ''} onChange={e => setFormData({...formData, date: e.target.value})} />
                   </div>
                 </div>
                 <div className="agenda-form-col">
                   <label className="agenda-form-label">{t('agenda.scheduled_time', 'توقيت الحدث')}</label>
                   <div className="agenda-input-wrapper">
                     <Clock size={18} className="agenda-input-icon" />
-                    <input type="time" className="agenda-input with-icon-right" value={formData.time || ''} onChange={e => setFormData({...formData, time: e.target.value})} />
+                    <DateInput type="time" className="agenda-input with-icon-right" value={formData.time || ''} onChange={e => setFormData({...formData, time: e.target.value})} />
                   </div>
                 </div>
               </div>

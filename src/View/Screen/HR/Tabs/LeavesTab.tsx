@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useLeavesTabController } from './LeavesTabController';
 import { Plus, Check, X, Printer, Paperclip, Calendar } from 'lucide-react';
 import './LeavesTab.css';
+import { DateInput } from '../../../shared/DateInput';
 
 export const LeavesTab: React.FC = () => {
   const { t } = useTranslation();
@@ -164,7 +165,7 @@ export const LeavesTab: React.FC = () => {
               <div className="form-row">
                 <div className="form-group">
                   <label>{leaveType === 'single' ? t('hr_leaves.leave_date') : t('hr_leaves.start_date')}</label>
-                  <input 
+                  <DateInput 
                     type="date" 
                     value={newReq.startDate}
                     onChange={e => setNewReq({ ...newReq, startDate: e.target.value })}
@@ -174,7 +175,7 @@ export const LeavesTab: React.FC = () => {
                 {leaveType === 'period' && (
                   <div className="form-group">
                     <label>{t('hr_leaves.end_date')}</label>
-                    <input 
+                    <DateInput 
                       type="date" 
                       value={newReq.endDate}
                       onChange={e => setNewReq({ ...newReq, endDate: e.target.value })}

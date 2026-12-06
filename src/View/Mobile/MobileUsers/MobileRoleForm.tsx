@@ -13,6 +13,7 @@ import { validInput } from '../../../core/functions/valiedinput';
 import { DOMAINS, actionIcon } from './roleUtils';
 import { ROLE_DOMAINS } from '../../Screen/UsersManagement/Roles/role_model';
 import '../MobileEvaluations/MobileEvaluations.css';
+import { GroupLevel, levelOf } from '../../Screen/UsersManagement/Roles/GroupLevel';
 
 interface MobileRoleFormProps {
   role: RoleModel | null;
@@ -165,13 +166,20 @@ export const MobileRoleForm: React.FC<MobileRoleFormProps> = ({ role, saving, on
                 <ChevronDown size={18} />
               </button>
               {(() => {
-                // The whole group on or off at once
-                const groupOn = d.items.every(m => Object.values(shown[m.key] as unknown as Record<string, boolean>).every(Boolean));
+                // The group's state: all, some, none (from its pages); a tap sets it
+                const level = levelOf(d.items.map(m => shown[m.key] as unknown as Record<string, boolean>));
                 return (
-                  // The same switch as a page's
-                  <span className="mus-domain-switch">
-                    <Switch checked={groupOn} disabled={member.focus?.self} onChange={v => d.items.forEach(m => setModule(m.key, v))} label={`${t(`roles_permissions.domains.${d.key}`)} كاملاً`} />
-                  </span>
+                  <GroupLevel
+                    level={level}
+                    label={t(`roles_permissions.domains.${d.key}`)}
+                    disabled={member.focus?.self}
+                    onPick={l => {
+                      if (l === 'part') {
+                        if (level !== 'part') d.items.forEach(m => { setModule(m.key, false); setAction(m.key, 'view', true); });
+                        setFolded(f => { const n = new Set(f); n.delete(d.key); return n; });
+                      } else d.items.forEach(m => setModule(m.key, l === 'all'));
+                    }}
+                  />
                 );
               })()}
             </h4>

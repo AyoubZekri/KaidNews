@@ -4,6 +4,7 @@ import { useMeetingsController } from './MeetingsController';
 import { useTranslation } from 'react-i18next';
 import '../../../AdminDocs/Tabs/MissionOrders/MissionOrdersTab.css'; // Reusing base styles
 import './MeetingsTab.css';
+import { DateInput } from '../../../../shared/DateInput';
 
 export const MeetingsTab: React.FC = () => {
   const { t } = useTranslation();
@@ -206,11 +207,11 @@ export const MeetingsTab: React.FC = () => {
                 <div style={{ display: 'flex', gap: '16px' }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ display: 'block', fontSize: '0.9rem', color: '#475569', marginBottom: '8px', fontWeight: '600' }}>{t('admin_docs.meeting_date', 'التاريخ')} *</label>
-                    <input type="date" value={date} onChange={e => setDate(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none' }} />
+                    <DateInput type="date" value={date} onChange={e => setDate(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none' }} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ display: 'block', fontSize: '0.9rem', color: '#475569', marginBottom: '8px', fontWeight: '600' }}>{t('admin_docs.meeting_time', 'الوقت')} *</label>
-                    <input type="time" value={time} onChange={e => setTime(e.target.value)} required className="premium-input" />
+                    <DateInput type="time" value={time} onChange={e => setTime(e.target.value)} required className="premium-input" />
                   </div>
                 </div>
 

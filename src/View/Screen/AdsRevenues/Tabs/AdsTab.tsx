@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, CheckCircle, Clock, XCircle, FileText, Edit2, CreditCard, UploadCloud, BarChart3, DollarSign, Wallet, TrendingDown } from 'lucide-react';
 import './AdvertisersContractsTab.css'; // Reusing styles
+import { DateInput } from '../../../shared/DateInput';
 
 interface Advertiser {
   id: string;
@@ -202,7 +203,7 @@ export const AdsTab: React.FC = () => {
           </div>
           <div className="ac-stat-info">
             <span className="ac-stat-label">{t('ads.total_revenue')}</span>
-            <span className="ac-stat-value">{totalRevenue.toLocaleString()} {t('common.dzd')}</span>
+            <span className="ac-stat-value">{totalRevenue.toLocaleString('en-US')} {t('common.dzd')}</span>
           </div>
         </div>
         <div className="ac-stat-card fade-in" style={{ animationDelay: '0.2s' }}>
@@ -211,7 +212,7 @@ export const AdsTab: React.FC = () => {
           </div>
           <div className="ac-stat-info">
             <span className="ac-stat-label">{t('ads.total_paid')}</span>
-            <span className="ac-stat-value">{totalPaid.toLocaleString()} {t('common.dzd')}</span>
+            <span className="ac-stat-value">{totalPaid.toLocaleString('en-US')} {t('common.dzd')}</span>
           </div>
         </div>
         <div className="ac-stat-card fade-in" style={{ animationDelay: '0.3s' }}>
@@ -220,7 +221,7 @@ export const AdsTab: React.FC = () => {
           </div>
           <div className="ac-stat-info">
             <span className="ac-stat-label">{t('ads.total_remaining')}</span>
-            <span className="ac-stat-value">{totalRemaining.toLocaleString()} {t('common.dzd')}</span>
+            <span className="ac-stat-value">{totalRemaining.toLocaleString('en-US')} {t('common.dzd')}</span>
           </div>
         </div>
       </div>
@@ -280,8 +281,8 @@ export const AdsTab: React.FC = () => {
                   </td>
                   <td>
                     <div className="td-stack">
-                      <span className="td-primary">{ad.price.toLocaleString()} {t('common.dzd')}</span>
-                      <span className="td-secondary" style={{ color: '#10b981' }}>{t('ads.paid')}: {ad.paid.toLocaleString()} {t('common.dzd')}</span>
+                      <span className="td-primary">{ad.price.toLocaleString('en-US')} {t('common.dzd')}</span>
+                      <span className="td-secondary" style={{ color: '#10b981' }}>{t('ads.paid')}: {ad.paid.toLocaleString('en-US')} {t('common.dzd')}</span>
                     </div>
                   </td>
                   <td>
@@ -386,12 +387,12 @@ export const AdsTab: React.FC = () => {
 
                 <div className="form-group">
                   <label>{t('ads.date')}</label>
-                  <input type="date" value={adDate} onChange={e => setAdDate(e.target.value)} required />
+                  <DateInput type="date" value={adDate} onChange={e => setAdDate(e.target.value)} required />
                 </div>
 
                 <div className="form-group">
                   <label>{t('ads.time')}</label>
-                  <input type="time" value={adTime} onChange={e => setAdTime(e.target.value)} required />
+                  <DateInput type="time" value={adTime} onChange={e => setAdTime(e.target.value)} required />
                 </div>
 
                 <div className="form-group">
@@ -406,7 +407,7 @@ export const AdsTab: React.FC = () => {
 
                 <div className="form-group">
                   <label>{t('ads.agreement_date_label')}</label>
-                  <input type="date" value={adAgreementDate} onChange={e => setAdAgreementDate(e.target.value)} />
+                  <DateInput type="date" value={adAgreementDate} onChange={e => setAdAgreementDate(e.target.value)} />
                 </div>
 
                 <div className="form-group full-width">
@@ -450,7 +451,7 @@ export const AdsTab: React.FC = () => {
                     min="1"
                     max={payingAd.price - payingAd.paid}
                   />
-                  <small className="help-text">{t('ads.total_remaining_amount')}: {(payingAd.price - payingAd.paid).toLocaleString()} {t('common.dzd')}</small>
+                  <small className="help-text">{t('ads.total_remaining_amount')}: {(payingAd.price - payingAd.paid).toLocaleString('en-US')} {t('common.dzd')}</small>
                 </div>
               </div>
               <div className="modal-footer">

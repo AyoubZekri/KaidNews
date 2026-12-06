@@ -12,6 +12,7 @@ import type { Task } from '../../Screen/Tasks/taskUtils';
 import { alertsBell, useAlertsBell } from './alertsBell';
 import { SwipeAway } from './SwipeAway';
 import { myTaskAlerts, managerTaskAlerts, type AlertKind, type AppAlert } from './alertRules';
+import { playAlertSound } from '../../../core/functions/alertSound';
 import './TaskAlerts.css';
 
 const ICONS: Record<AlertKind, typeof Bell> = {
@@ -49,6 +50,8 @@ const MINIMIZED_KEY = 'taskAlertsMinimized';
 const DISMISSED_KEY = 'taskAlertsDismissed';
 /** Phones: the alerts already dropped in from the top (each is shown once) */
 const ANNOUNCED_KEY = 'taskAlertsAnnounced';
+/** The alerts already heard (each new one rings once, on a computer and in a phone's browser) */
+const HEARD_KEY = 'taskAlertsHeard';
 /** Phones: how long a new alert stays at the top before it goes */
 const TOAST_MS = 4500;
 /** The Android app: its new alerts come as Firebase notifications (no toast) */
@@ -173,6 +176,23 @@ export const TaskAlerts: React.FC = () => {
     ...(managesTasks ? managerTaskAlerts(allTasks, user?.id, now) : []),
   ], [myTasks, allTasks, managesTasks, user, now]);
   const alerts = useMemo(() => all.filter(a => !dismissed.includes(a.key)), [all, dismissed]);
+
+  // A new alert: its sound, once (the Android app: the phone's notification rings instead)
+  const heardRef = useRef<string[] | null>(null);
+  useEffect(() => {
+    if (IN_APP) return;
+    if (heardRef.current === null) {
+      try { heardRef.current = JSON.parse(localStorage.getItem(HEARD_KEY) || '[]'); } catch { heardRef.current = []; }
+    }
+    const heard = heardRef.current!;
+    const fresh = alerts.filter(a => !heard.includes(a.key));
+    if (fresh.length === 0) return;
+    playAlertSound();
+    // Only the keys of alerts that still exist are kept
+    const live = new Set(all.map(a => a.key));
+    heardRef.current = [...heard.filter(k => live.has(k)), ...fresh.map(a => a.key)];
+    try { localStorage.setItem(HEARD_KEY, JSON.stringify(heardRef.current)); } catch { /* only not remembered */ }
+  }, [alerts, all]);
 
   // Phones: the alerts are behind the bell of the app bar (its number, the full list in a sheet);
   // each new alert drops in from the top for a few seconds, then goes (the most urgent, "+N" for the others)

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { PickerField } from '../../../shared/PickerField';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight, Camera, User, IdCard, Phone, Briefcase, MapPin, CalendarDays, Mail, Landmark, UploadCloud,
@@ -80,6 +81,23 @@ export const MemberForm: React.FC<{ controller: UsersController; hideRole?: bool
     }
     setPwShown(true);
   };
+
+  // Editing: the account's current password is shown at once (in clear); unknown (set before copies were kept): empty
+  const editedId = userToEdit?.id;
+  useEffect(() => {
+    if (!editedId || noAccount || !userToEdit) return;
+    let alive = true;
+    setPwLoading(true);
+    controller.showPassword(userToEdit)
+      .then(current => {
+        if (!alive || !current) return;
+        setField('password', current);
+        setPwShown(true);
+      })
+      .catch(() => undefined)
+      .finally(() => { if (alive) setPwLoading(false); });
+    return () => { alive = false; };
+  }, [editedId, noAccount]); // eslint-disable-line react-hooks/exhaustive-deps -- once per account opened
 
   const mobile = useIsMobile();
   // The phone's back button closes the form (and stays on the page), as OEO's
@@ -192,7 +210,7 @@ export const MemberForm: React.FC<{ controller: UsersController; hideRole?: bool
               <input type="tel" name="phone" value={formData.phone} onChange={handleFormDataChange} dir="ltr" />
             </Field>
             <Field label="تاريخ الميلاد" icon={CalendarDays}>
-              <input type="date" name="birth_date" value={formData.birth_date} onChange={handleFormDataChange} dir="ltr" />
+              <PickerField type="date" className="mf-date" picker={false} value={formData.birth_date} aria-label="تاريخ الميلاد" onChange={v => handleFormDataChange({ target: { name: 'birth_date', value: v } } as React.ChangeEvent<HTMLInputElement>)} />
             </Field>
             <Field label="مكان الميلاد" icon={MapPin}>
               <input type="text" name="place_of_birth" value={formData.place_of_birth} onChange={handleFormDataChange} />
@@ -203,7 +221,7 @@ export const MemberForm: React.FC<{ controller: UsersController; hideRole?: bool
           </Section>
 
           <Section title="المنصب" icon={Briefcase}>
-            {/* The post (required): «مشرف» or «موظف» (a computer: a list; a phone: a sheet from the bottom) */}
+            {/* The post (required): «القائد», «مدير تنفيذي» or «موظف» (a computer: a list; a phone: a sheet from the bottom) */}
             <div className={missing.position ? 'mf-select-missing' : ''}>
               <MobileSelect
                 label="المنصب *"

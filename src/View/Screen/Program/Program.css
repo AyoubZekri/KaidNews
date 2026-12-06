@@ -153,24 +153,17 @@ body.dark-mode .pg-publish { background: #412402; color: #FAC775; }
 /* «الفترات»: the size of a day chip (its icon over its word) */
 .pg-days-row .pg-tool { flex: none; height: auto; min-width: 74px; flex-direction: column; justify-content: center; gap: 2px; padding: 7px 12px; font-size: .9rem; font-weight: 700; }
 .pg-page.phone .pg-days-row .pg-tool { min-width: 62px; padding: 6px 8px; }
+/* «تاريخ»: straight to any day (the native date picker, its field hidden under the button) */
+.pg-go-day { position: relative; display: flex; flex: none; }
+.pg-days-row .pg-go-day .pg-go-day-btn { min-width: 56px; padding: 0 14px; color: #EF4444; }
+.pg-page.phone .pg-days-row .pg-go-day .pg-go-day-btn { min-width: 56px; padding: 0; }
+.pg-go-day-input { position: absolute; inset: auto 0 0 0; width: 100%; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
 
 /* An activity dragged over another day */
 .pg-day.drop { border-color: #EF4444; border-style: dashed; background: rgba(239, 68, 68, .08); }
 
 /* The activity window: all white, light */
-.tk-dialog.pg-entry-dlg { background: #fff; border: none; border-radius: 22px; }
-.tk-dialog.pg-entry-dlg .dialog-header { background: #fff; border-bottom: none; padding: 22px 24px 6px; }
-.tk-dialog.pg-entry-dlg .dialog-title h2 { font-size: 1.2rem; font-weight: 800; }
-.tk-dialog.pg-entry-dlg .dialog-body { background: #fff; padding: 14px 24px 8px; }
-.tk-dialog.pg-entry-dlg .dialog-footer { background: #fff; border-top: none; padding: 14px 24px 22px; }
-/* The kit paints fields with --tk-field (!important): white here */
-.tk-scope.pg-entry-dlg, .tk-overlay.tk-desk .tk-dialog.tk-scope.pg-entry-dlg { --tk-field: #fff; }
-body.dark-mode .tk-scope.pg-entry-dlg, body.dark-mode .tk-overlay.tk-desk .tk-dialog.tk-scope.pg-entry-dlg { --tk-field: var(--card-bg); }
-.tk-scope.pg-entry-dlg .tk-form { background: transparent; }
-.tk-scope.pg-entry-dlg .tk-label { color: #6b7280; font-size: .82rem; margin-bottom: 7px; }
-.tk-scope.pg-entry-dlg .tk-input { background: #fff; border: 1.5px solid #E5E7EB; border-radius: 14px; min-height: 50px; padding: 0 14px; font-size: 1rem; transition: border-color .15s, box-shadow .15s; }
-.tk-scope.pg-entry-dlg .tk-input:focus, .tk-scope.pg-entry-dlg .tk-input:hover { border-color: #EF4444; box-shadow: 0 0 0 4px rgba(239, 68, 68, .12); outline: none; }
-.tk-scope.pg-entry-dlg .tk-missing .tk-input { border-color: #EF4444; }
+/* The dialog's own look (white, rounded): in Tasks.css, shared with adding a task */
 .pg-dlg-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .tk-scope .pg-dlg-days button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; border-radius: 12px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; cursor: pointer; transition: border-color .15s, background .15s; }
 .pg-dlg-days button strong { font-size: .78rem; }

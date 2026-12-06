@@ -1,0 +1,16 @@
+/* The home page's colour key */
+.tsk-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: .8rem; color: var(--tk-muted, #6b7280); padding: 2px 4px; }
+.tsk-legend-title { font-weight: 800; color: var(--tk-text, #111827); }
+.tsk-legend-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tsk-legend-swatch { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--k-line); background: var(--k-bg); flex: none; }
+.tsk-legend-swatch.k-urgent { --k-bg: #fef2f2; --k-line: #ef4444; }
+.tsk-legend-swatch.k-scheduled { --k-bg: #FFF7ED; --k-line: #F97316; }
+.tsk-legend-swatch.k-voice { --k-bg: #eff6ff; --k-line: #3b82f6; }
+.tsk-legend-swatch.k-normal { --k-bg: #ffffff; --k-line: #cbd5e1; }
+.tsk-legend-swatch.k-done { --k-bg: #f3f4f6; --k-line: #d1d5db; opacity: .7; }
+body.dark-mode .tsk-legend-swatch.k-urgent { --k-bg: rgba(239, 68, 68, .2); }
+body.dark-mode .tsk-legend-swatch.k-scheduled { --k-bg: rgba(249, 115, 22, .2); }
+body.dark-mode .tsk-legend-swatch.k-voice { --k-bg: rgba(59, 130, 246, .2); }
+body.dark-mode .tsk-legend-swatch.k-normal { --k-bg: transparent; --k-line: #64748b; }
+body.dark-mode .tsk-legend-swatch.k-done { --k-bg: transparent; --k-line: #475569; }
+@media (max-width: 480px) { .tsk-legend { font-size: .74rem; gap: 6px 10px; } }

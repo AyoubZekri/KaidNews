@@ -1,10 +1,16 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '../../../../core/functions/native';
 
+/** A phone's (or tablet's) browser, not the Android app */
+export const MOBILE_WEB = !Capacitor.isNativePlatform() && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
 /**
- * Where a voice note can be made: the Android app and a computer's browser — not a phone's browser (its microphone
- * goes to the writing or to the recording, not to both)
+ * Where a voice note can be made: the Android app, a computer's browser, and a phone's browser that can write speech
+ * (there only the words: its microphone goes to the writing or to the recording, not to both — see VoiceInput)
  */
-export const VOICE_NOTES = Capacitor.isNativePlatform() || !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+export const VOICE_NOTES = !MOBILE_WEB || (() => {
+  const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+  return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
+})();
 
 /**
  * The Android app's own voice note (android/…/VoiceNotePlugin.java): written and recorded at once — the words as they

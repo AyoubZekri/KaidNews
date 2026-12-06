@@ -5,6 +5,7 @@ import client from '../api/client';
 import { DATA_CHANGED } from '../api/dataChanged';
 import { useAuth } from '../context/AuthContext';
 import { NAVIGATE_EVENT } from './router';
+import { playAlertSound } from './alertSound';
 
 // The notifications' channel (the server sends to it): heard, at the top of the screen, on the lock screen
 const CHANNEL = 'alerts';
@@ -63,8 +64,11 @@ export const usePushNotifications = () => {
       await PushNotifications.addListener('registration', t => {
         if (!closed) sendToken(t.value);
       });
-      // A notification came (the app open) or was tapped: the in-app alerts reload, so it shows there too
-      await PushNotifications.addListener('pushNotificationReceived', () => window.dispatchEvent(new Event(DATA_CHANGED)));
+      // A notification came with the app open (Android shows none then): its sound here, and the in-app alerts reload
+      await PushNotifications.addListener('pushNotificationReceived', () => {
+        playAlertSound();
+        window.dispatchEvent(new Event(DATA_CHANGED));
+      });
       await PushNotifications.addListener('pushNotificationActionPerformed', a => {
         window.dispatchEvent(new Event(DATA_CHANGED));
         go(a.notification.data);

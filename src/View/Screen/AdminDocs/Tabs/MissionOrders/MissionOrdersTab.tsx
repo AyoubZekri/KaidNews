@@ -4,6 +4,7 @@ import { useMissionOrdersController } from './MissionOrdersController';
 import { CustomDropdown } from '../../../../widget/CustomDropdown';
 import { PrintableMissionOrder } from './PrintableMissionOrder';
 import './MissionOrdersTab.css';
+import { DateInput } from '../../../../shared/DateInput';
 
 export const MissionOrdersTab: React.FC = () => {
   const {
@@ -255,12 +256,12 @@ export const MissionOrdersTab: React.FC = () => {
 
                 <div className="form-group">
                   <label>{t('admin_docs.departure_date')}</label>
-                  <input type="date" value={departureDate} onChange={e => setDepartureDate(e.target.value)} required />
+                  <DateInput type="date" value={departureDate} onChange={e => setDepartureDate(e.target.value)} required />
                 </div>
 
                 <div className="form-group">
                   <label>{t('admin_docs.return_date')}</label>
-                  <input type="date" value={returnDate} onChange={e => setReturnDate(e.target.value)} required />
+                  <DateInput type="date" value={returnDate} onChange={e => setReturnDate(e.target.value)} required />
                 </div>
 
                 <div className="form-group">

@@ -363,3 +363,7 @@ body.dark-mode .profile-avatar { background: rgba(239, 68, 68, 0.18); color: #f8
 /* KaidNews: less space around the top bar (its inside as OEO's) — nearer the screen's top and the sidebar */
 .topbar-container { margin: 0 -12px 8px; }
 @media (max-width: 768px) { .topbar-container { margin: 0 -6px 8px; } }
+
+/* The account's photo fills its avatar (no green dot) */
+.profile-avatar.has-photo { overflow: hidden; padding: 0; background: var(--card-bg, #fff); }
+.profile-avatar.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }

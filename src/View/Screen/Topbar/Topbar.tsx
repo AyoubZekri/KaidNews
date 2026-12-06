@@ -27,9 +27,12 @@ export const Topbar: React.FC<TopbarProps> = ({ title, controller }) => {
   const name = user?.fullName || t('topbar.user_name');
   const roleName = user?.role_name || user?.position || 'مستخدم';
   const initial = user?.first_name ? user.first_name.charAt(0) : t('topbar.avatar_initial');
+  // The member's photo when there is one (else, or if it fails to load, their initial)
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photo = user?.photo && !photoFailed ? user.photo : '';
   const avatar = (big?: boolean) => (
-    <span className={`profile-avatar ${big ? 'lg' : ''}`} style={user?.photo ? { backgroundImage: `url(${user.photo})`, backgroundSize: 'cover', backgroundPosition: 'center', color: 'transparent' } : undefined}>
-      {initial}<i className="profile-online" />
+    <span className={`profile-avatar ${big ? 'lg' : ''} ${photo ? 'has-photo' : ''}`}>
+      {photo ? <img src={photo} alt="" onError={() => setPhotoFailed(true)} /> : initial}
     </span>
   );
   const run = (action: () => void) => () => { setMenuOpen(false); action(); };

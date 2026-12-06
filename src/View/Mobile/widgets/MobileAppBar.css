@@ -115,4 +115,9 @@ body.dark-mode .m-appbar {
 .m-appbar .m-appbar-account .profile-button { padding: 0; }
 .m-appbar .m-appbar-account .profile-avatar { width: 40px; height: 40px; font-size: 1rem; }
 .m-appbar .m-appbar-account .profile-avatar.lg { width: 48px; height: 48px; }
+/* The account's picture: the bell's rounded square, not a circle */
+.m-appbar .m-appbar-account .profile-avatar,
+.m-appbar .m-appbar-account .profile-avatar img { border-radius: 12px; }
+.m-appbar .m-appbar-account .profile-avatar.lg,
+.m-appbar .m-appbar-account .profile-avatar.lg img { border-radius: 14px; }
 .m-appbar .m-appbar-account .tb-menu { top: calc(100% + 12px); width: min(300px, calc(100vw - 32px)); border-radius: 14px; }

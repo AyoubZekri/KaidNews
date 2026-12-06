@@ -98,7 +98,8 @@ export const myTaskAlerts = (tasks: Task[], now = Date.now()): AppAlert[] => tas
  */
 export const managerTaskAlerts = (tasks: Task[], me: string | number | undefined, now = Date.now()): AppAlert[] => tasks
   // The tasks given to me are already in my own alerts
-  .filter(t => String(t.assignee?.id ?? '') !== String(me ?? ''))
+  // Mine (one of its members): not the management's alert
+  .filter(t => String(t.assignee?.id ?? '') !== String(me ?? '') && !(t.assignees || []).some(u => String(u.id) === String(me ?? '')))
   .flatMap(t => {
     const out: AppAlert[] = [];
     const target = { type: 'task' as const, id: t.id, space: 'management' as const };

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Edit2, Trash2, Calendar, Clock, User, FileText, CheckCircle, XCircle, Clock3, ChevronDown, Check, CalendarDays } from 'lucide-react';
 import { useVisitsController, type Visit } from './VisitsController';
 import '../MissionOrders/MissionOrdersTab.css'; // Reusing base styling from MissionOrdersTab but overriding for premium look
+import { DateInput } from '../../../../shared/DateInput';
 
 export const VisitsTab: React.FC = () => {
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
@@ -127,7 +128,7 @@ export const VisitsTab: React.FC = () => {
                     <Calendar size={14} /> {t('admin_docs.date_label', 'التاريخ:')}
                   </span>
                   <span style={{ fontWeight: '600', color: '#334155' }}>
-                    {visit.visitDate ? new Intl.DateTimeFormat('ar-DZ').format(new Date(visit.visitDate)) : '-'}
+                    {visit.visitDate ? new Intl.DateTimeFormat('ar-DZ-u-nu-latn').format(new Date(visit.visitDate)) : '-'}
                   </span>
                 </div>
                 <div>
@@ -224,11 +225,11 @@ export const VisitsTab: React.FC = () => {
                 <div style={{ display: 'flex', gap: '16px' }}>
                   <div style={{ flex: 1 }}>
                     <label style={{ display: 'block', fontSize: '0.9rem', color: '#475569', marginBottom: '8px', fontWeight: '600' }}>{t('admin_docs.visit_date', 'تاريخ الزيارة *')}</label>
-                    <input type="date" value={visitDate} onChange={e => setVisitDate(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none' }} onFocus={e => e.currentTarget.style.borderColor = '#3b82f6'} onBlur={e => e.currentTarget.style.borderColor = '#cbd5e1'} />
+                    <DateInput type="date" value={visitDate} onChange={e => setVisitDate(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none' }} onFocus={e => e.currentTarget.style.borderColor = '#3b82f6'} onBlur={e => e.currentTarget.style.borderColor = '#cbd5e1'} />
                   </div>
                   <div style={{ flex: 1 }}>
                     <label style={{ display: 'block', fontSize: '0.9rem', color: '#475569', marginBottom: '8px', fontWeight: '600' }}>{t('admin_docs.visit_time', 'وقت الزيارة *')}</label>
-                    <input type="time" value={visitTime} onChange={e => setVisitTime(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none' }} onFocus={e => e.currentTarget.style.borderColor = '#3b82f6'} onBlur={e => e.currentTarget.style.borderColor = '#cbd5e1'} />
+                    <DateInput type="time" value={visitTime} onChange={e => setVisitTime(e.target.value)} required style={{ width: '100%', padding: '12px 16px', borderRadius: '10px', border: '1px solid #cbd5e1', fontSize: '0.95rem', outline: 'none' }} onFocus={e => e.currentTarget.style.borderColor = '#3b82f6'} onBlur={e => e.currentTarget.style.borderColor = '#cbd5e1'} />
                   </div>
                 </div>
 

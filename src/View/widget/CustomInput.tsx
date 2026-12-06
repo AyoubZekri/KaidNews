@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
+import { DateInput } from '../shared/DateInput';
 
 interface CustomInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -14,11 +15,16 @@ export const CustomInput: React.FC<CustomInputProps> = ({ label, type, ...props 
     <div className="form-group">
       <label>{label}</label>
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
-        <input 
-          type={inputType} 
-          {...props} 
-          style={{ width: '100%', ...(isPassword ? { paddingLeft: '40px' } : {}) }} 
-        />
+        {type === 'date' || type === 'time' || type === 'datetime-local' || type === 'month' ? (
+          // Dates: ours (year first, Western digits, French hints)
+          <DateInput type={type as 'date'} {...props} style={{ width: '100%' }} />
+        ) : (
+          <input 
+            type={inputType} 
+            {...props} 
+            style={{ width: '100%', ...(isPassword ? { paddingLeft: '40px' } : {}) }} 
+          />
+        )}
         {isPassword && (
           <button 
             type="button"

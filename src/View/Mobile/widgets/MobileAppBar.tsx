@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Power, Bell } from 'lucide-react';
+import { Power, Bell, Sun, Moon } from 'lucide-react';
+import { TOGGLE_THEME_EVENT } from '../../Screen/Saidpar/SaidparController';
 import { useAuth } from '../../../core/context/AuthContext';
 import { alertsBell, useAlertsBell } from '../../widget/TaskAlerts/alertsBell';
 import './MobileAppBar.css';
@@ -22,8 +23,11 @@ export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title }) => {
   // The alerts' bell (OEO's): their number, opens them all
   const { count } = useAlertsBell();
   const [open, setOpen] = useState(false);
+  // The theme now (read again each time the menu opens)
+  const [dark, setDark] = useState(false);
   useEffect(() => {
     if (!open) return;
+    setDark(document.body.classList.contains('dark-mode'));
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -31,12 +35,14 @@ export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title }) => {
 
   const name = user?.fullName || 'المستخدم';
   const roleName = user?.role_name || user?.position || 'مستخدم';
+  // The member's photo when there is one (else, or if it fails to load, their initial)
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photo = user?.photo && !photoFailed ? user.photo : '';
   const avatar = (big?: boolean) => (
-    <span
-      className={`profile-avatar ${big ? 'lg' : ''}`}
-      style={user?.photo ? { backgroundImage: `url(${user.photo})`, backgroundSize: 'cover', backgroundPosition: 'center', color: 'transparent' } : undefined}
-    >
-      {user?.first_name ? user.first_name.charAt(0) : 'م'}<i className="profile-online" />
+    <span className={`profile-avatar ${big ? 'lg' : ''} ${photo ? 'has-photo' : ''}`}>
+      {photo
+        ? <img src={photo} alt="" onError={() => setPhotoFailed(true)} />
+        : (user?.first_name ? user.first_name.charAt(0) : 'م')}
     </span>
   );
 
@@ -63,6 +69,10 @@ export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title }) => {
                   <span className="tb-menu-who"><strong>{name}</strong><small>{roleName}</small></span>
                 </div>
                 <div className="tb-menu-list">
+                  {/* Day / night: the menu stays open to see the change */}
+                  <button type="button" role="menuitem" onClick={() => { window.dispatchEvent(new Event(TOGGLE_THEME_EVENT)); setDark(d => !d); }}>
+                    {dark ? <Sun size={20} /> : <Moon size={20} />}<span>{dark ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>
+                  </button>
                   <button type="button" role="menuitem" className="danger" onClick={() => { setOpen(false); logout(); }}>
                     <Power size={20} /><span>تسجيل الخروج</span>
                   </button>

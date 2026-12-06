@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
-import { ClipboardList, Users, UsersRound, House, CalendarClock, CalendarRange } from 'lucide-react';
+import { ClipboardList, Users, UsersRound, UserCog, House, CalendarClock, CalendarRange } from 'lucide-react';
 import { NAVIGATE_EVENT, PARAMS_EVENT } from '../../../core/functions/router';
 import { Approutes } from '../../../core/constant/routes';
 import { useAuth } from '../../../core/context/AuthContext';
 import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
+import { usePageAllowed } from '../../../core/functions/useCan';
 import { Megaphone, FileText, CalendarDays } from 'lucide-react';
+
+/** Switches day / night (sent by the phone's account menu) */
+export const TOGGLE_THEME_EVENT = 'kn:toggle-theme';
 
 export interface SubMenuItem {
   name: string;
@@ -84,6 +88,13 @@ export const useSaidparController = () => {
     }
   }, [isDarkMode]);
 
+  // The phone's account menu switches the theme too (it has no top bar)
+  useEffect(() => {
+    const flip = () => setIsDarkMode(d => !d);
+    window.addEventListener(TOGGLE_THEME_EVENT, flip);
+    return () => window.removeEventListener(TOGGLE_THEME_EVENT, flip);
+  }, []);
+
   const toggleSidebar = () => {
     setIsOpen(!isOpen);
   };
@@ -149,7 +160,7 @@ export const useSaidparController = () => {
         {
           // One page, as OEO's: the roles, each with its members (the users page lives in the role's window)
           name: 'Roles',
-          icon: Users,
+          icon: UserCog,
           isDropdown: false,
           label: 'sidebar.users_management',
           route: Approutes.Roles,
@@ -257,9 +268,11 @@ export const useSaidparController = () => {
     },
   ];
 
-  // The pages shown for now (core/constant/visiblePages.ts): the others are hidden, their code kept
+  // The pages shown for now (core/constant/visiblePages.ts): the others are hidden, their code kept; «الأعضاء» and
+  // «إدارة المستخدمين» only with their permission
+  const pageAllowed = usePageAllowed();
   const menuSections: MenuSection[] = allMenuSections
-    .map(section => ({ ...section, items: section.items.filter(item => VISIBLE_PAGES.includes(item.name)) }))
+    .map(section => ({ ...section, items: section.items.filter(item => VISIBLE_PAGES.includes(item.name) && pageAllowed(item.name)) }))
     .filter(section => section.items.length > 0);
 
   return {

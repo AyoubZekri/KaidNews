@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Edit2, CreditCard, CheckCircle, Clock, XCircle, UploadCloud, Users, FileText, DollarSign, TrendingDown } from 'lucide-react';
 import './AdvertisersContractsTab.css';
+import { DateInput } from '../../../shared/DateInput';
 
 interface Advertiser {
   id: string;
@@ -216,7 +217,7 @@ export const AdvertisersContractsTab: React.FC = () => {
           </div>
           <div className="ac-stat-info">
             <span className="ac-stat-label">{t('contracts.contracts_revenue')}</span>
-            <span className="ac-stat-value">{totalRevenue.toLocaleString()} {t('common.dzd')}</span>
+            <span className="ac-stat-value">{totalRevenue.toLocaleString('en-US')} {t('common.dzd')}</span>
           </div>
         </div>
         <div className="ac-stat-card fade-in" style={{ animationDelay: '0.3s' }}>
@@ -225,7 +226,7 @@ export const AdvertisersContractsTab: React.FC = () => {
           </div>
           <div className="ac-stat-info">
             <span className="ac-stat-label">{t('contracts.uncollected')}</span>
-            <span className="ac-stat-value">{totalRemaining.toLocaleString()} {t('common.dzd')}</span>
+            <span className="ac-stat-value">{totalRemaining.toLocaleString('en-US')} {t('common.dzd')}</span>
           </div>
         </div>
       </div>
@@ -317,8 +318,8 @@ export const AdvertisersContractsTab: React.FC = () => {
                     <td>{c.endDate}</td>
                     <td>
                       <div className="td-stack">
-                        <span className="td-primary">{c.price.toLocaleString()} {t('common.dzd')}</span>
-                        <span className="td-secondary" style={{ color: '#10b981' }}>{t('ads.paid')}: {c.paid.toLocaleString()} {t('common.dzd')}</span>
+                        <span className="td-primary">{c.price.toLocaleString('en-US')} {t('common.dzd')}</span>
+                        <span className="td-secondary" style={{ color: '#10b981' }}>{t('ads.paid')}: {c.paid.toLocaleString('en-US')} {t('common.dzd')}</span>
                       </div>
                     </td>
                     <td>
@@ -448,12 +449,12 @@ export const AdvertisersContractsTab: React.FC = () => {
 
                 <div className="form-group">
                   <label>{t('contracts.start_date')}</label>
-                  <input type="date" value={contractStart} onChange={e => setContractStart(e.target.value)} required />
+                  <DateInput type="date" value={contractStart} onChange={e => setContractStart(e.target.value)} required />
                 </div>
 
                 <div className="form-group">
                   <label>{t('contracts.end_date')}</label>
-                  <input type="date" value={contractEnd} onChange={e => setContractEnd(e.target.value)} required />
+                  <DateInput type="date" value={contractEnd} onChange={e => setContractEnd(e.target.value)} required />
                 </div>
 
                 <div className="form-group">
@@ -468,7 +469,7 @@ export const AdvertisersContractsTab: React.FC = () => {
 
                 <div className="form-group full-width">
                   <label>{t('ads.agreement_date_label')}</label>
-                  <input type="date" value={contractAgreementDate} onChange={e => setContractAgreementDate(e.target.value)} />
+                  <DateInput type="date" value={contractAgreementDate} onChange={e => setContractAgreementDate(e.target.value)} />
                   <small className="help-text">{t('contracts.agreement_date_hint')}</small>
                 </div>
 
@@ -502,7 +503,7 @@ export const AdvertisersContractsTab: React.FC = () => {
                     min="1"
                     max={payingContract.price - payingContract.paid}
                   />
-                  <small className="help-text">{t('ads.total_remaining_amount')}: {(payingContract.price - payingContract.paid).toLocaleString()} {t('common.dzd')}</small>
+                  <small className="help-text">{t('ads.total_remaining_amount')}: {(payingContract.price - payingContract.paid).toLocaleString('en-US')} {t('common.dzd')}</small>
                 </div>
               </div>
               <div className="modal-footer">

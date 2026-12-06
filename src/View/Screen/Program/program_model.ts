@@ -21,6 +21,8 @@ export interface Member { id: number; name: string; position: string | null; pho
 export interface Entry {
   id: number; date: string; user_id: number; slot_id: number; span: number;
   type: ActivityType; title: string | null; task_id: number | null; task_status: string | null;
+  /** Its task was deleted from the home page (the activity stays) */
+  task_deleted?: boolean;
   /** Its task: the alert (minutes from its start, negative = before) and its nature */
   alert_offset?: number; nature?: 'internal' | 'external' | 'call';
 }

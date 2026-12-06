@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { useUsersController } from '../Users/UsersController';
 import { MemberForm } from '../Users/MemberForm';
-import { CreatedAccount } from '../Users/CreatedAccount';
 import './AddMemberWindow.css';
 
 /**
@@ -24,13 +23,12 @@ export const AddMemberWindow: React.FC<{ onClose: () => void; userId?: string }>
     if (user) { started.current = true; c.openEditDialog(user); }
   }, [c.users, userId]); // eslint-disable-line react-hooks/exhaustive-deps -- once, when ready
 
-  // Closed once the form is (after adding: once its login is handed over)
+  // Closed once the form is
   useEffect(() => {
     if (c.isFormOpen) opened.current = true;
     else if (opened.current && !c.createdAccount) onClose();
   }, [c.isFormOpen, c.createdAccount, onClose]);
 
-  if (c.createdAccount) return <CreatedAccount account={c.createdAccount} onClose={() => c.setCreatedAccount(null)} />;
   if (!c.isFormOpen) return null;
   // Out of the role's form (a form in a form, through the portal): its own submit stays its own
   return (

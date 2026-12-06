@@ -65,7 +65,7 @@
 
 /* The home page: each row in its kind's colour (the urgent glow and dark mode are with the computer table's) */
 .tsk-mrow.tsk-tint-urgent { background: #fef2f2; }
-.tsk-mrow.tsk-tint-scheduled { background: #FEF2F2; }
+.tsk-mrow.tsk-tint-scheduled { background: #FFF7ED; }
 .tsk-mrow.tsk-tint-voice { background: #eff6ff; }
 
 /* The voice note's floating button, above the new task one */
@@ -170,11 +170,11 @@ body.dark-mode .tsk-form.phone .tk-sec { box-shadow: none; border-color: var(--t
 }
 .tsk-hcard:active { transform: scale(0.99); }
 .tsk-hcard.kind-urgent { --k: #ef4444; --k-bg: #fef2f2; --k-line: #fecaca; }
-.tsk-hcard.kind-scheduled { --k: #EF4444; --k-bg: #FEF2F2; --k-line: #FECACA; }
+.tsk-hcard.kind-scheduled { --k: #F97316; --k-bg: #FFF7ED; --k-line: #FED7AA; }
 .tsk-hcard.kind-voice { --k: #3b82f6; --k-bg: #eff6ff; --k-line: #bfdbfe; }
 .tsk-hcard.kind-normal { --k: #cbd5e1; --k-bg: #ffffff; --k-line: #e2e8f0; }
 body.dark-mode .tsk-hcard.kind-urgent { --k-bg: rgba(239, 68, 68, 0.12); --k-line: rgba(239, 68, 68, 0.35); }
-body.dark-mode .tsk-hcard.kind-scheduled { --k-bg: rgba(239, 68, 68, 0.12); --k-line: rgba(239, 68, 68, 0.35); }
+body.dark-mode .tsk-hcard.kind-scheduled { --k-bg: rgba(249, 115, 22, 0.12); --k-line: rgba(249, 115, 22, 0.35); }
 body.dark-mode .tsk-hcard.kind-voice { --k-bg: rgba(59, 130, 246, 0.12); --k-line: rgba(59, 130, 246, 0.35); }
 body.dark-mode .tsk-hcard.kind-normal { --k: #64748b; --k-bg: var(--tk-card); --k-line: var(--tk-border); }
 
@@ -317,3 +317,11 @@ body.dark-mode .tsk-hcard.kind-normal { --k: #64748b; --k-bg: var(--tk-card); --
 
 /* The upcoming appointments' cards: in white (their kind's badge keeps its colour) */
 .tsk-ucards .tsk-hcard { --k-bg: var(--tk-card); --k-line: var(--tk-border); }
+
+/* A finished task (done or cancelled): a grey card, whatever its kind */
+.tsk-hcard.done { --k: #6B7280; --k-bg: #E5E7EB; --k-line: #D1D5DB; }
+.tsk-hcard.done .tsk-hcard-kind { background: #D1D5DB; color: #4B5563; }
+.tsk-hcard.done .tsk-hcard-title { color: #6B7280; }
+body.dark-mode .tsk-hcard.done { --k: #64748b; --k-bg: rgba(148, 163, 184, 0.22); --k-line: rgba(148, 163, 184, 0.4); }
+body.dark-mode .tsk-hcard.done .tsk-hcard-kind { background: rgba(148, 163, 184, 0.18); color: #94A3B8; }
+body.dark-mode .tsk-hcard.done .tsk-hcard-title { color: #94A3B8; }

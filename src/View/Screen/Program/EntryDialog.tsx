@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Save, Loader2, Clock, FileText, AlertCircle, CalendarCheck, BellRing, Shapes } from 'lucide-react';
-import { TimeBox, EventOffset, split, type Offset } from '../Tasks/parts/TaskForm';
+import { TimeBox, EventOffset, StepPicker, split, type Offset } from '../Tasks/parts/TaskForm';
 import { NATURE_META, durationText, type TaskNature } from '../Tasks/taskUtils';
 import { SidePanel } from '../../shared/SidePanel';
 import { AppSelect } from '../../shared/FormBits';
@@ -27,6 +27,8 @@ export const EntryDialog: React.FC<{ c: ProgramController; mobile: boolean }> = 
   const [alert, setAlert] = useState<Offset>(split(editing?.alert_offset ?? -60));
   const [nature, setNature] = useState<TaskNature>(editing?.nature || 'internal');
   const [missing, setMissing] = useState(false);
+  // A new activity: its nature first (a dialog of its own), then its other fields
+  const [askNature, setAskNature] = useState(!editing);
   const [saving, setSaving] = useState(false);
   const close = () => c.setDraft(null);
 
@@ -55,6 +57,17 @@ export const EntryDialog: React.FC<{ c: ProgramController; mobile: boolean }> = 
     setSaving(false);
     if (ok) close();
   };
+
+  if (askNature) {
+    return (
+      <StepPicker
+        className="pg-entry-dlg" mobile={mobile} title="نشاط جديد" question="ما طبيعة المهمة؟" icon={Shapes} step={1} steps={1} value={editing ? nature : undefined}
+        options={(Object.keys(NATURE_META) as TaskNature[]).map(n => ({ key: n, label: NATURE_META[n].label, tone: 'nature', icon: NATURE_META[n].icon }))}
+        onClose={close}
+        onPick={n => { setNature(n as TaskNature); setAskNature(false); }}
+      />
+    );
+  }
 
   return (
     <SidePanel
@@ -96,7 +109,14 @@ export const EntryDialog: React.FC<{ c: ProgramController; mobile: boolean }> = 
           <EventOffset value={alert} onChange={setAlert} />
         </TimeBox>
 
-        <div className="tk-field">
+        {/* New: the nature chosen (a tap goes back to it); editing: changed here */}
+        {!editing ? (
+          <div className="tsk-step-sum">
+            <button type="button" className="tone-nature" onClick={() => setAskNature(true)} title="تغيير الطبيعة">
+              {React.createElement(NATURE_META[nature].icon, { size: 15 })}<span>{NATURE_META[nature].label}</span><em>تغيير</em>
+            </button>
+          </div>
+        ) : <div className="tk-field">
           <span className="tk-label"><Shapes size={14} />طبيعة المهمة</span>
           <div className="tk-seg three tsk-nature">
             {(Object.keys(NATURE_META) as TaskNature[]).map(n => {
@@ -104,7 +124,7 @@ export const EntryDialog: React.FC<{ c: ProgramController; mobile: boolean }> = 
               return <button key={n} type="button" className={nature === n ? 'on' : ''} onClick={() => setNature(n)}><meta.icon size={15} />{meta.label}</button>;
             })}
           </div>
-        </div>
+        </div>}
 
         {mobile && (
           <AppSelect mobile label="الوقت" icon={Clock} value={from} options={slotOptions} onChange={setFrom} />
