@@ -7,8 +7,11 @@ import { useAuth } from '../context/AuthContext';
 import { NAVIGATE_EVENT } from './router';
 import { playAlertSound } from './alertSound';
 
-// The notifications' channel (the server sends to it): heard, at the top of the screen, on the lock screen
-const CHANNEL = 'alerts';
+// The notifications' channel (the server sends to it): heard, at the top of the screen, on the lock screen.
+// Its sound is the app's own (res/raw/kaid_alert.wav): some phones (Redmi) play no sound with their default one.
+// A channel's sound cannot be changed once made: a new channel («alerts» was the first, without it).
+const CHANNEL = 'kaid_alerts';
+const OLD_CHANNEL = 'alerts';
 
 // The phone's last token: sent again at every sign-in, even before Firebase gives it again
 const SAVED = 'push.token';
@@ -60,7 +63,9 @@ export const usePushNotifications = () => {
         vibration: true,
         lights: true,
         lightColor: '#EF4444',
+        sound: 'kaid_alert.wav',
       });
+      await PushNotifications.deleteChannel({ id: OLD_CHANNEL }).catch(() => undefined);
       await PushNotifications.addListener('registration', t => {
         if (!closed) sendToken(t.value);
       });
