@@ -29,6 +29,28 @@ export interface Entry {
 export interface Week {
   from: string; to: string; today: string; all: boolean;
   slots: Slot[]; members: Member[]; entries: Entry[];
+  /** The cancelled activities, in the tray at the bottom (the team's page) */
+  parked?: Parked[];
+  /** A template's model week: the template */
+  template?: { id: number; name: string; color: string } | null;
+  /** The seasons of these days (a template applied then), each with its template's slots */
+  seasons?: Season[];
+}
+/** A template of the program (Ramadan, summer…): a model week of its own slots and activities */
+export interface Template { id: number; name: string; color: string; entries: number; slots: number }
+/** A template applied from one day to another */
+export interface Season { id: number; template_id: number; name: string; color: string; from: string; to: string; slots: Slot[] }
+/** The templates' model week: from Saturday 2000-01-01 to the Friday after */
+export const MODEL_WEEK = '2000-01-01';
+/** The templates' colors (a season's badge, a template's dot) */
+export const TEMPLATE_COLORS: Record<string, string> = {
+  green: '#16a34a', amber: '#d97706', blue: '#2563eb', teal: '#0d9488', red: '#dc2626', purple: '#7c3aed', gray: '#6b7280',
+};
+/** A cancelled activity in the tray: for the week («week», back that day only) or for good («all», back every week) */
+export interface Parked {
+  id: number; user_id: number | null; user_name: string | null; slot_id: number | null; span: number;
+  type: ActivityType; title: string | null; alert_offset: number; nature: 'internal' | 'external' | 'call';
+  scope: 'week' | 'all'; from_date: string; until_date: string | null;
 }
 
 /** The week from Saturday, as the presentation's day buttons */
@@ -72,4 +94,18 @@ export const taskStateOf = (e: Entry, slots: Slot[], now = new Date()) => {
   if (open && end.getTime() < now.getTime()) return { key: 'overdue', label: OVERDUE_META.label, icon: OVERDUE_META.icon };
   const meta = TYPE_META[e.type] || TYPE_META.other;
   return { key: 'none', label: meta.label, icon: meta.icon };
+};
+
+/**
+ * The month's week a day is in: from the month's 1st, its days shared evenly by four weeks (31 days: 8, 8, 8, 7;
+ * 30: 8, 8, 7, 7; 28: 7 each). It can run over two of the server's weeks (Saturday to Friday).
+ */
+export const monthWeekOf = (day: string): { from: string; to: string } => {
+  const [y, m, d] = day.split('-').map(Number);
+  const end = new Date(y, m, 0).getDate();
+  const starts = [0, 1, 2, 3].map(i => i * Math.floor(end / 4) + Math.min(i, end % 4) + 1);
+  const n = starts.filter(st => st <= d).length;
+  const last = n === 4 ? end : starts[n] - 1;
+  const iso = (x: number) => `${y}-${String(m).padStart(2, '0')}-${String(x).padStart(2, '0')}`;
+  return { from: iso(starts[n - 1]), to: iso(last) };
 };

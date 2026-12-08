@@ -40,6 +40,7 @@ const ACTION_ICONS: Record<string, PermissionIcon> = {
   progress: Target,
   changeStatus: CheckCircle,
   slots: Clock,
+  templates: LayoutTemplate,
   voice: Mic,
   chat: MessagesSquare,
   viewUpcoming: Hourglass,

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Check } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { fileUrl } from '../../../LinkApi';
@@ -8,6 +8,10 @@ import { useLongPress } from './useLongPress';
 
 /** An activity being dragged (to a cell, or to another day on top) */
 export const DRAG = 'application/x-kn-program-entry';
+/** A cancelled activity dragged from the tray at the bottom: its id */
+export const PARK_DRAG = 'application/x-kn-program-parked';
+/** Ctrl (⌥ on a Mac) held while dragging an activity: a copy, the first one staying where it was */
+export const copying = (e: React.DragEvent) => e.ctrlKey || e.altKey;
 
 /** A member's activities in lanes: two at the same time sit one under the other (both kept, as written) */
 const lanesOf = (entries: Entry[], slots: Slot[]) => {
@@ -46,6 +50,27 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
   const [stretch, setStretch] = useState<{ id: number; span: number } | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
+  // The times row stays in sight under the page's top bar while the page scrolls down (the grid's own sideways
+  // scroll keeps CSS «sticky» from doing it): moved down by as much as the grid went under the bar
+  useEffect(() => {
+    const grid = gridRef.current;
+    const wrap = grid?.parentElement;
+    const page = grid?.closest('.main-content');
+    if (!grid || !wrap || !page) return;
+    const place = () => {
+      const bar = document.querySelector('.pg-sticky')?.getBoundingClientRect().bottom ?? page.getBoundingClientRect().top;
+      const box = wrap.getBoundingClientRect();
+      const head = (grid.querySelector('.pg-head') as HTMLElement | null)?.offsetHeight || 0;
+      const y = Math.max(0, Math.min(bar - box.top, box.height - head * 2));
+      wrap.style.setProperty('--pg-head-y', `${y}px`);
+      wrap.classList.toggle('pg-head-lifted', y > 0);
+    };
+    place();
+    page.addEventListener('scroll', place, { passive: true });
+    window.addEventListener('resize', place);
+    return () => { page.removeEventListener('scroll', place); window.removeEventListener('resize', place); };
+  });
+
   // Now (today only): its slot's column is marked
   const nowSlot = useMemo(() => {
     if (!c.week || c.date !== c.week.today) return -1;
@@ -68,8 +93,18 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
   };
 
   const drop = (e: React.DragEvent, userId: number, slotIndex: number) => {
-    const id = Number(e.dataTransfer.getData(DRAG));
     setOver(null);
+    // From the tray: back into the grid, there (its length kept, within the day)
+    const parkedId = Number(e.dataTransfer.getData(PARK_DRAG));
+    if (parkedId) {
+      const p = (c.week?.parked || []).find(x => x.id === parkedId);
+      const slot = slots[slotIndex];
+      if (!p || !slot) return;
+      e.preventDefault();
+      c.restoreParked(p, { user_id: userId, slot_id: slot.id, span: Math.min(p.span, slots.length - slotIndex) });
+      return;
+    }
+    const id = Number(e.dataTransfer.getData(DRAG));
     const entry = c.dayEntries.find(x => x.id === id);
     if (!entry) return;
     e.preventDefault();
@@ -77,13 +112,15 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
     if (!slot || (entry.user_id === userId && entry.slot_id === slot.id)) return;
     // Its length kept, within the day
     const span = Math.min(entry.span, slots.length - slotIndex);
-    c.moveEntry(entry, { user_id: userId, slot_id: slot.id, span });
+    // Ctrl held: copied there, left where it was too
+    if (copying(e)) c.copyEntry(entry, { user_id: userId, slot_id: slot.id, span });
+    else c.moveEntry(entry, { user_id: userId, slot_id: slot.id, span });
   };
 
   const allowDrop = (e: React.DragEvent, key: string) => {
-    if (!e.dataTransfer.types.includes(DRAG)) return;
+    if (!e.dataTransfer.types.includes(DRAG) && !(e.dataTransfer.types.includes(PARK_DRAG) && canAdd)) return;
     e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
+    e.dataTransfer.dropEffect = copying(e) && e.dataTransfer.types.includes(DRAG) ? 'copy' : 'move';
     if (over !== key) setOver(key);
   };
 
@@ -168,14 +205,14 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
                     aria-pressed={choosing ? c.selected.includes(e.id) : undefined}
                     style={{ gridRow: top + lane, gridColumn: `${start + 2} / span ${Math.min(span, slots.length - start)}` }}
                     draggable={canEdit && !choosing}
-                    onDragStart={ev => { press.stop(); ev.dataTransfer.setData(DRAG, String(e.id)); ev.dataTransfer.effectAllowed = 'move'; }}
+                    onDragStart={ev => { press.stop(); ev.dataTransfer.setData(DRAG, String(e.id)); ev.dataTransfer.effectAllowed = 'copyMove'; }}
                     onDragOver={ev => allowDrop(ev, `${m.id}:entry`)}
                     onDrop={ev => drop(ev, m.id, slotUnder(ev.currentTarget, ev.clientX, start, e.span))}
                     role="button"
                     tabIndex={0}
                     onClick={() => tap(e)}
                     onKeyDown={ev => { if (ev.key === 'Enter') tap(e); }}
-                    title={e.type === 'other' ? (e.title || meta.label) : `${meta.label}${e.title ? ` · ${e.title}` : ''}`}
+                    title={`${e.type === 'other' ? (e.title || meta.label) : `${meta.label}${e.title ? ` · ${e.title}` : ''}`}${canEdit ? '\nCtrl + سحب: نسخ' : ''}`}
                   >
                     {(() => { const st = taskStateOf(e, slots); return <span className={`pg-state st-${st.key}`} title={st.label} aria-label={st.label}><st.icon size={15} /></span>; })()}
                     <span className="pg-entry-text">

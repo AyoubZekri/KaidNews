@@ -27,7 +27,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
   tasks: ['add', 'voice', 'edit', 'changeStatus', 'chat', 'delete'],
   appointments: ['viewUpcoming', 'add', 'edit', 'toggle', 'delete'],
   // «الشبكة البرامجية»: view = the whole team's grid (without it, one's own day)
-  program: ['add', 'edit', 'delete', 'slots'],
+  program: ['add', 'edit', 'delete', 'slots', 'templates'],
   dailyTasks: ['add', 'edit', 'delete', 'changeStatus', 'addDetails', 'editDetails'],
   members: ['add', 'edit', 'delete'],
   hr: ['add', 'edit', 'delete'],

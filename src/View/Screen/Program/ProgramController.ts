@@ -4,7 +4,7 @@ import { DATA_CHANGED } from '../../../core/api/dataChanged';
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import { useCan } from '../../../core/functions/useCan';
 import { useAuth } from '../../../core/context/AuthContext';
-import { addDays, localToday, type Entry, type Slot, type Week } from './program_model';
+import { addDays, localToday, monthWeekOf, MODEL_WEEK, type Entry, type Parked, type Slot, type Week } from './program_model';
 import { PARAMS_EVENT } from '../../../core/functions/router';
 
 /** ?date=YYYY-MM-DD in the address, or null */
@@ -26,16 +26,17 @@ export type EntryDraft = { entry?: Entry; user_id?: number; slot_id?: number; da
  * «الشبكة البرامجية»: the chosen day's week (loaded once per week), what can be done, and every change (shown at once,
  * put back when the server refuses). The page reloads when something was saved elsewhere (the server's change number).
  */
-export const useProgram = () => {
+export const useProgram = (templateId?: number) => {
   const can = useCan();
   const me = Number(useAuth().user?.id || 0);
-  // Its day: today, or the one in the address (?date=, a notification's)
-  const [date, setDate] = useState(() => dateInAddress() || localToday());
+  // Its day: today, or the one in the address (?date=, a notification's); a template: its model week's Saturday
+  const [date, setDate] = useState(() => (templateId ? MODEL_WEEK : dateInAddress() || localToday()));
   useEffect(() => {
+    if (templateId) return;
     const again = () => { const d = dateInAddress(); if (d) setDate(d); };
     window.addEventListener(PARAMS_EVENT, again);
     return () => window.removeEventListener(PARAMS_EVENT, again);
-  }, []);
+  }, [templateId]);
   const [week, setWeek] = useState<Week | null>(null);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<EntryDraft | null>(null);
@@ -45,15 +46,31 @@ export const useProgram = () => {
 
   const load = useCallback(async (day: string) => {
     try {
-      const res = await client.get('/program/week', { params: { date: day } });
-      setWeek(res.data as Week);
+      // A template: its model week (Saturday to Friday)
+      if (templateId) {
+        const res = await client.get('/program/week', { params: { date: MODEL_WEEK, template_id: templateId } });
+        setWeek(res.data as Week);
+        loadedFor.current = day;
+        return;
+      }
+      // The month's week shown: the server's week of its first day, and of its last when that is another one
+      const range = monthWeekOf(day);
+      const first = (await client.get('/program/week', { params: { date: range.from } })).data as Week;
+      let entries = first.entries;
+      let seasons = first.seasons || [];
+      if (range.to > first.to) {
+        const second = (await client.get('/program/week', { params: { date: range.to } })).data as Week;
+        entries = [...entries, ...second.entries];
+        seasons = [...seasons, ...(second.seasons || []).filter(s => !seasons.some(x => x.id === s.id))];
+      }
+      setWeek({ ...first, ...range, seasons, entries: entries.filter(e => e.date >= range.from && e.date <= range.to) });
       loadedFor.current = day;
     } catch (e) {
       fail(e, 'تعذر تحميل الشبكة البرامجية');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [templateId]);
 
   // Another week chosen: its data; the same week: nothing to load
   useEffect(() => {
@@ -84,7 +101,11 @@ export const useProgram = () => {
   // Another day: nothing chosen any more
   useEffect(() => { setSelected([]); }, [date]);
 
-  const allowed = (action: string) => can('program', action);
+  // A template: everything in it with the templates' right
+  const allowed = (action: string) => can('program', templateId ? 'templates' : action);
+  // The chosen day's season (a template applied then): its own slots are the grid's columns that day
+  const season = useMemo(() => (week?.seasons || []).find(s => date >= s.from && date <= s.to) || null, [week, date]);
+  const view = useMemo(() => (week && season ? { ...week, slots: season.slots } : week), [week, season]);
   const toggleSelect = (id: number) => setSelected(list => (list.includes(id) ? list.filter(x => x !== id) : [...list, id]));
   const clearSelection = () => setSelected([]);
   const dayEntries = useMemo(() => (week?.entries || []).filter(e => e.date === date), [week, date]);
@@ -99,7 +120,7 @@ export const useProgram = () => {
         const res = await client.post('/program/entries/update', { ...data, occurrence: seen ?? data.date });
         patchEntries(list => list.map(e => (e.id === data.id ? res.data.data : e)).filter(e => e.date >= (week?.from || '') && e.date <= (week?.to || '')));
       } else {
-        const res = await client.post('/program/entries/create', data);
+        const res = await client.post('/program/entries/create', { ...data, template_id: templateId });
         const saved = res.data.data as Entry;
         if (week && saved.date >= week.from && saved.date <= week.to) patchEntries(list => [...list, saved]);
       }
@@ -123,6 +144,14 @@ export const useProgram = () => {
     }
   };
 
+  /** Copied (Ctrl held while dragging): a new weekly activity there, the first one left where it was */
+  const copyEntry = async (entry: Entry, to: { date?: string; user_id?: number; slot_id?: number; span?: number }) => {
+    const { date, user_id, slot_id, span, type, title, alert_offset, nature } = { ...entry, ...to };
+    const ok = await saveEntry({ date, user_id, slot_id, span, type, title, alert_offset, nature });
+    if (ok) showSnackbar('تم النسخ', 'نُسخ النشاط', '#10b981');
+    return ok;
+  };
+
   const deleteEntry = async (entry: Entry) => {
     try {
       await client.post('/program/entries/delete', { id: entry.id, date: entry.date, scope: 'all' });
@@ -133,6 +162,8 @@ export const useProgram = () => {
       return false;
     }
   };
+
+  const patchParked = (fn: (list: Parked[]) => Parked[]) => setWeek(w => (w ? { ...w, parked: fn(w.parked || []) } : w));
 
   /** The chosen activities, deleted together (the ones refused stay, with one message) */
   const deleteSelected = async (scope: 'one' | 'all') => {
@@ -155,9 +186,55 @@ export const useProgram = () => {
     return !error;
   };
 
+  /**
+   * An activity dropped in the frame at the bottom: cancelled for this week (from the day shown to «until», the
+   * week's last day) or for good, and kept there, to be dragged back into the grid.
+   */
+  const cancelEntry = async (entry: Entry, scope: 'week' | 'all', until: string) => {
+    const before = week?.entries || [];
+    patchEntries(list => list.filter(e => e.id !== entry.id || e.date < entry.date || (scope === 'week' && e.date > until)));
+    try {
+      const res = await client.post('/program/entries/delete', { id: entry.id, date: entry.date, scope, until, park: true });
+      // The same activity cancelled again: its one item, updated and on top (never listed twice)
+      const parked = res.data?.parked as Parked | undefined;
+      if (parked) patchParked(list => [parked, ...list.filter(x => x.id !== parked.id)]);
+      showSnackbar('تم الإلغاء', scope === 'week' ? 'أُلغي النشاط هذا الأسبوع' : 'أُلغي النشاط', '#10b981');
+      return true;
+    } catch (e) {
+      patchEntries(() => before);
+      fail(e, 'تعذر إلغاء النشاط');
+      return false;
+    }
+  };
+
+  /** A cancelled activity back into the grid: the day shown, the member and time it was dropped on */
+  const restoreParked = async (p: Parked, to: { user_id: number; slot_id: number; span?: number }) => {
+    try {
+      const res = await client.post('/program/parked/restore', { id: p.id, date, ...to });
+      const saved = res.data.data as Entry;
+      if (week && saved.date >= week.from && saved.date <= week.to) patchEntries(list => [...list, saved]);
+      else await refresh();
+      return true;
+    } catch (e) {
+      fail(e, 'تعذر إرجاع النشاط');
+      return false;
+    }
+  };
+
+  /** A cancelled activity thrown away from the tray */
+  const discardParked = async (p: Parked) => {
+    patchParked(list => list.filter(x => x.id !== p.id));
+    try {
+      await client.post('/program/parked/delete', { id: p.id });
+    } catch (e) {
+      patchParked(list => [p, ...list]);
+      fail(e, 'تعذر حذف النشاط');
+    }
+  };
+
   const saveSlots = async (slots: Partial<Slot>[]) => {
     try {
-      await client.post('/program/slots', { slots });
+      await client.post('/program/slots', { slots, template_id: templateId });
       await refresh();
       return true;
     } catch (e) {
@@ -167,10 +244,10 @@ export const useProgram = () => {
   };
 
   return {
-    me, date, setDate, week, loading, refresh, allowed,
+    me, date, setDate, week: view, loading, refresh, allowed, templateId, season,
     dayEntries, draft, setDraft,
     selected, toggleSelect, clearSelection, deleteSelected,
-    saveEntry, moveEntry, deleteEntry, saveSlots,
+    saveEntry, moveEntry, copyEntry, deleteEntry, saveSlots, cancelEntry, restoreParked, discardParked,
     prevWeek: () => setDate(d => addDays(d, -7)),
     nextWeek: () => setDate(d => addDays(d, 7)),
   };

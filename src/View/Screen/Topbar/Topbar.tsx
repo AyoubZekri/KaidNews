@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Menu, Sun, Moon, Home, Power } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../core/context/AuthContext';
@@ -15,6 +15,18 @@ export const Topbar: React.FC<TopbarProps> = ({ title, controller }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // Its height, for the page's sticky rows to stay under it (it stays at the top while the page scrolls)
+  const barRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const set = () => document.documentElement.style.setProperty('--topbar-h', `${bar.offsetHeight}px`);
+    set();
+    const watch = new ResizeObserver(set);
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, []);
 
   // Escape closes the account menu
   useEffect(() => {
@@ -38,7 +50,7 @@ export const Topbar: React.FC<TopbarProps> = ({ title, controller }) => {
   const run = (action: () => void) => () => { setMenuOpen(false); action(); };
 
   return (
-    <header className="topbar-container">
+    <header ref={barRef} className="topbar-container">
       {/* Start (right): the menu button on small screens, then the page's search when it has one */}
       <div className="topbar-right-group">
         <button className="mobile-menu-btn" onClick={controller.toggleMobileSidebar} aria-label={t('topbar.menu')}>

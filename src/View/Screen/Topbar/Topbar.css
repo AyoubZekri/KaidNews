@@ -367,3 +367,19 @@ body.dark-mode .profile-avatar { background: rgba(239, 68, 68, 0.18); color: #f8
 /* The account's photo fills its avatar (no green dot) */
 .profile-avatar.has-photo { overflow: hidden; padding: 0; background: var(--card-bg, #fff); }
 .profile-avatar.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+
+/*
+ * The top bar stays at the top while the page scrolls (in its place: same margins), the page's own sticky rows
+ * (buttons, weeks, filters) under it. «--topbar-h»: its height, set by the bar.
+ */
+.main-content > .topbar-container { position: sticky; top: 0; z-index: 40; }
+/* The page's background over the strip above it, so nothing shows there while scrolling */
+.main-content > .topbar-container::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: -12px; height: 12px; left: -8px; right: -8px; background: var(--bg);
+}
+.main-content > .topbar-container ~ .page-view .pg-sticky,
+.main-content > .topbar-container ~ .page-view .sticky-top,
+.main-content > .topbar-container ~ .page-view .tk-actions-row.tsk-sticky,
+.main-content > .topbar-container ~ .page-view .tsk-sticky-top,
+.main-content > .topbar-container ~ .page-view .roles-top { top: var(--topbar-h, 0px); }
