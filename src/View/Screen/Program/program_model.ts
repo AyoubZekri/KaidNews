@@ -25,6 +25,8 @@ export interface Entry {
   task_deleted?: boolean;
   /** Its task: the alert (minutes from its start, negative = before) and its nature */
   alert_offset?: number; nature?: 'internal' | 'external' | 'call';
+  /** A leader: moved, edited or deleted until then only (ms); null: no limit */
+  editable_until?: number | null;
 }
 export interface Week {
   from: string; to: string; today: string; all: boolean;

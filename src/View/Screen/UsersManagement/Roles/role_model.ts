@@ -14,6 +14,14 @@ export type PermissionModule =
   | 'missionOrders' | 'exitPermits' | 'correspondences' | 'certificates' | 'certificateTemplates' | 'visits'
   | 'meetings' | 'decisions' | 'damageReports'
   | 'agenda'
+  | 'reception'
+  | 'passwords'
+  | 'bag'
+  | 'feedback'
+  | 'absences'
+  | 'coverages'
+  | 'equipment' | 'equipmentOperations'
+  | 'dashboard' | 'payments' | 'funds' | 'debts' | 'reports' | 'transportCoffee'
   | 'usersAndRoles';
 
 export type AppPermissions = Record<PermissionModule, ModulePermissions>;
@@ -32,7 +40,10 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
   members: ['add', 'edit', 'delete'],
   hr: ['add', 'edit', 'delete'],
   advertisersContracts: ['add', 'edit', 'delete'],
-  ads: ['add', 'edit', 'delete'],
+  // «الإشهارات»: view = the page (audiovisual and newspaper ones); add, edit, pay (a payment on one), delete
+  ads: ['add', 'edit', 'pay', 'delete'],
+  // «الحقيبة الرقمية»: view = its documents, links and notes; add, edit, delete
+  bag: ['add', 'edit', 'delete'],
   missionOrders: ['add', 'edit', 'delete', 'print'],
   exitPermits: ['add', 'edit', 'delete', 'print'],
   correspondences: ['add', 'changeStatus', 'delete'],
@@ -43,18 +54,43 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
   decisions: ['add', 'edit', 'delete', 'progress'],
   damageReports: ['add', 'edit', 'delete', 'print'],
   agenda: ['add', 'edit', 'delete'],
+  // «الاستقبال»: view = the desk's page (today's visitors); register = writing a visitor and telling the member
+  reception: ['register'],
+  // «كلمات المرور»: view = seeing them (and showing, copying one); add, edit, delete
+  passwords: ['add', 'edit', 'delete'],
+  // «تقويم التغطيات»: view = the calendar; add, edit, delete; evaluate = «تمّت التغطية» and the note
+  coverages: ['add', 'edit', 'delete', 'evaluate'],
+  // «العتاد» (OEO's): view = the equipment page; «عمليات العتاد»: view = the operations, handover, return, print
+  equipment: ['add', 'edit', 'delete'],
+  equipmentOperations: ['handover', 'return', 'edit', 'delete', 'print'],
+  // «المالية» (OEO's): the payments and expenses, the funds (and their deposits / withdrawals), the debts (and their
+  // repayments), the reports (the members', the expenses', the funds')
+  // «المالية» itself (OEO's finance page): each of its blocks
+  dashboard: ['viewExpenses', 'viewFlows', 'viewDebts', 'viewOperations'],
+  payments: ['add', 'edit', 'delete', 'print'],
+  funds: ['add', 'edit', 'delete', 'addTransaction'],
+  debts: ['add', 'edit', 'delete', 'repay'],
+  reports: ['viewIndividuals', 'viewTeams', 'viewFunds'],
+  // «النقل والقهوة»: a member's transport paid, coffee sold, the kinds of coffee and their price
+  transportCoffee: ['add', 'edit', 'manageTypes', 'delete'],
+  // «الانشغالات»: everyone writes and sees their own; view = all of them, reply = the answer, delete
+  feedback: ['reply', 'delete'],
+  // «الغيابات»: every member asks for theirs; «add» records one for members; «approve» sees all of them and accepts or refuses
+  absences: ['add', 'approve', 'delete'],
   usersAndRoles: ['viewUsers', 'addUsers', 'editUsers', 'deleteUsers', 'viewRoles', 'addRoles', 'editRoles', 'deleteRoles'],
 };
 
 /** The sections grouped by domain (as the sidebar), in the order the role editors show them */
 export const PERMISSION_DOMAINS: { key: string; label: string; modules: PermissionModule[] }[] = [
-  { key: 'followup', label: 'المتابعة المركزية', modules: ['tasks', 'appointments', 'program', 'dailyTasks'] },
-  { key: 'members', label: 'الأعضاء', modules: ['members'] },
+  // «الإدارة»: the tasks, the appointments, the program, the coverages, then the members, the advertisements, the reception desk…
+  { key: 'admin', label: 'الإدارة', modules: ['tasks', 'appointments', 'program', 'coverages', 'dailyTasks', 'members', 'reception', 'feedback', 'absences', 'ads', 'advertisersContracts', 'bag', 'passwords'] },
+  { key: 'finance', label: 'المالية', modules: ['dashboard', 'payments', 'funds', 'debts', 'reports', 'transportCoffee'] },
+  { key: 'equipment', label: 'العتاد', modules: ['equipment', 'equipmentOperations'] },
   { key: 'hr', label: 'الموارد البشرية', modules: ['hr'] },
-  { key: 'ads', label: 'الإشهار والمداخيل', modules: ['advertisersContracts', 'ads'] },
   { key: 'docs', label: 'الإدارة والوثائق', modules: ['missionOrders', 'exitPermits', 'correspondences', 'certificates', 'certificateTemplates', 'visits'] },
   { key: 'meetings', label: 'الإجتماعات', modules: ['meetings', 'decisions', 'damageReports'] },
   { key: 'monitoring', label: 'الرصد والتخطيط والتحرير', modules: ['agenda'] },
+  // «إدارة النظام»: only the users and roles, the very last
   { key: 'system', label: 'إدارة النظام', modules: ['usersAndRoles'] },
 ];
 

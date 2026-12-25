@@ -1,0 +1,146 @@
+/* OEO's styles, kept to the finance pages (.fin-scope) */
+/* Phone home, money (HomeFinance): same look as the desktop home cards — a solid icon, the amount in the
+   card's colour, each fund on a tinted row; no side line, no glow */
+:where(.fin-scope) .hf { display: flex; flex-direction: column; gap: 12px; color: var(--text-h); }
+
+:where(.fin-scope) .hf-card {
+  --tone: #10b981;
+  display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; width: 100%;
+  padding: 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card-bg);
+  font: inherit; color: var(--text-h); text-align: start; cursor: pointer;
+  transition: transform .15s;
+}
+:where(.fin-scope) .hf-card:active { transform: scale(.985); }
+:where(.fin-scope) .hf-card.tone-green { --tone: #10b981; }
+:where(.fin-scope) .hf-card.tone-red { --tone: #ef4444; }
+:where(.fin-scope) .hf-card.tone-amber { --tone: #f59e0b; }
+
+:where(.fin-scope) .hf-top { display: flex; align-items: center; gap: 14px; }
+:where(.fin-scope) .hf-icon {
+  flex-shrink: 0; width: 48px; height: 48px; border-radius: 15px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--tone); color: #fff;
+}
+:where(.fin-scope) .hf-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+:where(.fin-scope) .hf-label { font-size: .84rem; font-weight: 700; color: var(--text-muted); }
+:where(.fin-scope) .hf-amount { font-size: 1.45rem; font-weight: 900; line-height: 1.2; color: var(--tone); white-space: nowrap; }
+
+:where(.fin-scope) .hf-funds { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+:where(.fin-scope) .hf-funds li {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 8%, transparent);
+}
+:where(.fin-scope) .hf-fund { min-width: 0; display: inline-flex; align-items: center; gap: 6px; font-size: .86rem; font-weight: 700; color: var(--text-h); overflow-wrap: anywhere; }
+:where(.fin-scope) .hf-fund svg { flex-shrink: 0; color: var(--text-muted); }
+:where(.fin-scope) .hf-funds li b { font-size: .88rem; font-weight: 800; color: var(--tone); white-space: nowrap; }
+
+/* Unpaid debts: two tiles side by side, the value only */
+:where(.fin-scope) .hf-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+:where(.fin-scope) .hf-tile { align-items: flex-start; gap: 10px; padding: 14px; }
+:where(.fin-scope) .hf-tile .hf-icon { width: 42px; height: 42px; border-radius: 13px; }
+:where(.fin-scope) .hf-tile .hf-label { line-height: 1.4; min-height: 2.8em; }
+:where(.fin-scope) .hf-tile .hf-amount { font-size: 1.05rem; }
+
+/* Titled groups: income & outgoings, debts — a title above the cards */
+:where(.fin-scope) .hf-block { display: flex; flex-direction: column; gap: 12px; }
+:where(.fin-scope) .hf-block-title {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--card-bg);
+  font-size: .95rem; font-weight: 800; color: var(--text-h);
+}
+:where(.fin-scope) .hf-block-title svg { color: var(--accent, #ef4444); }
+
+/* Group titles: in the app's red */
+:where(.fin-scope) .hf-block-title { background: #fff4ec; border-color: #fecaca; color: #b91c1c; }
+:where(.fin-scope) .hf-block-title svg {
+  box-sizing: content-box; width: 16px; height: 16px; padding: 7px; border-radius: 10px;
+  background: #ef4444; color: #fff;
+}
+body.dark-mode :where(.fin-scope) .hf-block-title { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+
+/* The income / outgoings cards look as before; a fund's income row opens its page (same look, only clickable) */
+:where(.fin-scope) .hf-card.static:active { transform: none; }
+:where(.fin-scope) .hf-fund-row {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 0; border: none; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer;
+}
+:where(.fin-scope) .hf-funds li:has(.hf-fund-row):active { background: color-mix(in srgb, var(--tone) 16%, transparent); }
+
+/* A fund's income page */
+/* Search in a fund's income */
+:where(.fin-scope) .hf-search {
+  display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; box-sizing: border-box;
+  border-radius: 14px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-muted);
+}
+:where(.fin-scope) .hf-search input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font: inherit; font-size: .92rem; color: var(--text-h); }
+:where(.fin-scope) .hf-search input::-webkit-search-cancel-button { display: none; }
+:where(.fin-scope) .hf-search button { display: inline-flex; padding: 4px; border: none; background: none; color: inherit; cursor: pointer; }
+:where(.fin-scope) .hf-search:focus-within { border-color: var(--accent, #ef4444); }
+:where(.fin-scope) .hf-income-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+:where(.fin-scope) .hf-income-list li {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: 16px; border: 1px solid var(--border); background: var(--card-bg);
+}
+:where(.fin-scope) .hf-income-icon {
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(16, 185, 129, .12); color: #10b981;
+}
+:where(.fin-scope) .hf-income-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+:where(.fin-scope) .hf-income-text strong { font-size: .9rem; font-weight: 800; color: var(--text-h); overflow-wrap: anywhere; }
+:where(.fin-scope) .hf-income-text small { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; color: var(--text-muted); }
+:where(.fin-scope) .hf-income-list li { align-items: flex-start; }
+:where(.fin-scope) .hf-income-text b { font-size: 1rem; font-weight: 900; color: #10b981; white-space: nowrap; }
+:where(.fin-scope) .hf-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 36px 16px; color: var(--text-muted); text-align: center; }
+:where(.fin-scope) .hf-empty p { margin: 0; font-size: .88rem; }
+
+/* A fund's outgoings: the same list in red */
+:where(.fin-scope) .hf-income-list.out .hf-income-icon { background: rgba(239, 68, 68, .12); color: #ef4444; }
+:where(.fin-scope) .hf-income-list.out .hf-income-text b { color: #ef4444; }
+
+/* An outgoing line opens its details */
+:where(.fin-scope) .hf-income-list li.tappable { padding: 0; }
+:where(.fin-scope) .hf-line-btn {
+  width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+  border: none; border-radius: 16px; background: transparent; font: inherit; color: inherit; text-align: start; cursor: pointer;
+}
+:where(.fin-scope) .hf-line-btn:active { background: var(--bg-hover, #f1f5f9); }
+:where(.fin-scope) .hf-line-go { flex-shrink: 0; align-self: center; color: var(--text-muted); }
+
+/* The details page */
+:where(.fin-scope) .hf-detail-head {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 16px; text-align: center;
+  border-radius: 20px; border: 1px solid var(--border); background: var(--card-bg);
+}
+:where(.fin-scope) .hf-detail-head .hf-income-icon { width: 52px; height: 52px; border-radius: 16px; }
+:where(.fin-scope) .hf-income-icon.out { background: rgba(239, 68, 68, .12); color: #ef4444; }
+:where(.fin-scope) .hf-detail-head b { font-size: 1.6rem; font-weight: 900; color: #ef4444; }
+:where(.fin-scope) .hf-detail-head strong { font-size: .95rem; font-weight: 800; color: var(--text-h); overflow-wrap: anywhere; }
+:where(.fin-scope) .hf-detail-rows { margin: 0; border-radius: 18px; border: 1px solid var(--border); background: var(--card-bg); overflow: hidden; }
+:where(.fin-scope) .hf-detail-rows > div { display: flex; justify-content: space-between; gap: 16px; padding: 13px 16px; }
+:where(.fin-scope) .hf-detail-rows > div + div { border-top: 1px solid var(--border); }
+:where(.fin-scope) .hf-detail-rows dt { flex-shrink: 0; font-size: .84rem; font-weight: 700; color: var(--text-muted); }
+:where(.fin-scope) .hf-detail-rows dd { margin: 0; font-size: .9rem; font-weight: 800; color: var(--text-h); text-align: end; overflow-wrap: anywhere; }
+:where(.fin-scope) .hf-receipt {
+  display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px;
+  background: var(--accent-bg); color: var(--accent); font-weight: 800; text-decoration: none;
+}
+
+:where(.fin-scope) button.hf-receipt { width: 100%; border: none; font: inherit; cursor: pointer; }
+
+/* The two debt tiles: the same height, their content centred and lined up (icon, title, amount) */
+:where(.fin-scope) .hf-duo { align-items: stretch; }
+:where(.fin-scope) .hf-tile { height: 100%; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 16px 12px; }
+:where(.fin-scope) .hf-tile .hf-label { min-height: 0; line-height: 1.35; white-space: nowrap; }
+:where(.fin-scope) .hf-tile .hf-amount { font-size: 1.1rem; }
+
+/* The in-kind debts page */
+:where(.fin-scope) .hf-credit { display: flex; flex-direction: column; gap: 12px; }
+:where(.fin-scope) .hf-credit .tk-filter-btn { width: 100%; }
+
+/* «مستحقات غير مستلمة»: under the two debts, across; its amount under its title (a big one stays inside) */
+:where(.fin-scope) .hf-tile.hf-wide { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: start; gap: 2px 12px; width: 100%; height: auto; padding: 14px; text-align: start; }
+:where(.fin-scope) .hf-tile.hf-wide .hf-icon { grid-row: span 2; }
+:where(.fin-scope) .hf-tile.hf-wide .hf-label { min-height: 0; align-self: end; }
+:where(.fin-scope) .hf-tile.hf-wide .hf-amount { align-self: start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

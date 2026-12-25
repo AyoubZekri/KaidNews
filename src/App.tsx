@@ -26,23 +26,52 @@ import { usePublishReminders } from './core/functions/usePublishReminders';
 import { usePushNotifications } from './core/functions/usePushNotifications';
 import { TaskAlerts } from './View/widget/TaskAlerts/TaskAlertStack';
 import { DocViewerHost } from './View/widget/DocViewer';
+import { Reception } from './View/Screen/Reception/Reception';
+import { Passwords } from './View/Screen/Passwords/Passwords';
+import { Coverages } from './View/Screen/Coverages/Coverages';
+import { Equipment } from './View/Screen/Equipment/Equipment';
+import { EquipmentOperations } from './View/Screen/Equipment/EquipmentOperations';
+// OEO's shared styles the finance pages need (global in OEO), kept inside .fin-scope — before the pages' own CSS
+import './View/Screen/Payments/finance/finance-shared.css';
+import { Finance } from './View/Screen/Finance/Finance';
+import { Feedback } from './View/Screen/Feedback/Feedback';
+import { Ads } from './View/Screen/Ads/Ads';
+import { Bag } from './View/Screen/Bag/Bag';
+import { Absences } from './View/Screen/Absences/Absences';
+import { TransportCoffee } from './View/Screen/TransportCoffee/TransportCoffee';
+import { Payments } from './View/Screen/Payments/Payments';
+import { Funds } from './View/Screen/Funds/Funds';
+import { Debts } from './View/Screen/Debts/Debts';
+import { Reports } from './View/Screen/Reports/Reports';
+import { VisitorAlert } from './View/widget/VisitorAlert/VisitorAlert';
+import { MobileMore } from './View/Mobile/MobileMore/MobileMore';
+import { MobileAppBar } from './View/Mobile/widgets/MobileAppBar';
+import { MobileBackContext } from './View/Mobile/widgets/mobileBack';
+import { useBackCloses } from './View/Mobile/widgets/useBackCloses';
+import { useNavPages } from './View/Mobile/MobileBottomNav/MobileBottomNav';
 
 function App() {
   const controller = useSaidparController();
   const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
   // Phones: the pages with their own app bar (as OEO's) show it instead of the top bar
-  const ownAppBar = isMobile && ['Home', 'Appointments', 'Program', 'Members', 'Roles'].includes(controller.activeItem);
+  const ownAppBar = isMobile && ['Home', 'Appointments', 'Program', 'Members', 'Roles', 'More', 'Reception', 'Passwords', 'Coverages', 'Equipment', 'EquipmentOperations', 'Finance', 'TransportCoffee', 'Payments', 'Funds', 'Debts', 'Reports', 'Feedback', 'Absences', 'Ads', 'Bag'].includes(controller.activeItem);
   const can = useCan();
+  // Phones: a page opened from «المزيد» goes back to it (its app bar's button, and the phone's back button)
+  const { more } = useNavPages();
+  const fromMore = isMobile && more.some(p => p.name === controller.activeItem);
+  const backToMore = () => controller.handleItemClick('More');
+  useBackCloses(backToMore, !fromMore);
   // «الأعضاء» and «إدارة المستخدمين» only with their permission: without it (a link, a role changed), the home page
   const allowedNow = usePageAllowed()(controller.activeItem);
   useEffect(() => {
-    if (!allowedNow) controller.handleItemClick('Home');
-  }, [allowedNow]); // eslint-disable-line react-hooks/exhaustive-deps -- controller.handleItemClick only sets the page
+    if (!allowedNow || (controller.activeItem === 'More' && !isMobile)) controller.handleItemClick('Home');
+  }, [allowedNow, isMobile]); // eslint-disable-line react-hooks/exhaustive-deps -- controller.handleItemClick only sets the page
   // The publishing rule of «الشبكة البرامجية»: a reminder every 5 minutes of the last half hour, anywhere in the app
   usePublishReminders(true);
   // The Android app's notifications (Firebase): this phone's token for the account, a tapped one's place
   usePushNotifications();
+  
 
   // Another page: it starts from its top (the scroll is the main area's)
   const pageRef = useRef<HTMLDivElement>(null);
@@ -62,6 +91,21 @@ function App() {
   if (controller.activeItem === 'Home') pageTitle = t('sidebar.home', 'الرئيسية');
   if (controller.activeItem === 'Appointments') pageTitle = t('sidebar.appointments', 'المواعيد');
   if (controller.activeItem === 'Program') pageTitle = t('sidebar.program', 'الشبكة البرامجية');
+  if (controller.activeItem === 'Reception') pageTitle = t('sidebar.reception', 'الاستقبال');
+  if (controller.activeItem === 'Passwords') pageTitle = t('sidebar.passwords', 'كلمات المرور');
+  if (controller.activeItem === 'Coverages') pageTitle = t('sidebar.coverages', 'التغطيات');
+  if (controller.activeItem === 'Equipment') pageTitle = t('sidebar.equipment', 'العتاد');
+  if (controller.activeItem === 'EquipmentOperations') pageTitle = t('sidebar.equipment_operations', 'عمليات العتاد');
+  if (controller.activeItem === 'Finance') pageTitle = t('sidebar.finance', 'المالية');
+  if (controller.activeItem === 'TransportCoffee') pageTitle = t('sidebar.transport_coffee', 'النقل والقهوة');
+  if (controller.activeItem === 'Payments') pageTitle = t('sidebar.payments', 'المصاريف والمدفوعات');
+  if (controller.activeItem === 'Funds') pageTitle = t('sidebar.funds', 'الصناديق المالية');
+  if (controller.activeItem === 'Debts') pageTitle = t('sidebar.debts', 'الديون');
+  if (controller.activeItem === 'Reports') pageTitle = t('sidebar.reports', 'التقارير المالية');
+  if (controller.activeItem === 'Feedback') pageTitle = t('sidebar.feedback', 'الانشغالات');
+  if (controller.activeItem === 'Ads') pageTitle = t('sidebar.ads', 'الإشهارات');
+  if (controller.activeItem === 'Bag') pageTitle = t('sidebar.bag', 'الحقيبة الرقمية');
+  if (controller.activeItem === 'Absences') pageTitle = t('sidebar.absences', 'الغيابات');
   if (controller.activeItem === 'Tasks') pageTitle = t('sidebar.tasks');
   if (controller.activeItem === 'Roles') pageTitle = t('sidebar.users_management');
   if (controller.activeItem === 'Members') pageTitle = t('sidebar.members', 'الأعضاء');
@@ -83,6 +127,7 @@ function App() {
     <>
       {/* Phones: no sidebar (the pages are in the bottom bar) */}
       {!isMobile && <Saidpar controller={controller} />}
+      <MobileBackContext.Provider value={fromMore ? backToMore : null}>
       <main className="main-content">
         {!ownAppBar && <Topbar title={pageTitle} controller={controller} />}
 
@@ -101,6 +146,48 @@ function App() {
           {controller.activeItem === 'Tasks' && (
             <DailyTasks />
           )}
+
+          {/* «الاستقبال»: the desk (only with its permission) */}
+          {controller.activeItem === 'Reception' && allowedNow && (
+            <>
+              {isMobile && <MobileAppBar title={t('sidebar.reception', 'الاستقبال')} />}
+              <Reception />
+            </>
+          )}
+
+          {/* «التغطيات»: each day's coverages, their reminders and evaluation (without its permission: only one's own) */}
+          {controller.activeItem === 'Coverages' && allowedNow && (
+            <>
+              {isMobile && <MobileAppBar title={t('sidebar.coverages', 'التغطيات')} />}
+              <Coverages />
+            </>
+          )}
+
+          {/* «العتاد» and «عمليات العتاد» (OEO's, only with their permission): the phone's pages have their own app bar */}
+          {controller.activeItem === 'Equipment' && allowedNow && <Equipment />}
+          {controller.activeItem === 'EquipmentOperations' && allowedNow && <EquipmentOperations />}
+          {controller.activeItem === 'Finance' && allowedNow && <div className="fin-scope"><Finance /></div>}
+          {controller.activeItem === 'TransportCoffee' && allowedNow && <TransportCoffee />}
+          {controller.activeItem === 'Payments' && allowedNow && <div className="fin-scope"><Payments /></div>}
+          {controller.activeItem === 'Funds' && allowedNow && <div className="fin-scope"><Funds /></div>}
+          {controller.activeItem === 'Debts' && allowedNow && <div className="fin-scope"><Debts /></div>}
+          {controller.activeItem === 'Reports' && allowedNow && <div className="fin-scope"><Reports /></div>}
+          {/* «الانشغالات»: everyone (their own; with «view» all of them) */}
+          {controller.activeItem === 'Feedback' && allowedNow && <Feedback />}
+          {controller.activeItem === 'Ads' && allowedNow && <Ads />}
+          {controller.activeItem === 'Bag' && allowedNow && <Bag />}
+          {controller.activeItem === 'Absences' && allowedNow && <Absences />}
+
+          {/* «كلمات المرور»: the team's shared accounts (only with its permission) */}
+          {controller.activeItem === 'Passwords' && allowedNow && (
+            <>
+              {isMobile && <MobileAppBar title={t('sidebar.passwords', 'كلمات المرور')} />}
+              <Passwords />
+            </>
+          )}
+
+          {/* The phone's «المزيد»: the pages the bottom bar has no room for */}
+          {controller.activeItem === 'More' && isMobile && <MobileMore onNavigate={controller.handleItemClick} />}
 
           {controller.activeItem === 'Members' && allowedNow && (
             <Members />
@@ -171,10 +258,13 @@ function App() {
           )}
         </div>
       </main>
+      </MobileBackContext.Provider>
       {/* The documents' viewer (a member's documents open in it) */}
       <DocViewerHost />
       {/* The alerts inside the app (computer: at the side; phone: behind the app bar's bell) */}
       <TaskAlerts />
+      {/* A visitor at the desk for me: the window to answer, over every page */}
+      <VisitorAlert />
       {/* Phones: the bottom bar (as OEO's) */}
       {isMobile && <MobileBottomNav activeItem={controller.activeItem} onNavigate={controller.handleItemClick} />}
     </>

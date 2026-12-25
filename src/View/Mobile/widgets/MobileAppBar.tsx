@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Power, Bell, Sun, Moon } from 'lucide-react';
+import { Power, Bell, Sun, Moon, ArrowRight } from 'lucide-react';
+import { useMobileBack } from './mobileBack';
 import { TOGGLE_THEME_EVENT } from '../../Screen/Saidpar/SaidparController';
 import { useAuth } from '../../../core/context/AuthContext';
 import { alertsBell, useAlertsBell } from '../../widget/TaskAlerts/alertsBell';
@@ -9,6 +10,8 @@ interface MobileAppBarProps {
   title: string;
   /** Kept for OEO's pages (KaidNews has no alerts yet) */
   showNotificationDot?: boolean;
+  /** A back button that goes back inside the page (its own view) */
+  onBack?: () => void;
 }
 
 /** Kept for the pages that still send it: the phone has no sidebar any more (the pages are in the bottom bar) */
@@ -18,8 +21,11 @@ export const OPEN_MENU_EVENT = 'kn:open-menu';
  * Sticky phone app bar (OEO's): the logo, the page's title, and the account (its name, role, and signing out) — the
  * pages themselves are in the bottom bar.
  */
-export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title }) => {
+export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title, onBack }) => {
   const { user, logout } = useAuth();
+  // Opened from «المزيد»: a back button in place of the logo
+  const navBack = useMobileBack();
+  const back = onBack ?? navBack;
   // The alerts' bell (OEO's): their number, opens them all
   const { count } = useAlertsBell();
   const [open, setOpen] = useState(false);
@@ -50,7 +56,9 @@ export const MobileAppBar: React.FC<MobileAppBarProps> = ({ title }) => {
     // The slot keeps the bar's space in the page; the bar itself is fixed to the screen
     <div className="m-appbar-slot">
       <header className="m-appbar" dir="rtl">
-        <img className="m-appbar-logo" src="/icon-192.png" alt="القائد NEWS" style={{ borderRadius: '50%' }} />
+        {back
+          ? <button type="button" className="m-appbar-back" onClick={back} aria-label="رجوع" title="رجوع"><ArrowRight size={22} /></button>
+          : <img className="m-appbar-logo" src="/icon-192.png" alt="القائد NEWS" style={{ borderRadius: '50%' }} />}
         <h1 className="m-appbar-title">{title}</h1>
         <button type="button" className="m-appbar-bell" onClick={alertsBell.open} aria-label={count ? `التنبيهات: ${count}` : 'التنبيهات'}>
           <Bell size={22} />

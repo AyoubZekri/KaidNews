@@ -1,0 +1,63 @@
+/* «الغيابات» */
+
+/* The days: four quick choices, then the dates when needed */
+.abs-when { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.abs-when button { height: 44px; border-radius: 12px; border: 1.5px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); color: var(--text-h, #0f172a); font: inherit; font-weight: 800; cursor: pointer; transition: all .15s; }
+.abs-when button.on { border-color: var(--accent, #ef4444); background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+.abs-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.abs-dates.one { grid-template-columns: 1fr; }
+.abs-dates label { display: flex; flex-direction: column; gap: 4px; }
+.abs-dates label span { font-size: .78rem; font-weight: 700; color: var(--text-muted, #64748b); }
+
+/* The list */
+.abs-reason-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 280px; font-weight: 600; color: var(--text-h, #0f172a); }
+.abs-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.abs-who > span { display: flex; flex-direction: column; min-width: 0; }
+.abs-who small { color: var(--text-muted, #64748b); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
+.abs-avatar { flex-shrink: 0; display: inline-grid; place-items: center; border-radius: 50%; object-fit: cover; background: rgba(59, 130, 246, .12); color: #2563eb; font-weight: 800; }
+.abs-period { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+.abs-period small { color: var(--text-muted, #64748b); font-size: .76rem; }
+.abs-state-cell { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.abs-state { display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.abs-state.pending { background: rgba(245, 158, 11, .15); color: #b45309; }
+.abs-state.approved { background: rgba(16, 185, 129, .14); color: #059669; }
+.abs-state.rejected, .abs-state.unjustified { background: rgba(239, 68, 68, .12); color: #dc2626; }
+.abs-by { color: var(--text-muted, #64748b); font-size: .72rem; white-space: nowrap; }
+.abs-proof { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 9px; border: none; background: rgba(59, 130, 246, .1); color: #2563eb; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.abs-proof.add { background: transparent; border: 1.5px dashed var(--border, #cbd5e1); color: var(--text-muted, #64748b); }
+.abs-muted { color: var(--text-muted, #94a3b8); }
+.abs-row.pending td:first-child { border-inline-start: 3px solid #f59e0b; }
+
+/* Phone rows */
+.abs-row-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border, #e5e7eb); }
+.abs-note { color: var(--text-muted, #64748b); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* The bar's «قبول» and «رفض» */
+.tsk-selbar .tsk-selbar-extra.abs-ok { background: rgba(16, 185, 129, .14); color: #059669; }
+.tsk-selbar .tsk-selbar-extra.abs-no { background: rgba(239, 68, 68, .12); color: #dc2626; }
+
+/* «تسجيل غياب»: the manager's, beside «طلب غياب» */
+
+/* «تسجيل غياب»: the absent members' dropdown may open past the small dialog */
+.abs-record, .abs-record .eq-dialog-form, .abs-record .eq-dialog-body { overflow: visible; }
+
+/* «سجل الغياب»: its button, and the day chosen there */
+.abs-log-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 16px; border-radius: 12px; border: 1.5px solid var(--accent, #ef4444); background: rgba(239, 68, 68, .08); color: #dc2626; font: inherit; font-size: .95rem; font-weight: 800; white-space: nowrap; cursor: pointer; }
+.abs-log-btn:hover { background: rgba(239, 68, 68, .14); }
+.abs-log-day { width: 200px; }
+.abs-log-day input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 12px; background: var(--card-bg, #fff); color: var(--text-h, #0f172a); font: inherit; font-weight: 700; }
+.abs-mbar { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: stretch; }
+.abs-mbar .tk-mfilters { margin: 0; }
+.abs-mbar .abs-log-btn { height: auto; min-height: 48px; }
+.abs-mbar.log { grid-template-columns: auto 1fr; }
+.abs-mbar.log .abs-log-day { width: auto; }
+.abs-mbar.log .abs-log-day input { height: 48px; }
+.abs-back { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; border: 1px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); color: var(--text-h, #0f172a); cursor: pointer; }
+.abs-back:hover { border-color: #ef4444; color: #dc2626; }
+.tk-actions-row > .abs-log-bar { flex: none; max-width: none; display: flex; align-items: center; gap: 24px; }
+.abs-log-bar .btn-primary { height: 44px; }
+.abs-proof-filter { display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); color: var(--text-h, #0f172a); font: inherit; font-size: .9rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.abs-proof-filter b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: rgba(245, 158, 11, .15); color: #b45309; font-size: .78rem; }
+.abs-proof-filter:hover { border-color: #ef4444; }
+.abs-proof-filter.on { border-color: #ef4444; background: rgba(239, 68, 68, .08); color: #dc2626; }
+.abs-mbar.log .abs-proof-filter { height: 48px; }

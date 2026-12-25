@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Plus, Check, ChevronDown } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { fileUrl } from '../../../LinkApi';
-import { TYPE_META, minutes, placeOf, taskStateOf, type Entry, type Member } from './program_model';
+import { TYPE_META, minutes, placeOf, taskStateOf, type Entry, type Member } from './program_model';
+import { editableNow } from '../../../core/functions/editWindow';
 import type { ProgramController } from './ProgramController';
 import { useLongPress } from './useLongPress';
 
@@ -21,6 +22,8 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
   // A long press chooses; while choosing, a tap adds / removes; otherwise it opens the activity
   const tap = (e: Entry) => {
     if (press.consumed()) return;
+    // A leader: only in the ten minutes after it was added
+    if (!editableNow(e)) return;
     if (choosing) { if (canDelete) c.toggleSelect(e.id); return; }
     if (canEdit) c.setDraft({ entry: e, date: e.date });
   };
@@ -49,7 +52,7 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
                     <button
                       key={e.id}
                       type="button"
-                      {...(canDelete ? press.bind(() => { if (!c.selected.includes(e.id)) c.toggleSelect(e.id); }) : {})}
+                      {...(canDelete && editableNow(e) ? press.bind(() => { if (!c.selected.includes(e.id)) c.toggleSelect(e.id); }) : {})}
                       className={`pg-team-item pg-tone-${meta.tone} ${e.task_status === 'done' ? 'done' : ''} ${c.selected.includes(e.id) ? 'chosen' : ''}`}
                       aria-pressed={choosing ? c.selected.includes(e.id) : undefined}
                       onClick={() => tap(e)}

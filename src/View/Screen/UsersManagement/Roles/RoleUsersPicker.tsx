@@ -17,6 +17,9 @@ import { UserModel } from '../Users/user_model';
 import './RoleUsersPicker.css';
 
 /** own: the member's own permissions (stored), null: the role's */
+/** «القائد» sets their own permissions (anyone else: their own are locked) */
+const LEADER = 'القائد';
+
 interface PickUser { id: string; name: string; email: string; roleId: string; roleName: string; own: string | null; type: string | null; memberId: string | null }
 
 const ownOf = (raw: string | null): AppPermissions | null => {
@@ -100,7 +103,7 @@ export const RoleUsersPicker: React.FC<{
 
   /** What a tapped member brings: their post, their saved permissions, and the role's other members */
   const focusOf = (u: PickUser): FocusedMember => ({
-    id: u.id, name: u.name, own: ownOf(u.own), type: u.type, self: String(me?.id ?? '') === u.id,
+    id: u.id, name: u.name, own: ownOf(u.own), type: u.type, self: String(me?.id ?? '') === u.id && u.type !== LEADER,
     peers: linked.filter(x => x.id !== u.id).map(x => ({ id: x.id, type: x.type, own: ownOf(x.own) })),
   });
 

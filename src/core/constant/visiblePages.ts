@@ -2,7 +2,7 @@
  * The pages shown for now: the sidebar lists only these, and the roles' permissions show only their sections.
  * The other pages are hidden (their code kept). To show one again, add its name to VISIBLE_PAGES.
  */
-export const VISIBLE_PAGES: string[] = ['Home', 'Appointments', 'Program', 'Members', 'Roles'];
+export const VISIBLE_PAGES: string[] = ['Home', 'Appointments', 'Program', 'Coverages', 'Reception', 'Equipment', 'EquipmentOperations', 'Finance', 'TransportCoffee', 'Payments', 'Funds', 'Debts', 'Reports', 'Feedback', 'Absences', 'Ads', 'Bag', 'Passwords', 'Members', 'Roles'];
 
 /** Each page of the sidebar (its name there) and its sections in the roles' permissions */
 export const PAGE_MODULES: Record<string, string[]> = {
@@ -10,6 +10,23 @@ export const PAGE_MODULES: Record<string, string[]> = {
   Home: ['tasks'],
   Appointments: ['appointments'],
   Program: ['program'],
+  Coverages: ['coverages'],
+  Reception: ['reception'],
+  Passwords: ['passwords'],
+  Feedback: ['feedback'],
+  Absences: ['absences'],
+  Ads: ['ads'],
+  // «الحقيبة الرقمية»
+  Bag: ['bag'],
+  // «العتاد» and «عمليات العتاد» (OEO's)
+  Equipment: ['equipment'],
+  EquipmentOperations: ['equipmentOperations'],
+  Finance: ['dashboard'],
+  TransportCoffee: ['transportCoffee'],
+  Payments: ['payments'],
+  Funds: ['funds'],
+  Debts: ['debts'],
+  Reports: ['reports'],
   Tasks: ['dailyTasks'],
   Members: ['members'],
   Roles: ['usersAndRoles'],

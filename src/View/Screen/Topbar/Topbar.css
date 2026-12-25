@@ -352,7 +352,7 @@ body.dark-mode .profile-avatar { background: rgba(239, 68, 68, 0.18); color: #f8
   border: 1px solid var(--border); border-radius: 14px; background: var(--card-bg);
 }
 
-/* The home button beside the theme's: red while on the home page */
+/* A page's button beside the theme's: red while on that page */
 .topbar-icon-btn.active { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
 .space-menu-backdrop { position: fixed; inset: 0; z-index: 1299; }
 

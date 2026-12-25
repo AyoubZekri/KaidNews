@@ -121,3 +121,11 @@ body.dark-mode .m-appbar {
 .m-appbar .m-appbar-account .profile-avatar.lg,
 .m-appbar .m-appbar-account .profile-avatar.lg img { border-radius: 14px; }
 .m-appbar .m-appbar-account .tb-menu { top: calc(100% + 12px); width: min(300px, calc(100vw - 32px)); border-radius: 14px; }
+
+/* Back (a page opened from «المزيد») in place of the logo */
+.m-appbar-back {
+  width: 40px; height: 40px; flex-shrink: 0; padding: 0; border-radius: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--m-appbar-border); background: var(--m-appbar-soft); color: var(--m-appbar-text);
+}
+.m-appbar-back:active { transform: scale(0.94); }

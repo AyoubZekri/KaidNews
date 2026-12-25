@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Search, X, type LucideIcon } from 'lucide-react';
+import { ChevronDown, Search, X, type LucideIcon } from 'lucide-react';
 import type { PickUser } from './FormBits';
 import './MembersPicker.css';
 
@@ -14,7 +14,9 @@ export const MembersPicker: React.FC<{
   users: PickUser[];
   onChange: (ids: string[]) => void;
   placeholder?: string;
-}> = ({ label, icon: Icon, value, users, onChange, placeholder = 'اختر الأعضاء' }) => {
+  /** Only one member: a tap picks them and closes (no «الكل») */
+  single?: boolean;
+}> = ({ label, icon: Icon, value, users, onChange, placeholder = 'اختر الأعضاء', single }) => {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const box = useRef<HTMLDivElement>(null);
@@ -32,12 +34,15 @@ export const MembersPicker: React.FC<{
   const chosen = users.filter(u => value.includes(String(u.id)));
   const shown = users.filter(u => !q.trim() || u.name.toLowerCase().includes(q.trim().toLowerCase()));
   const all = users.length > 0 && chosen.length === users.length;
-  const toggle = (id: string) => onChange(value.includes(id) ? value.filter(v => v !== id) : [...value, id]);
-  const initial = (name: string) => name.trim().charAt(0) || '؟';
+  const toggle = (id: string) => {
+    if (single) { onChange(value.includes(id) ? [] : [id]); setOpen(false); return; }
+    onChange(value.includes(id) ? value.filter(v => v !== id) : [...value, id]);
+  };
 
   return (
     <div className="tk-field mp" ref={box}>
-      <span className="tk-label"><Icon size={14} />{label}{chosen.length > 1 && <em>({chosen.length})</em>}</span>
+      {/* No label (''): the field alone, its placeholder says what it is */}
+      {label && <span className="tk-label"><Icon size={14} />{label}{chosen.length > 1 && <em>({chosen.length})</em>}</span>}
       <div
         className={`mp-field ${open ? 'open' : ''}`}
         role="button"
@@ -63,7 +68,7 @@ export const MembersPicker: React.FC<{
       </div>
 
       {open && (
-        <div className="mp-panel" role="listbox" aria-multiselectable="true" aria-label={label}>
+        <div className="mp-panel" role="listbox" aria-multiselectable={!single} aria-label={label || placeholder}>
           <div className="mp-tools">
             {users.length > 6 && (
               <label className="mp-search">
@@ -71,23 +76,22 @@ export const MembersPicker: React.FC<{
                 <input autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="ابحث عن عضو..." />
               </label>
             )}
-            <button type="button" className={`mp-all ${all ? 'on' : ''}`} onClick={() => onChange(all ? [] : users.map(u => String(u.id)))}>
+            {!single && <button type="button" className={`mp-all ${all ? 'on' : ''}`} onClick={() => onChange(all ? [] : users.map(u => String(u.id)))}>
               {all ? 'إلغاء الكل' : 'الكل'}
-            </button>
+            </button>}
           </div>
           <div className="mp-grid">
             {shown.map(u => {
               const on = value.includes(String(u.id));
               return (
                 <button key={u.id} type="button" role="option" aria-selected={on} className={`mp-member ${on ? 'on' : ''}`} onClick={() => toggle(String(u.id))}>
-                  <span className="mp-avatar">{on ? <Check size={14} strokeWidth={3} /> : initial(u.name)}</span>
-                  <span className="mp-name">{u.name}</span>
+                  <span className="mp-name" title={u.name}>{u.name}</span>
                 </button>
               );
             })}
             {shown.length === 0 && <p className="mp-none">لا يوجد عضو بهذا الاسم.</p>}
           </div>
-          <button type="button" className="mp-done" onClick={() => setOpen(false)}>تم{chosen.length > 0 && ` (${chosen.length})`}</button>
+          {!single && <button type="button" className="mp-done" onClick={() => setOpen(false)}>تم{chosen.length > 0 && ` (${chosen.length})`}</button>}
         </div>
       )}
     </div>

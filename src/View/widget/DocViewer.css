@@ -23,3 +23,15 @@
 .dv-mobile .m-screen { z-index: 4000; }
 .dv-mobile .m-screen-body { padding: 0; }
 .dv-mobile .dv-body { min-height: calc(100vh - 64px); border-radius: 0; }
+
+/* «إرسال» (a document that can be sent): in the head on a computer, the footer on a phone */
+.dv-head-actions { display: inline-flex; align-items: center; gap: 8px; }
+.dv-send { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 16px; border: none; border-radius: 10px; background: var(--accent, #EF4444); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+.dv-send:hover { filter: brightness(1.06); }
+.dv-send.block { width: 100%; height: 48px; border-radius: 14px; font-size: 1rem; }
+.dv-send svg.lucide-send { transform: scaleX(-1); }
+.dv-send:disabled { opacity: .7; cursor: default; }
+.dv-spin { animation: dv-spin 1s linear infinite; }
+@keyframes dv-spin { to { transform: rotate(360deg); } }
+/* Its «إرسال إلى» above the viewer */
+body:has(.dv-overlay) .tsk-share-layer, body:has(.dv-mobile) .msh-backdrop { z-index: 4100; }

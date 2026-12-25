@@ -15,5 +15,12 @@ body.dark-mode .glv button { color: #FCA5A5; }
 body.dark-mode .glv button.on { background: rgba(148, 163, 184, 0.25); color: #e5e7eb; }
 body.dark-mode .glv-part button.on { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; box-shadow: none; }
 body.dark-mode .glv-all button.on { background: #059669; color: #fff; }
-/* Phones: a little tighter, the group's name keeps its room */
-.mus-domain-title .glv button { padding: 0 8px; font-size: 0.72rem; }
+/* Never over the group's name or out of its bar, whatever the text size: the name takes what is left, the states go
+   under it when there is no room, and a button grows with its text */
+.rd-domain-title, .mus-domain-title { flex-wrap: wrap; }
+.rd-domain-title > span:not(.glv), .mus-domain-title > span:not(.glv) { flex: 1; min-width: 0; }
+.glv { max-width: 100%; }
+.glv button { height: auto; min-height: 28px; line-height: 1.4; }
+/* Phones: the three states on a line of their own under the name, equal parts */
+.mus-domain-title .glv { flex: 1 0 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.mus-domain-title .glv button { min-height: 34px; padding: 0 4px; font-size: 0.78rem; }

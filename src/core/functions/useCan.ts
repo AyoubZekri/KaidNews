@@ -22,6 +22,21 @@ export const usePageAllowed = () => {
     isFullAccess || (permissions[module] as unknown as Record<string, boolean> | undefined)?.[action] === true;
   return (page: string) => {
     if (page === 'Members') return has('members');
+    // «كلمات المرور»: only with its permission
+    if (page === 'Passwords') return has('passwords');
+    // «العتاد» and «عمليات العتاد»: only with their permission
+    if (page === 'Equipment') return has('equipment');
+    if (page === 'EquipmentOperations') return has('equipmentOperations');
+    if (page === 'Finance') return has('dashboard');
+    if (page === 'TransportCoffee') return has('transportCoffee');
+    if (page === 'Payments') return has('payments');
+    if (page === 'Funds') return has('funds');
+    if (page === 'Debts') return has('debts');
+    if (page === 'Reports') return has('reports');
+    if (page === 'Ads') return has('ads');
+    if (page === 'Bag') return has('bag');
+    // «الاستقبال» and «التغطيات»: everyone (without its permission, only the visitors who came for them / the coverages
+    // one is given)
     if (page === 'Roles') return has('usersAndRoles') || has('usersAndRoles', 'viewUsers') || has('usersAndRoles', 'viewRoles');
     return true;
   };

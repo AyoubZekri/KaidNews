@@ -1,0 +1,207 @@
+/* «الاستقبال»: the desk's page — the app's red accent, cards as the other pages */
+.rc-page { padding: 4px 0 24px; display: flex; flex-direction: column; gap: 16px; color: var(--tk-text); }
+
+.rc-grid { display: grid; grid-template-columns: minmax(300px, 380px) 1fr; gap: 16px; align-items: start; }
+.rc-grid.solo { grid-template-columns: 1fr; }
+@media (max-width: 900px) { .rc-grid { grid-template-columns: 1fr; } }
+
+.rc-card { background: var(--tk-card); border: 1px solid var(--tk-border); border-radius: 18px; padding: 16px; box-shadow: 0 6px 20px -16px rgba(15, 23, 42, 0.4); }
+.rc-card h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 1rem; font-weight: 800; }
+.rc-card h3 svg { color: #ef4444; }
+.rc-card h3 b { margin-inline-start: auto; font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; background: #fef2f2; color: #dc2626; }
+
+.rc-form { display: flex; flex-direction: column; gap: 12px; }
+.rc-input, .rc-search input {
+  width: 100%; border: 1px solid var(--tk-border); background: var(--tk-field); color: var(--tk-text);
+  border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 0.9rem; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rc-input:focus, .rc-search input:focus { border-color: #f87171; box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12); }
+
+.rc-picker { display: flex; flex-direction: column; gap: 8px; }
+.rc-search { position: relative; display: block; }
+.rc-search svg { position: absolute; inset-inline-start: 11px; top: 50%; transform: translateY(-50%); color: var(--tk-muted); }
+.rc-search input { padding-inline-start: 34px; }
+.rc-picker-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--tk-border); border-radius: 12px; padding: 4px; }
+.rc-member, .rc-picked {
+  display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 10px; border: 0; background: transparent;
+  color: var(--tk-text); font: inherit; text-align: start; cursor: pointer;
+}
+.rc-member:hover { background: var(--tk-hover); }
+.rc-member.on { background: #fef2f2; }
+.rc-member span, .rc-picked span { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.rc-member b, .rc-picked b { font-size: 0.86rem; font-weight: 700; }
+.rc-member small, .rc-picked small { font-size: 0.72rem; color: var(--tk-muted); }
+.rc-member-check { color: #dc2626; }
+.rc-picked { cursor: default; border: 1px solid #fca5a5; background: #fef2f2; }
+.rc-avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--tk-field); }
+.rc-icon { border: 0; background: transparent; color: var(--tk-muted); cursor: pointer; padding: 4px; border-radius: 8px; display: grid; place-items: center; }
+.rc-icon:hover { background: rgba(0, 0, 0, 0.05); color: #dc2626; }
+.rc-empty-small { margin: 8px; font-size: 0.8rem; color: var(--tk-muted); text-align: center; }
+
+.rc-spin { animation: rc-spin 0.8s linear infinite; }
+@keyframes rc-spin { to { transform: rotate(360deg); } }
+
+.rc-empty { margin: 24px 0; text-align: center; color: var(--tk-muted); display: flex; justify-content: center; }
+
+/* The visits: four in a row (fewer on smaller screens), each a plain card */
+.rc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+@media (max-width: 1280px) { .rc-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 980px) { .rc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .rc-cards { grid-template-columns: 1fr; } }
+
+.rc-visit {
+  position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden;
+  padding: 14px; border-radius: 14px; background: var(--tk-card); border: 1px solid var(--tk-border);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); transition: border-color 0.15s, box-shadow 0.15s;
+}
+.rc-visit:hover { box-shadow: 0 8px 20px -14px rgba(15, 23, 42, 0.35); }
+.rc-visit.late { border-color: #fdba74; }
+.rc-visit.old .rc-visit-who b, .rc-visit.old .rc-visit-to b { color: var(--tk-muted); }
+
+.rc-visit-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rc-visit-top time { font-size: 0.74rem; color: var(--tk-muted); white-space: nowrap; }
+.rc-status { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.rc-status.tone-blue { background: #eff6ff; color: #2563eb; }
+.rc-status.tone-green { background: #f0fdf4; color: #16a34a; }
+.rc-status.tone-amber { background: #fffbeb; color: #b45309; }
+.rc-status.tone-red { background: #fef2f2; color: #dc2626; }
+.rc-visit.late .rc-status { background: #fff7ed; color: #ea580c; }
+.rc-visit.old .rc-status { background: var(--tk-field); color: var(--tk-muted); }
+body.dark-mode .rc-status { background: rgba(255, 255, 255, 0.06); }
+.rc-pulse { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: rc-pulse 1.4s ease-in-out infinite; }
+@keyframes rc-pulse { 50% { opacity: 0.3; } }
+
+.rc-visit-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rc-visit-who b { font-size: 1rem; font-weight: 800; overflow-wrap: anywhere; }
+.rc-visit-who small {
+  color: var(--tk-muted); font-size: 0.8rem; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.rc-visit-to { display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--tk-border); }
+.rc-visit-to span { display: flex; flex-direction: column; min-width: 0; }
+.rc-visit-to b { font-size: 0.82rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-visit-to small { font-size: 0.7rem; color: var(--tk-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rc-reply { margin: 0; display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 9px; background: var(--tk-field); font-size: 0.8rem; }
+.rc-reply svg { color: var(--tk-muted); flex-shrink: 0; }
+
+.rc-visit-actions { display: flex; gap: 6px; }
+.rc-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--tk-border); background: transparent;
+  color: var(--tk-text); border-radius: 9px; padding: 6px 9px; font: inherit; font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.rc-btn:hover { background: var(--tk-hover); }
+.rc-btn:disabled { opacity: 0.5; cursor: wait; }
+.rc-btn.hot { background: #f97316; border-color: #f97316; color: #fff; }
+.rc-btn.danger { margin-inline-start: auto; color: #dc2626; }
+.rc-btn.wide { width: 100%; padding: 10px; }
+
+/* A visitor for me: the answer from the card — يدخل, لا يدخل, ينتظر, one style */
+.rc-answer { display: flex; flex-direction: column; gap: 6px; }
+.rc-ans {
+  display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 9px; padding: 8px;
+  font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--tk-border); background: var(--tk-card); color: var(--tk-text);
+}
+.rc-ans:hover { background: var(--tk-hover); }
+.rc-ans:disabled { opacity: 0.6; cursor: wait; }
+
+/* Its buttons: my answer, «نبّهه مجدداً» */
+.rc-btns { display: flex; flex-direction: column; gap: 6px; }
+.rc-visit .rc-btns > .rc-btn { width: 100%; padding: 8px; }
+.rc-picked { color: var(--accent, #ef4444); vertical-align: -2px; margin-inline-end: 4px; }
+.rc-visit.tsk-picked { outline: 2px solid var(--accent, #ef4444); outline-offset: -2px; background: var(--accent-bg, #fef2f2); }
+.rc-visit.tsk-selectable { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* The computer: the table (the tasks') */
+.rc-table .tk-title-cell small { display: block; color: var(--tk-muted); font-size: 0.78rem; margin-top: 2px; }
+.rc-table tr.tsk-selectable { user-select: none; }
+
+/* Sections as the tasks': no extra space under the last one on the phone */
+.rc-page .tsk-sections > .tsk-sec:last-child { margin-bottom: 120px; }
+@media (min-width: 769px) { .rc-page .tsk-sections > .tsk-sec:last-child { margin-bottom: 0; } }
+
+.rc-overlay { position: fixed; inset: 0; z-index: 2000; background: rgba(15, 23, 42, 0.45); display: grid; place-items: center; padding: 16px; }
+.rc-sheet { width: min(440px, 100%); display: flex; flex-direction: column; gap: 12px; }
+
+/* «زائر جديد»: all white, its fields clearly drawn (a firm border, white inside, red when in use) */
+.rc-dialog, .rc-dialog .dialog-header, .rc-dialog .dialog-body, .rc-dialog .dialog-footer,
+.m-screen:has(.rc-dialog), .m-screen:has(.rc-dialog) .m-screen-bar, .m-screen:has(.rc-dialog) .m-screen-body,
+.m-screen:has(.rc-dialog) > :last-child { background: #fff !important; }
+.rc-dialog { --border: #cbd5e1; --card-bg: #fff; --tk-field: #fff; --tk-border: #cbd5e1; }
+.rc-dialog .rc-input,
+.rc-dialog .mp-field,
+.rc-dialog .ms-trigger {
+  background: #fff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+}
+.rc-dialog .rc-input { min-height: 48px; font-size: 0.95rem; }
+.rc-dialog .rc-input::placeholder, .rc-dialog .mp-placeholder { color: #64748b; }
+.rc-dialog .rc-input:focus, .rc-dialog .mp-field.open, .rc-dialog .ms-trigger.open {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14);
+}
+.rc-dialog .modern-form-group > div[style] { border-width: 1.5px !important; }
+.rc-dialog .tk-label { color: #334155; font-weight: 700; }
+body.dark-mode .rc-dialog, body.dark-mode .rc-dialog .dialog-header, body.dark-mode .rc-dialog .dialog-body, body.dark-mode .rc-dialog .dialog-footer,
+body.dark-mode .m-screen:has(.rc-dialog), body.dark-mode .m-screen:has(.rc-dialog) .m-screen-bar, body.dark-mode .m-screen:has(.rc-dialog) .m-screen-body,
+body.dark-mode .m-screen:has(.rc-dialog) > :last-child { background: var(--card-bg) !important; }
+body.dark-mode .rc-dialog .rc-input, body.dark-mode .rc-dialog .mp-field, body.dark-mode .rc-dialog .ms-trigger { background: var(--bg) !important; border-color: rgba(255, 255, 255, 0.18) !important; color: inherit; }
+
+/* Its dropdowns open over everything (the form is short: nothing to scroll, nothing cut off at the dialog's edge) */
+.tk-dialog.rc-dialog.dialog-content, .rc-dialog .dialog-body { overflow: visible !important; }
+.rc-dialog .dialog-header { border-radius: inherit; border-end-start-radius: 0; border-end-end-radius: 0; }
+.rc-dialog .dialog-footer { border-radius: inherit; border-start-start-radius: 0; border-start-end-radius: 0; }
+.rc-dialog .mp-panel { z-index: 1000; top: auto; bottom: calc(100% + 6px); }
+.rc-dialog .mp-grid { max-height: 220px; }
+
+/* The status filter. Phone: the page's whole width, its text small */
+.tk-mfilters.rc-filter { grid-template-columns: 1fr; }
+.rc-filter .tk-filter-btn small { font-size: 0.66rem; }
+.rc-filter .tk-filter-btn strong { font-size: 0.78rem; }
+/* Computer: small, as the tasks pages' */
+.tk-actions-row.rc-filter > .form-group { flex: 0 0 166px; max-width: 166px; }
+/* The archive: grey as the tasks' done ones, not crossed out (a visit is not a task done) */
+.rc-table tr.done, .rc-table tr.done * { text-decoration: none !important; }
+/* The member: in line with its column's title */
+.rc-table .rc-member-name { font-size: 0.8rem; font-weight: 600; color: var(--tk-muted, #6b7280); }
+/* My answer in the table, under its state */
+.rc-inline-ans { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.rc-inline-ans .rc-ans { padding: 5px 9px; font-size: 0.75rem; }
+/* «إعادة الإرسال» in the selection bar */
+.tsk-selbar .tsk-selbar-extra { background: rgba(249, 115, 22, 0.12); color: #ea580c; }
+
+/* Told to wait, mine: in or not, once the wait is over */
+.rc-decide { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--tk-field); border: 1px dashed var(--tk-border); }
+.rc-decide-q { display: flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 600; color: var(--tk-muted); }
+.rc-decide-q svg { color: #d97706; flex-shrink: 0; }
+.rc-decide-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rc-dec {
+  display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border-radius: 10px;
+  font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; border: 1px solid var(--tk-border); background: var(--tk-card); color: var(--tk-text);
+}
+.rc-dec.yes svg { color: #059669; }
+.rc-dec.no svg { color: #dc2626; }
+.rc-dec:hover { background: var(--tk-hover); }
+.rc-dec:disabled { opacity: 0.6; cursor: wait; }
+
+/* Told to wait, the desk: send it to the member again */
+.rc-resend {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; padding: 9px; border-radius: 10px;
+  font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  border: 1px solid rgba(234, 88, 12, 0.35); background: rgba(249, 115, 22, 0.08); color: #ea580c;
+}
+.rc-resend:hover { background: rgba(249, 115, 22, 0.14); }
+.rc-resend:disabled { opacity: 0.6; cursor: wait; }
+
+/* One tap selects a visit */
+.rc-table tbody tr, .rc-visit { cursor: pointer; -webkit-user-select: none; user-select: none; }
+
+/* Selected (phone): the + leaves room to the bar */
+.rc-visit-top time { display: inline-flex; align-items: center; gap: 6px; }
+.tk-fab.rc-fab-hidden { display: none; }
+/* The member's answer in the bar */
+.tsk-selbar .tsk-selbar-extra.yes { background: rgba(16, 185, 129, 0.12); color: #059669; }
+.tsk-selbar .tsk-selbar-extra.no { background: rgba(239, 68, 68, 0.1); color: #dc2626; }

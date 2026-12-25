@@ -1,20 +1,30 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, Sun, Moon, Home, Power } from 'lucide-react';
+import { Menu, Sun, Moon, ConciergeBell, Coffee, Power } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../core/context/AuthContext';
+import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
+import { usePageAllowed } from '../../../core/functions/useCan';
 import { TOPBAR_SLOT_ID } from '../../widget/TopbarSearch';
 import './Topbar.css';
+
+/** The pages opened from the bar (each with its permission) */
+const BAR_PAGES = [
+  { name: 'Reception', icon: ConciergeBell, label: 'sidebar.reception' },
+  { name: 'TransportCoffee', icon: Coffee, label: 'sidebar.transport_coffee' },
+];
 
 interface TopbarProps {
   title: string;
   controller: any;
 }
 
-/** The top bar — OEO's design: the page's search in the middle, home, theme and the account's menu */
+/** The top bar — OEO's design: the page's search in the middle, the reception, the coffee, theme and the account's menu */
 export const Topbar: React.FC<TopbarProps> = ({ title, controller }) => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const pageAllowed = usePageAllowed();
+  const barPages = BAR_PAGES.filter(p => VISIBLE_PAGES.includes(p.name) && pageAllowed(p.name));
 
   // Its height, for the page's sticky rows to stay under it (it stays at the top while the page scrolls)
   const barRef = useRef<HTMLElement>(null);
@@ -61,17 +71,20 @@ export const Topbar: React.FC<TopbarProps> = ({ title, controller }) => {
         <div id={TOPBAR_SLOT_ID} className="topbar-slot" />
       </div>
 
-      {/* End (left): home, theme, then the account */}
+      {/* End (left): the reception and the coffee, theme, then the account */}
       <div className="topbar-actions">
-        <button
-          type="button"
-          className={`topbar-icon-btn ${controller.activeItem === 'Home' ? 'active' : ''}`}
-          onClick={() => controller.handleItemClick('Home')}
-          aria-label="الرئيسية"
-          title="الرئيسية"
-        >
-          <Home size={22} />
-        </button>
+        {barPages.map(({ name: page, icon: Icon, label }) => (
+          <button
+            key={page}
+            type="button"
+            className={`topbar-icon-btn ${controller.activeItem === page ? 'active' : ''}`}
+            onClick={() => controller.handleItemClick(page)}
+            aria-label={t(label)}
+            title={t(label)}
+          >
+            <Icon size={22} />
+          </button>
+        ))}
         <button className="topbar-icon-btn" onClick={controller.toggleTheme} aria-label="Toggle Theme" title={controller.isDarkMode ? 'الوضع الفاتح' : 'الوضع الداكن'}>
           {controller.isDarkMode ? <Moon size={22} /> : <Sun size={22} />}
         </button>

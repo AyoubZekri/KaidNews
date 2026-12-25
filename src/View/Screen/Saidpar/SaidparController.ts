@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import { ClipboardList, Users, UsersRound, UserCog, House, CalendarClock, CalendarRange } from 'lucide-react';
+import { ClipboardList, Users, UsersRound, UserCog, CalendarClock, CalendarRange, KeyRound, Package, Banknote, Wallet, Landmark, BarChart3, PieChart, MessageSquareWarning } from 'lucide-react';
 import { NAVIGATE_EVENT, PARAMS_EVENT } from '../../../core/functions/router';
 import { Approutes } from '../../../core/constant/routes';
 import { useAuth } from '../../../core/context/AuthContext';
 import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
 import { usePageAllowed } from '../../../core/functions/useCan';
-import { Megaphone, FileText, CalendarDays } from 'lucide-react';
+import { Megaphone, FileText, CalendarDays, BadgeDollarSign, BriefcaseBusiness, CalendarOff } from 'lucide-react';
 
 /** Switches day / night (sent by the phone's account menu) */
 export const TOGGLE_THEME_EVENT = 'kn:toggle-theme';
@@ -62,7 +62,7 @@ export const useSaidparController = () => {
     const go = (e: Event) => {
       const to = String((e as CustomEvent<string>).detail || '/');
       const [path, query = ''] = to.split('?');
-      const page = path === '/' ? 'Home' : path === '/tasks' ? 'Appointments' : path === '/members' ? 'Members' : path === '/roles' ? 'Roles' : path === '/program' ? 'Program' : null;
+      const page = path === '/' ? 'Home' : path === '/tasks' ? 'Appointments' : path === '/members' ? 'Members' : path === '/roles' ? 'Roles' : path === '/program' ? 'Program' : path === '/reception' ? 'Reception' : path === '/passwords' ? 'Passwords' : path === '/coverages' ? 'Coverages' : path === '/equipment' ? 'Equipment' : path === '/equipment-operations' ? 'EquipmentOperations' : path === '/finance' ? 'Finance' : path === '/transport-coffee' ? 'TransportCoffee' : path === '/payments' ? 'Payments' : path === '/funds' ? 'Funds' : path === '/debts' ? 'Debts' : path === '/reports' ? 'Reports' : path === '/feedback' ? 'Feedback' : path === '/absences' ? 'Absences' : path === '/ads' ? 'Ads' : path === '/bag' ? 'Bag' : null;
       if (!page) return;
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
       setActiveItem(page);
@@ -122,12 +122,15 @@ export const useSaidparController = () => {
       // No title: «المتابعة المركزية» is not shown above these pages
       title: '',
       items: [
+        // The home page is the logo and name above; «الاستقبال» and «النقل والقهوة» are in the top bar
+        // OEO's order: the users, the appointments, the members, then KaidNews's own pages, the equipment, the finance
         {
-          // OEO's home page: the tasks given to the members (or one's own)
-          name: 'Home',
-          icon: House,
+          // One page, as OEO's: the roles, each with its members (the users page lives in the role's window)
+          name: 'Roles',
+          icon: UserCog,
           isDropdown: false,
-          label: 'sidebar.home',
+          label: 'sidebar.users_management',
+          route: Approutes.Roles,
         },
         {
           // OEO's appointments: the ones that create tasks (or one's own)
@@ -137,20 +140,6 @@ export const useSaidparController = () => {
           label: 'sidebar.appointments',
         },
         {
-          // «الشبكة البرامجية»: the team's day by time slots, Briefing and Debriefing
-          name: 'Program',
-          icon: CalendarRange,
-          isDropdown: false,
-          label: 'sidebar.program',
-        },
-        {
-          name: 'Tasks',
-          icon: ClipboardList,
-          isDropdown: true,
-          label: 'sidebar.tasks',
-          route: Approutes.News,
-        },
-        {
           // The members (OEO's members page)
           name: 'Members',
           icon: UsersRound,
@@ -158,12 +147,104 @@ export const useSaidparController = () => {
           label: 'sidebar.members',
         },
         {
-          // One page, as OEO's: the roles, each with its members (the users page lives in the role's window)
-          name: 'Roles',
-          icon: UserCog,
+          // «المالية» (OEO's, after the members as there): what was spent, the funds' income and outgoings, the debts
+          name: 'Finance',
+          icon: PieChart,
           isDropdown: false,
-          label: 'sidebar.users_management',
-          route: Approutes.Roles,
+          label: 'sidebar.finance',
+        },
+        {
+          // «الشبكة البرامجية»: the team's day by time slots, Briefing and Debriefing
+          name: 'Program',
+          icon: CalendarRange,
+          isDropdown: false,
+          label: 'sidebar.program',
+        },
+        {
+          // «التغطيات»: each day's coverages, their reminders and evaluation (without its permission: only one's own)
+          name: 'Coverages',
+          icon: Megaphone,
+          isDropdown: false,
+          label: 'sidebar.coverages',
+        },
+        {
+          // «الغيابات»: everyone (their own requests; with «approve» all of them)
+          name: 'Absences',
+          icon: CalendarOff,
+          isDropdown: false,
+          label: 'sidebar.absences',
+        },
+        {
+          // «الإشهارات»: audiovisual and newspaper ones (only with its permission)
+          name: 'Ads',
+          icon: BadgeDollarSign,
+          isDropdown: false,
+          label: 'sidebar.ads',
+        },
+        // «المالية» (OEO's): the payments and expenses, the funds, the debts, the financial reports (each with its permission)
+        {
+          name: 'Payments',
+          icon: Banknote,
+          isDropdown: false,
+          label: 'sidebar.payments',
+        },
+        {
+          name: 'Funds',
+          icon: Wallet,
+          isDropdown: false,
+          label: 'sidebar.funds',
+        },
+        {
+          name: 'Debts',
+          icon: Landmark,
+          isDropdown: false,
+          label: 'sidebar.debts',
+        },
+        {
+          name: 'Reports',
+          icon: BarChart3,
+          isDropdown: false,
+          label: 'sidebar.reports',
+        },
+        // Last: the equipment, the passwords, then «الانشغالات»
+        {
+          // «العتاد» as OEO's: one group, the equipment and its operations (each with its permission)
+          name: 'EquipmentGroup',
+          icon: Package,
+          isDropdown: true,
+          label: 'sidebar.equipment',
+          subItems: [
+            { name: 'Equipment', label: 'sidebar.equipment_list', route: '/equipment' },
+            { name: 'EquipmentOperations', label: 'sidebar.equipment_operations', route: '/equipment-operations' },
+          ],
+        },
+        {
+          // «الحقيبة الرقمية»: documents, links and notes (only with its permission)
+          name: 'Bag',
+          icon: BriefcaseBusiness,
+          isDropdown: false,
+          label: 'sidebar.bag',
+        },
+        {
+          // «كلمات المرور»: the team's shared accounts (only with its permission)
+          name: 'Passwords',
+          icon: KeyRound,
+          isDropdown: false,
+          label: 'sidebar.passwords',
+        },
+        {
+          // «الانشغالات»: everyone (their own; with «view» all of them)
+          name: 'Feedback',
+          icon: MessageSquareWarning,
+          isDropdown: false,
+          label: 'sidebar.feedback',
+        },
+        {
+          name: 'Tasks',
+          icon: ClipboardList,
+          isDropdown: true,
+          label: 'sidebar.tasks',
+          route: Approutes.News,
         },
         {
           name: 'HR',
@@ -272,7 +353,17 @@ export const useSaidparController = () => {
   // «إدارة المستخدمين» only with their permission
   const pageAllowed = usePageAllowed();
   const menuSections: MenuSection[] = allMenuSections
-    .map(section => ({ ...section, items: section.items.filter(item => VISIBLE_PAGES.includes(item.name) && pageAllowed(item.name)) }))
+    .map(section => ({
+      ...section,
+      items: section.items
+        .map(item => (item.subItems && item.name === 'EquipmentGroup'
+          // A group (OEO's): only its pages one may open; none, and it is not shown
+          ? { ...item, subItems: item.subItems.filter(sub => VISIBLE_PAGES.includes(sub.name) && pageAllowed(sub.name)) }
+          : item))
+        .filter(item => (item.name === 'EquipmentGroup'
+          ? (item.subItems?.length ?? 0) > 0
+          : VISIBLE_PAGES.includes(item.name) && pageAllowed(item.name))),
+    }))
     .filter(section => section.items.length > 0);
 
   return {

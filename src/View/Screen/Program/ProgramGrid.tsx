@@ -3,6 +3,7 @@ import { Plus, Check } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { fileUrl } from '../../../LinkApi';
 import { TYPE_META, minutes, placeOf, taskStateOf, type Entry, type Member, type Slot } from './program_model';
+import { editableNow } from '../../../core/functions/editWindow';
 import type { ProgramController } from './ProgramController';
 import { useLongPress } from './useLongPress';
 
@@ -39,6 +40,8 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
   const choosing = c.selected.length > 0;
   const tap = (e: Entry) => {
     if (press.consumed()) return;
+    // A leader: only in the ten minutes after it was added
+    if (!editableNow(e)) return;
     if (choosing) { if (canDelete) c.toggleSelect(e.id); return; }
     if (canEdit) c.setDraft({ entry: e, date: e.date });
   };
@@ -200,11 +203,11 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
                 return (
                   <div
                     key={e.id}
-                    {...(canDelete ? press.bind(() => { if (!c.selected.includes(e.id)) c.toggleSelect(e.id); }) : {})}
+                    {...(canDelete && editableNow(e) ? press.bind(() => { if (!c.selected.includes(e.id)) c.toggleSelect(e.id); }) : {})}
                     className={`pg-entry pg-tone-${meta.tone} ${done ? 'done' : ''} ${c.selected.includes(e.id) ? 'chosen' : ''}`}
                     aria-pressed={choosing ? c.selected.includes(e.id) : undefined}
                     style={{ gridRow: top + lane, gridColumn: `${start + 2} / span ${Math.min(span, slots.length - start)}` }}
-                    draggable={canEdit && !choosing}
+                    draggable={canEdit && !choosing && editableNow(e)}
                     onDragStart={ev => { press.stop(); ev.dataTransfer.setData(DRAG, String(e.id)); ev.dataTransfer.effectAllowed = 'copyMove'; }}
                     onDragOver={ev => allowDrop(ev, `${m.id}:entry`)}
                     onDrop={ev => drop(ev, m.id, slotUnder(ev.currentTarget, ev.clientX, start, e.span))}
@@ -212,7 +215,7 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
                     tabIndex={0}
                     onClick={() => tap(e)}
                     onKeyDown={ev => { if (ev.key === 'Enter') tap(e); }}
-                    title={`${e.type === 'other' ? (e.title || meta.label) : `${meta.label}${e.title ? ` · ${e.title}` : ''}`}${canEdit ? '\nCtrl + سحب: نسخ' : ''}`}
+                    title={`${e.type === 'other' ? (e.title || meta.label) : `${meta.label}${e.title ? ` · ${e.title}` : ''}`}${canEdit && editableNow(e) ? '\nCtrl + سحب: نسخ' : ''}`}
                   >
                     {(() => { const st = taskStateOf(e, slots); return <span className={`pg-state st-${st.key}`} title={st.label} aria-label={st.label}><st.icon size={15} /></span>; })()}
                     <span className="pg-entry-text">
@@ -220,7 +223,7 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
                       {e.title && e.type !== 'other' && <small>{meta.label}</small>}
                     </span>
                     {c.selected.includes(e.id) && <span className="pg-chosen-mark" aria-hidden="true"><Check size={12} strokeWidth={3} /></span>}
-                    {canEdit && !choosing && (
+                    {canEdit && !choosing && editableNow(e) && (
                       <span className="pg-stretch" onPointerDown={ev => startStretch(ev, e, start)} onClick={ev => ev.stopPropagation()} aria-label="مدّ النشاط على فترات أخرى" title="اسحب لمدّ النشاط" />
                     )}
                   </div>

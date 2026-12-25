@@ -7,7 +7,7 @@ import { dueText as taskDueText, isOpen as taskOpen, STATUS_META as TASK_STATUS,
  */
 export type TaskAlertKind = 'task_new' | 'task_alert' | 'task_due' | 'task_late' | 'task_msg'
   | 'mgr_task_alert' | 'mgr_task_due' | 'mgr_task_urgent' | 'mgr_task_late' | 'mgr_task_msg';
-export type AlertKind = TaskAlertKind;
+export type AlertKind = TaskAlertKind | 'equipment_back';
 
 export interface AppAlert {
   /** Changes when the reason or the deadline changes, so a new alert reopens a minimized stack */
@@ -19,8 +19,8 @@ export interface AppAlert {
   detail: string;
   tone: 'red' | 'amber' | 'blue' | 'violet';
   /** Where a click leads (a disciplinary action: in the member's personal space, or in the management space) */
-  /** Where a click leads: the task, on the home page */
-  target: { type: 'task'; id: number; space: 'personal' | 'management' };
+  /** Where a click leads: the task, on the home page; the loan's details, on the operations' page */
+  target: { type: 'task' | 'equipment'; id: number; space: 'personal' | 'management' };
   /** Something that happened (created, decided, replied): opening it marks it seen. Otherwise it stays while its reason holds */
   event?: boolean;
 }
@@ -43,11 +43,15 @@ const appointmentAlert = (t: Task, now: number) => {
   const due = parseDate(t.due_at);
   const today = new Date(now);
   const onTheDay = Boolean(due && due.toDateString() === today.toDateString());
-  const text = t.source === 'once' ? { near: 'اقتراب البرنامج', now: 'اليوم البرنامج' }
+  const text = t.coverage ? { near: 'اقترب موعد تغطية', now: 'حان موعد تغطية' }
+    : t.appointment ? { near: 'اقترب موعد', now: 'اليوم موعد' }
+    : t.source === 'once' ? { near: 'اقتراب البرنامج', now: 'اليوم البرنامج' }
     : t.source === 'single' ? { near: 'اقتراب موعد', now: 'اليوم موعد' }
     : t.source && t.source !== 'periodic' ? APPOINTMENT_TEXT[t.source] : null;
   return { onTheDay, title: text ? (onTheDay ? text.now : text.near) : 'حان موعد مهمة' };
 };
+/** A coverage's appointment says «تغطية» where a task says «مهمة» */
+const say = (t: Task, task: string, coverage: string) => (t.coverage ? coverage : task);
 
 /**
  * Personal space: the tasks given to me. One alert for its time (late, deadline near, its alert time reached,
@@ -62,15 +66,16 @@ export const myTaskAlerts = (tasks: Task[], now = Date.now()): AppAlert[] => tas
     const alertAt = parseDate(t.alert_at)?.getTime() ?? null;
     const when = t.due_at ? `آخر أجل: ${t.due_at.replace(/-/g, '/')}` : 'بدون أجل';
     if (due !== null && due < now) {
-      out.push({ key: `task:late:${t.id}:${t.due_at}`, kind: 'task_late', heading: t.title, title: 'تأخرت مهمة', detail: taskDueText(t), tone: 'red', target });
+      out.push({ key: `task:late:${t.id}:${t.due_at}`, kind: 'task_late', heading: t.title, title: t.appointment ? 'فات الموعد' : say(t, 'تأخرت مهمة', 'تأخر موعد تغطية'), detail: taskDueText(t), tone: 'red', target });
     } else if (!t.seen) {
       out.push({
         key: `task:new:${t.id}`, kind: 'task_new', heading: t.title,
-        title: urgent ? 'مهمة عاجلة أُسندت إليك' : 'مهمة جديدة أُسندت إليك',
+        title: t.coverage ? 'تغطية جديدة أُسندت إليك' : urgent ? 'مهمة عاجلة أُسندت إليك' : 'مهمة جديدة أُسندت إليك',
         detail: `${t.created_by ? `من ${t.created_by} · ` : ''}${t.event_label || when}`, tone: urgent ? 'red' : 'blue', target,
       });
-    } else if (due !== null && due - now <= TASK_DUE_SOON_MS) {
-      out.push({ key: `task:due:${t.id}:${t.due_at}`, kind: 'task_due', heading: t.title, title: 'اقترب آخر أجل مهمة', detail: taskDueText(t), tone: 'amber', target });
+    } else if (!t.appointment && due !== null && due - now <= TASK_DUE_SOON_MS) {
+      // A voice appointment: its own reminders instead (24 hours and one hour before)
+      out.push({ key: `task:due:${t.id}:${t.due_at}`, kind: 'task_due', heading: t.title, title: say(t, 'اقترب آخر أجل مهمة', 'اقترب موعد تغطية'), detail: taskDueText(t), tone: 'amber', target });
     } else if (alertAt !== null && alertAt <= now) {
       const { onTheDay, title } = appointmentAlert(t, now);
       out.push({
@@ -83,7 +88,7 @@ export const myTaskAlerts = (tasks: Task[], now = Date.now()): AppAlert[] => tas
   if (t.unread > 0 && last) {
     out.push({
       key: `task:msg:${t.id}:${last.at}`, kind: 'task_msg', heading: t.title,
-      title: last.status ? `تحولت مهمتك إلى «${TASK_STATUS[last.status].label}»` : t.unread > 1 ? `${t.unread} رسائل جديدة حول مهمة` : 'رسالة جديدة حول مهمة',
+      title: last.status ? `${say(t, 'تحولت مهمتك', 'تحولت تغطيتك')} إلى «${TASK_STATUS[last.status].label}»` : t.unread > 1 ? `${t.unread} رسائل جديدة حول ${say(t, 'مهمة', 'تغطية')}` : `رسالة جديدة حول ${say(t, 'مهمة', 'تغطية')}`,
       detail: last.body ? `${last.by ? `${last.by}: ` : ''}${snippet(last.body)}` : last.by || '',
       tone: last.status === 'cancelled' || last.status === 'on_hold' ? 'amber' : 'blue', target, event: true,
     });
@@ -109,15 +114,15 @@ export const managerTaskAlerts = (tasks: Task[], me: string | number | undefined
     const given = t.assignee ? who : 'بلا مكلّف';
     if (taskOpen(t)) {
       if (due !== null && due < now) {
-        out.push({ key: `mtask:late:${t.id}:${t.due_at}`, kind: 'mgr_task_late', heading: t.title, title: 'مهمة متأخرة', detail: `${given} · ${taskDueText(t)}`, tone: 'red', target });
-      } else if (t.kind === 'scheduled' && alertAt !== null && alertAt <= now) {
+        out.push({ key: `mtask:late:${t.id}:${t.due_at}`, kind: 'mgr_task_late', heading: t.title, title: t.appointment ? 'فات الموعد' : say(t, 'مهمة متأخرة', 'تأخر موعد تغطية'), detail: `${given} · ${taskDueText(t)}`, tone: 'red', target });
+      } else if ((t.kind === 'scheduled' || t.appointment) && alertAt !== null && alertAt <= now) {
         const { onTheDay, title } = appointmentAlert(t, now);
         out.push({
           key: `mtask:alert:${t.id}:${t.alert_at}:${onTheDay ? 'day' : 'near'}`, kind: 'mgr_task_alert', heading: t.title, title,
           detail: `${t.event_label ? `${t.event_label} · ` : ''}${given}`, tone: onTheDay ? 'red' : 'violet', target,
         });
-      } else if (due !== null && due - now <= TASK_DUE_SOON_MS) {
-        out.push({ key: `mtask:due:${t.id}:${t.due_at}`, kind: 'mgr_task_due', heading: t.title, title: 'اقترب آخر أجل مهمة', detail: `${given} · ${taskDueText(t)}`, tone: 'amber', target });
+      } else if (!t.appointment && due !== null && due - now <= TASK_DUE_SOON_MS) {
+        out.push({ key: `mtask:due:${t.id}:${t.due_at}`, kind: 'mgr_task_due', heading: t.title, title: say(t, 'اقترب آخر أجل مهمة', 'اقترب موعد تغطية'), detail: `${given} · ${taskDueText(t)}`, tone: 'amber', target });
       }
       if (t.kind === 'urgent' && t.assignee && !t.seen) {
         out.push({ key: `mtask:urgent:${t.id}`, kind: 'mgr_task_urgent', heading: t.title, title: 'مهمة عاجلة لم يفتحها المكلّف بعد', detail: who, tone: 'red', target });
@@ -132,3 +137,20 @@ export const managerTaskAlerts = (tasks: Task[], me: string | number | undefined
     }
     return out;
   });
+
+/** Equipment lent outside and still out, with its return day (GET /equipment-operations/due) */
+export interface DueLoan { id: number; external_name: string; due_back: string; items: string }
+
+/** A day's alert comes in the morning, not at midnight */
+const DAY_HOUR = 8;
+
+/** Its return day came: told once, then it stays until all is back */
+export const equipmentAlerts = (loans: DueLoan[], now = Date.now()): AppAlert[] => loans.flatMap(l => {
+  const [y, m, d] = l.due_back.split('-').map(Number);
+  if (now < new Date(y, m - 1, d, DAY_HOUR).getTime()) return [];
+  return [{
+    key: `equip:back:${l.id}:${l.due_back}`, kind: 'equipment_back' as const, heading: l.external_name, title: 'حان إرجاع عتاد',
+    detail: [snippet(l.items), l.due_back.replace(/-/g, '/')].filter(Boolean).join(' · '), tone: 'red' as const,
+    target: { type: 'equipment' as const, id: l.id, space: 'management' as const },
+  }];
+});

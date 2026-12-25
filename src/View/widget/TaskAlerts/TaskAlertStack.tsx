@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlarmClock, Hourglass, ChevronLeft, ChevronDown, Bell, X, ClipboardList, BellRing, MessagesSquare, Zap } from 'lucide-react';
+import { AlarmClock, Hourglass, ChevronLeft, ChevronDown, Bell, X, ClipboardList, BellRing, MessagesSquare, Zap, PackageCheck } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { useCan } from '../../../core/functions/useCan';
 import client from '../../../core/api/client';
@@ -11,7 +11,7 @@ import { MobileSheet } from '../../Mobile/widgets/MobileSheet';
 import type { Task } from '../../Screen/Tasks/taskUtils';
 import { alertsBell, useAlertsBell } from './alertsBell';
 import { SwipeAway } from './SwipeAway';
-import { myTaskAlerts, managerTaskAlerts, type AlertKind, type AppAlert } from './alertRules';
+import { myTaskAlerts, managerTaskAlerts, equipmentAlerts, type DueLoan, type AlertKind, type AppAlert } from './alertRules';
 import { playAlertSound } from '../../../core/functions/alertSound';
 import './TaskAlerts.css';
 
@@ -26,6 +26,7 @@ const ICONS: Record<AlertKind, typeof Bell> = {
   mgr_task_urgent: Zap,
   mgr_task_late: AlarmClock,
   mgr_task_msg: MessagesSquare,
+  equipment_back: PackageCheck,
 };
 
 /**
@@ -68,7 +69,8 @@ const readDismissed = (): string[] => {
 
 /**
  * The signed-in user's alerts (OEO's), on every page: the tasks given to them (new, its alert time came, deadline
- * near, late, a message or a status change), and — with the tasks' permission — the ones they follow.
+ * near, late, a message or a status change), and — with the tasks' permission — the ones they follow; with the
+ * equipment operations' permission, what was lent outside and whose return day came.
  * Computer: a stack at the side of the screen, folded into a small bell. Phone: behind the app bar's bell, each new
  * one dropping in from the top for a few seconds (the Android app: a Firebase notification instead).
  */
@@ -76,10 +78,12 @@ export const TaskAlerts: React.FC = () => {
   const canDo = useCan();
   // Tasks: everyone gets the ones given to them; who follows the tasks gets the late ones and the members' messages
   const managesTasks = canDo('tasks');
+  const seesLoans = canDo('equipmentOperations');
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const [myTasks, setMyTasks] = useState<Task[]>([]);
   const [allTasks, setAllTasks] = useState<Task[]>([]);
+  const [loans, setLoans] = useState<DueLoan[]>([]);
   const [now, setNow] = useState(() => Date.now());
   const [expanded, setExpanded] = useState(false);
   // Keys seen when the stack was folded: it stays folded until an alert not in this list appears
@@ -94,15 +98,17 @@ export const TaskAlerts: React.FC = () => {
     const started = Date.now();
     loadingRef.current = started;
     // Alerts are a help: a failed refresh keeps the last ones
-    const [mine, every] = await Promise.all([
+    const [mine, every, out] = await Promise.all([
       client.get('/tasks/mine').then(r => r.data?.data as Task[]).catch(() => null),
       managesTasks ? client.get('/tasks').then(r => r.data?.data as Task[]).catch(() => null) : Promise.resolve([] as Task[]),
+      seesLoans ? client.get('/equipment-operations/due').then(r => r.data?.data as DueLoan[]).catch(() => null) : Promise.resolve([] as DueLoan[]),
     ]);
     if (loadingRef.current === started) loadingRef.current = 0;
     if (Array.isArray(mine)) setMyTasks(mine);
     if (Array.isArray(every)) setAllTasks(every);
+    if (Array.isArray(out)) setLoans(out);
     setNow(Date.now());
-  }, [managesTasks]);
+  }, [managesTasks, seesLoans]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- first load of the alerts
@@ -174,7 +180,8 @@ export const TaskAlerts: React.FC = () => {
   const all = useMemo(() => [
     ...myTaskAlerts(myTasks, now),
     ...(managesTasks ? managerTaskAlerts(allTasks, user?.id, now) : []),
-  ], [myTasks, allTasks, managesTasks, user, now]);
+    ...(seesLoans ? equipmentAlerts(loans, now) : []),
+  ], [myTasks, allTasks, loans, seesLoans, managesTasks, user, now]);
   const alerts = useMemo(() => all.filter(a => !dismissed.includes(a.key)), [all, dismissed]);
 
   // A new alert: its sound, once (the Android app: the phone's notification rings instead)
@@ -244,11 +251,11 @@ export const TaskAlerts: React.FC = () => {
 
   if (alerts.length === 0 && !isMobile) return null;
 
-  /** The home page (its tasks' list), the task's details open there */
+  /** The home page (its tasks' list), the task's details open there; a loan: the operations' page, its details open */
   const open = (a: AppAlert) => {
     // Something that happened is seen once opened; a reason that holds (late, near…) stays until it is solved
     if (a.event) dismiss(a);
-    window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: `/?task=${a.target.id}` }));
+    window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: a.target.type === 'equipment' ? `/equipment-operations?operation=${a.target.id}` : `/?task=${a.target.id}` }));
   };
 
   /** One alert as a card (the desktop stack and the phone list) */

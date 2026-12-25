@@ -136,3 +136,9 @@ body.dark-mode .rup-list .rup-meta em.role { background: rgba(148, 163, 184, 0.1
 
 /* The selected member: no side bar (its orange border and background are enough) */
 .rup-list .rup-item.focused { box-shadow: 0 8px 18px -14px rgba(220, 38, 38, 0.9); }
+
+/* The others, under the search: scrolled inside a frame of their own, so no row is cut over the permissions under it
+   and the scrollbar is beside the rows, not over their edge */
+.rup-list:not(.rup-linked) { padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg); scrollbar-width: thin; overscroll-behavior: contain; }
+.rup-list:not(.rup-linked):empty { display: none; }
+.rup-list .rup-item { flex-shrink: 0; }

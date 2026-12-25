@@ -32,14 +32,13 @@ export const Saidpar: React.FC<{ controller: ReturnType<typeof useSaidparControl
       <aside className={`saidpar-container ${effectivelyOpen ? 'open' : 'closed'} ${isMobileOpen ? 'mobile-open' : ''}`}>
         {/* Header (Logo + Toggle) */}
         <div className="saidpar-header">
-          {effectivelyOpen && (
-            <div className="saidpar-logo-area">
-              <div className="logo-icon">
-                <img src="/icon-192.png" alt="القائد NEWS" />
-              </div>
-              <span className="saidpar-logo-text">القائد NEWS</span>
-            </div>
-          )}
+          {/* The logo and name open the home page (the logo alone when the sidebar is closed) */}
+          <button type="button" className="saidpar-logo-area" onClick={() => handleItemClick('Home')} aria-label="الرئيسية" title="الرئيسية">
+            <span className="logo-icon">
+              <img src="/icon-192.png" alt="" />
+            </span>
+            {effectivelyOpen && <span className="saidpar-logo-text">القائد NEWS</span>}
+          </button>
           <button onClick={toggleSidebar} className="toggle-btn" aria-label="Toggle Sidebar">
             {effectivelyOpen ? <PanelRightClose size={20} /> : <PanelRightOpen size={20} />}
           </button>

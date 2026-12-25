@@ -13,13 +13,19 @@ interface CustomDropdownProps<T extends string> {
   value: T;
   options: DropdownOption<T>[];
   onChange: (value: T) => void;
+  /** Shown while nothing is chosen */
+  placeholder?: string;
+  /** A message under the field (red) */
+  error?: string | null;
 }
 
 export const CustomDropdown = <T extends string>({
   label,
   value,
   options,
-  onChange
+  onChange,
+  placeholder,
+  error,
 }: CustomDropdownProps<T>) => {
   const mobile = useIsMobile();
   const [isOpen, setIsOpen] = useState(false);
@@ -58,9 +64,10 @@ export const CustomDropdown = <T extends string>({
               }}
             >
               {selectedOption?.icon}
-              <span>{selectedOption?.label}</span>
+              <span style={selectedOption ? undefined : { color: '#9ca3af' }}>{selectedOption?.label ?? placeholder}</span>
               <span style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#6b7280' }}>▼</span>
             </div>
+            {error && <span style={{ color: '#EF4444', fontSize: '0.85rem', marginTop: '4px', display: 'block' }}>{error}</span>}
           </div>
         )}
       />
@@ -79,7 +86,7 @@ export const CustomDropdown = <T extends string>({
         }}
       >
         {selectedOption?.icon}
-        <span>{selectedOption?.label}</span>
+        <span style={selectedOption ? undefined : { color: '#9ca3af' }}>{selectedOption?.label ?? placeholder}</span>
         <span style={{ marginLeft: 'auto', fontSize: '0.8rem', color: '#6b7280' }}>▼</span>
       </div>
       {isOpen && (
@@ -87,7 +94,7 @@ export const CustomDropdown = <T extends string>({
           position: 'absolute', top: '100%', left: 0, width: '100%', 
           background: 'var(--bg, #fff)', border: '1px solid var(--border, #d1d5db)', 
           borderRadius: '8px', zIndex: 50, marginTop: '4px', 
-          boxShadow: '0 4px 6px rgba(0,0,0,0.1)', overflow: 'hidden' 
+          boxShadow: '0 4px 6px rgba(0,0,0,0.1)', maxHeight: 280, overflowY: 'auto' 
         }}>
           {options.map((opt) => (
             <div 
@@ -108,6 +115,7 @@ export const CustomDropdown = <T extends string>({
           ))}
         </div>
       )}
+      {error && <span style={{ color: '#EF4444', fontSize: '0.85rem', marginTop: '4px', display: 'block' }}>{error}</span>}
     </div>
   );
 };

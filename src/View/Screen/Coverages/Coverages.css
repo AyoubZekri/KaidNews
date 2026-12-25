@@ -1,0 +1,144 @@
+/* «تقويم التغطيات»: the top and the grid are «الشبكة البرامجية»'s (Program.css); here only what a coverage adds */
+
+.cv-page .pg-day.cv-past-day:not(.on) { opacity: .6; }
+.cv-no-slots { padding: 32px 16px; text-align: center; }
+
+/* A coverage in its cell: its poster's corner, its name */
+.cv-entry { align-items: center; }
+.cv-thumb { flex: none; width: 30px; height: 30px; border-radius: 7px; object-fit: cover; background: rgba(255,255,255,.6); border: 1px solid var(--t-bd); }
+.cv-thumb.none { display: inline-flex; align-items: center; justify-content: center; color: var(--t-fg); }
+/* Its marks (covered, a note) one under the other, so the name keeps the width; a name breaks between words only */
+.cv-marks { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cv-entry .pg-entry-text strong { overflow-wrap: break-word; word-break: normal; }
+.cv-chip-done { flex: none; color: #16A34A; }
+.cv-chip-note { flex: none; color: #B45309; }
+.cv-chip-cancelled { flex: none; color: #64748B; }
+/* Cancelled: grey, its name struck through */
+.cv-entry.st-cancelled strong { text-decoration: line-through; opacity: .8; }
+.cv-entry.st-done:not(.past) { border-color: #86efac; }
+.cv-entry.st-in_progress:not(.past) { border-color: #fcd34d; }
+
+/* The chosen ones' bar (as the program's): its icons */
+.cv-sel-count { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; background: #FEE2E2; color: #B91C1C !important; display: inline-flex; align-items: center; justify-content: center; font-size: .9rem; }
+.cv-select-bar.phone .cv-sel-count { flex: none; }
+.cv-select-bar.phone .cv-select-actions { margin-inline-start: auto; }
+.cv-select-actions { display: flex; align-items: center; gap: 6px; }
+.cv-sel-btn { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: none; cursor: pointer; }
+.cv-sel-btn:disabled { opacity: .6; cursor: default; }
+.cv-sel-btn.edit { background: #ecfdf5; color: #10b981; }
+.cv-sel-btn.status { background: #fffbeb; color: #f59e0b; }
+.cv-sel-btn.note { background: #fff7ed; color: #d97706; }
+.cv-sel-btn.note.on { box-shadow: inset 0 0 0 1.5px #fcd34d; }
+.cv-sel-btn.del { background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); color: #fff; }
+.cv-select-bar.phone { gap: 8px; }
+body.dark-mode .cv-sel-btn.edit { background: rgba(16, 185, 129, .15); }
+body.dark-mode .cv-sel-btn.status, body.dark-mode .cv-sel-btn.note { background: rgba(245, 158, 11, .15); }
+/* A day passed: grey (its tone), its poster too; still there to look back at */
+
+.pg-team-item.cv-entry .pg-entry-text { flex: 1; min-width: 0; }
+.cv-team-time { flex: none; direction: ltr; }
+
+/* The form's footer: save */
+.cv-form-actions { display: flex; gap: 8px; width: 100%; }
+.cv-form-actions .tk-btn.primary { flex: 1; justify-content: center; }
+.cv-poster-empty:disabled { cursor: default; opacity: .6; }
+
+.cv-note-text { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fffbeb; color: #78350f; font-size: .85rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.cv-note-input { min-height: 120px; resize: vertical; }
+.cv-note-read { margin: 0; white-space: pre-wrap; line-height: 1.7; color: var(--text); }
+
+/* The form: the poster and the name */
+.cv-form { display: flex; flex-direction: column; gap: 14px; direction: rtl; }
+.cv-poster-empty { width: 100%; min-height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1.5px dashed #cbd5e1; border-radius: 14px; background: var(--tk-field, #f8fafc); color: #64748b; font: inherit; font-weight: 700; cursor: pointer; }
+.cv-poster-empty:hover { border-color: var(--accent); color: var(--accent); }
+.cv-poster-pick { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+.cv-poster-pick img { width: 100%; max-height: 240px; object-fit: contain; display: block; background: #0f172a; }
+.cv-poster-actions { position: absolute; bottom: 8px; inset-inline: 8px; display: flex; justify-content: space-between; gap: 8px; }
+.cv-poster-actions button { padding: 6px 12px; border-radius: 9px; border: none; background: rgba(255, 255, 255, .95); color: #0f172a; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; }
+.cv-poster-actions button.danger { color: #dc2626; padding: 6px 8px; }
+
+body.dark-mode .cv-note-text { background: rgba(245, 158, 11, .1); color: #fde68a; }
+
+/* A coverage dragged over another day: that day lights up */
+.pg-day.cv-drop-day { outline: 2px dashed #EF4444; outline-offset: 2px; background: #FEF2F2; }
+body.dark-mode .pg-day.cv-drop-day { background: rgba(239, 68, 68, .12); }
+
+/* An attached file (not a picture): its icon, its name */
+.cv-poster-pick.file { min-height: 96px; display: flex; align-items: center; }
+.cv-file-pick { display: flex; align-items: center; gap: 10px; padding: 18px 16px; width: 100%; color: #1D4ED8; font-size: .85rem; font-weight: 700; }
+.cv-file-pick span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.dark-mode .cv-file-pick { color: #93c5fd; }
+.cv-poster-pick.file .cv-poster-actions { position: static; inset: auto; flex: none; display: flex; gap: 6px; padding-inline-end: 12px; background: none; }
+.cv-file-pick { flex: 1; min-width: 0; }
+
+/* Its state, in words */
+.cv-state { flex: none; display: inline-flex; align-items: center; margin-inline-start: auto; }
+.cv-state.st-done { color: #16a34a; }
+.cv-state.st-in_progress { color: #d97706; }
+.cv-state.st-cancelled { color: #64748b; }
+body.dark-mode .cv-state.st-done { color: #86efac; }
+
+/* Without «view»: one's own coverages, a card each — its time, its name, its state and its note */
+.cv-mine { width: 100%; max-width: 640px; margin: 12px auto 0; align-self: center; display: flex; flex-direction: column; gap: 10px; }
+.cv-mine.phone { margin-top: 4px; padding: 0 2px 96px; }
+.cv-mine-empty { text-align: center; padding: 32px 0; }
+.cv-mine-card { display: flex; align-items: stretch; gap: 12px; width: 100%; padding: 12px; border-radius: 16px; border: 1px solid #FECACA; background: #fff; color: var(--text-h, #111827); font: inherit; text-align: start; cursor: default; box-shadow: 0 6px 18px -12px rgba(15, 23, 42, .3); }
+.cv-mine-card.has-file { cursor: pointer; }
+.cv-mine-card.tone-gray { border-color: #E5E7EB; background: #F9FAFB; }
+.cv-mine-card.tone-gray strong { color: #4B5563; }
+.cv-mine-card.st-cancelled strong { text-decoration: line-through; }
+.cv-mine-time { flex: none; width: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 12px; background: #FEF2F2; color: #B91C1C; font-weight: 800; font-size: .95rem; }
+.cv-mine-time small { font-size: .72rem; font-weight: 600; opacity: .75; }
+.cv-mine-card.tone-gray .cv-mine-time { background: #F3F4F6; color: #6B7280; }
+.cv-mine-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+.cv-mine-body strong { font-size: 1rem; line-height: 1.5; overflow-wrap: break-word; }
+.cv-mine-state { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+.cv-mine-state.st-done { background: #DCFCE7; color: #15803D; }
+.cv-mine-state.st-in_progress { background: #FEF3C7; color: #B45309; }
+.cv-mine-state.st-cancelled { background: #F1F5F9; color: #475569; }
+.cv-mine-note { display: flex; align-items: flex-start; gap: 6px; padding: 8px 10px; border-radius: 10px; background: #FFFBEB; color: #78350F; font-size: .85rem; line-height: 1.6; white-space: pre-wrap; }
+.cv-mine-note svg { flex: none; margin-top: 3px; color: #D97706; }
+body.dark-mode .cv-mine-card { background: var(--card-bg); border-color: rgba(239, 68, 68, .35); color: var(--text-h); }
+body.dark-mode .cv-mine-card.tone-gray { background: var(--card-bg); border-color: var(--border); }
+body.dark-mode .cv-mine-card.tone-gray strong { color: var(--text); }
+body.dark-mode .cv-mine-time { background: rgba(239, 68, 68, .14); color: #FCA5A5; }
+body.dark-mode .cv-mine-card.tone-gray .cv-mine-time { background: rgba(148, 163, 184, .12); color: #CBD5E1; }
+body.dark-mode .cv-mine-state.st-done { background: rgba(34, 197, 94, .15); color: #86EFAC; }
+body.dark-mode .cv-mine-state.st-cancelled { background: rgba(148, 163, 184, .15); color: #CBD5E1; }
+body.dark-mode .cv-mine-note { background: rgba(245, 158, 11, .1); color: #FDE68A; }
+
+/* A coverage's picture or file: its own window */
+.cvf-overlay { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, .72); backdrop-filter: blur(6px); animation: cvfFade .18s ease-out; }
+@keyframes cvfFade { from { opacity: 0; } }
+@keyframes cvfPop { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+.cvf-dialog { width: min(760px, 100%); max-height: calc(100vh - 40px); display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; background: var(--card-bg, #fff); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); animation: cvfPop .22s cubic-bezier(.2, .9, .3, 1.2); }
+.cvf-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 12px; border-bottom: 1px solid var(--border, #E5E7EB); }
+.cvf-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cvf-title strong { font-size: 1.02rem; color: var(--text-h, #111827); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cvf-title span { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: #FEF2F2; color: #B91C1C; font-size: .78rem; font-weight: 700; }
+.cvf-close { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 12px; background: var(--bg, #F3F4F6); color: var(--text, #374151); cursor: pointer; }
+.cvf-close:hover { background: #FEE2E2; color: #B91C1C; }
+/* A picture: the window takes its size, the picture fills it */
+.cvf-dialog.image { width: auto; max-width: min(1000px, 100%); }
+.cvf-image { position: relative; min-height: 160px; min-width: 260px; display: flex; align-items: center; justify-content: center; background: var(--card-bg, #fff); }
+.cvf-image img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 110px); opacity: 0; transition: opacity .25s ease; }
+.cvf-image img.on { opacity: 1; }
+.cvf-wait { position: absolute; color: #94A3B8; }
+.cvf-frame { flex: 1; width: 100%; border: none; background: #fff; }
+.cvf-file { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px 28px; text-align: center; }
+.cvf-file-icon { width: 76px; height: 76px; display: inline-flex; align-items: center; justify-content: center; border-radius: 22px; background: #EFF6FF; color: #2563EB; }
+.cvf-file-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; font-weight: 700; color: var(--text, #374151); }
+.cvf-open { margin-top: 6px; min-width: 170px; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 20px; border-radius: 12px; background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); color: #fff; font-weight: 700; font-size: .92rem; text-decoration: none; box-shadow: 0 10px 22px -10px rgba(185, 28, 28, .6); }
+.cvf-open:active { transform: scale(.98); }
+/* The computer: a file in a window too (a PDF tall, another file a small card) */
+.cvf-dialog.pdf { height: calc(100vh - 40px); }
+.cvf-dialog.file { width: min(420px, 100%); }
+/* The phone: a picture's window across the screen, the picture its width */
+@media (max-width: 767px) {
+  .cvf-overlay.image { padding: 14px; }
+  .cvf-dialog.image { width: 100%; border-radius: 20px; max-height: calc(100vh - 28px); }
+  .cvf-image img { width: 100%; max-height: calc(100vh - 110px); object-fit: contain; }
+}
+body.dark-mode .cvf-title span { background: rgba(239, 68, 68, .14); color: #FCA5A5; }
+body.dark-mode .cvf-file-icon { background: rgba(37, 99, 235, .15); color: #93C5FD; }
+body.dark-mode .cvf-close:hover { background: rgba(239, 68, 68, .14); color: #FCA5A5; }

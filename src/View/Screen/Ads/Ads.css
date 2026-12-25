@@ -1,0 +1,128 @@
+/* «الإشهارات»: one table, as on the other pages */
+.ad-thumb { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; overflow: hidden; background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+.ad-thumb.audiovisual { background: rgba(124, 58, 237, .1); color: #7c3aed; }
+.ad-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ad-name-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ad-name-cell > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ad-name-cell strong { font-weight: 700; color: var(--text-h, #1f2937); }
+.ad-name-cell small { font-size: .78rem; color: var(--text-muted, #64748b); }
+.ad-name-cell .tc-row-check { margin: 0 10px; }
+.tc-badge.ad-type.audiovisual { background: rgba(124, 58, 237, .1); color: #7c3aed; }
+.ad-ltr { text-align: right; }
+.ad-price { font-weight: 800; color: var(--text-h, #1f2937); white-space: nowrap; }
+.ad-none { color: var(--text-muted, #94a3b8); }
+.tc-paid-state.over { background: rgba(239, 68, 68, .12); color: #dc2626; }
+.tc-paid-state svg { flex-shrink: 0; }
+
+/* The dialog */
+.ad-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .ad-row { grid-template-columns: 1fr; } }
+.ad-photo-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 130px; border-radius: 14px; border: 2px dashed var(--border, #d1d5db); background: transparent; color: var(--text-muted, #64748b); font: inherit; font-weight: 700; cursor: pointer; }
+.ad-photo-pick:hover { border-color: var(--accent, #ef4444); color: var(--accent, #ef4444); }
+.ad-photo { position: relative; height: 170px; border-radius: 14px; overflow: hidden; background: #f1f5f9; }
+.ad-photo img { width: 100%; height: 100%; object-fit: cover; }
+.ad-photo .tc-icon { position: absolute; top: 8px; inset-inline-start: 8px; background: rgba(255, 255, 255, .92); }
+
+body.dark-mode .ad-card-img, body.dark-mode .ad-photo { background: rgba(255, 255, 255, .05); }
+
+.ad-page .custom-table .tc-badge, .ad-page .custom-table .ad-ltr, .ad-page .custom-table td[data-label="المدفوع"] { white-space: nowrap; }
+.ad-name-cell .ad-mail { text-align: right; }
+
+/* «إشهار جديد»: its kind first */
+.ad-dlg-type { font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); vertical-align: middle; margin-inline-start: 6px; }
+.ad-pick-dialog { max-width: 520px; }
+.ad-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-bottom: 6px; }
+@media (max-width: 480px) { .ad-pick { grid-template-columns: 1fr; } }
+.ad-pick-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 14px; border-radius: 16px; border: 1.5px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); color: var(--text-h, #1f2937); font: inherit; cursor: pointer; text-align: center; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.ad-pick-opt:hover { border-color: var(--accent, #ef4444); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 24, 40, .08); }
+.ad-pick-opt strong { font-size: 1.05rem; font-weight: 800; }
+.ad-pick-opt small { font-size: .78rem; color: var(--text-muted, #64748b); line-height: 1.5; }
+.ad-pick-icon { width: 60px; height: 60px; border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+.ad-pick-opt.audiovisual .ad-pick-icon { background: rgba(124, 58, 237, .1); color: #7c3aed; }
+
+/* Amounts: 1.250.000,00 */
+.tc-field input.ad-money { font-weight: 800; direction: ltr; text-align: right; }
+.tc-field input.ad-money.big { height: 52px; font-size: 1.3rem; }
+
+/* «دفع» */
+.ad-pay-dialog { max-width: 500px; }
+.ad-pay-name { font-size: 1.05rem; font-weight: 800; color: var(--text-h, #1f2937); }
+.ad-pay-head { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ad-pay-head > span { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: var(--bg, #f8fafc); border: 1px solid var(--border, #e5e7eb); min-width: 0; }
+.ad-pay-head small { font-size: .72rem; font-weight: 700; color: var(--text-muted, #64748b); }
+.ad-pay-head b { font-size: .9rem; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-h, #1f2937); }
+.ad-pay-head b.paid { color: #059669; }
+.ad-pay-head b.left { color: #d97706; }
+.ad-pay-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ad-pay-quick button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px; border-radius: 12px; border: 1.5px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); color: var(--text-h, #1f2937); font: inherit; cursor: pointer; min-width: 0; }
+.ad-pay-quick button b { font-size: .82rem; font-weight: 800; }
+.ad-pay-quick button small { font-size: .7rem; color: var(--text-muted, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ad-pay-quick button.on { border-color: var(--accent, #ef4444); background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+@media (max-width: 420px) { .ad-pay-head b { font-size: .8rem; } }
+.ad-paid-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; white-space: nowrap; }
+
+/* «مستحقات غير مستلمة» (the debts page) */
+.ad-recv { display: flex; flex-direction: column; gap: 14px; }
+.tk-mpage .ad-recv { --ms-card: var(--card-bg, #fff); --ms-border: var(--border, #e2e8f0); --ms-text: var(--text-h, #0f172a); --ms-muted: var(--text-muted, #64748b); padding: 0 0 110px; }
+.ad-recv-total { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 18px; border-radius: 16px; background: linear-gradient(135deg, rgba(245, 158, 11, .14), rgba(245, 158, 11, .05)); border: 1px solid rgba(245, 158, 11, .3); }
+.ad-recv-total span { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: #b45309; }
+.ad-recv-total b { font-size: 1.25rem; font-weight: 900; color: var(--text-h, #1f2937); white-space: nowrap; }
+.ad-recv-total small { margin-inline-start: auto; color: var(--text-muted, #64748b); font-weight: 700; }
+.ad-recv-of { font-size: .72rem; color: var(--text-muted, #64748b); white-space: nowrap; }
+.tk-mpage .ad-recv .meq-list { padding: 0; }
+button.ad-thumb { border: none; padding: 0; cursor: zoom-in; font: inherit; transition: transform .15s, box-shadow .15s; }
+button.ad-thumb:hover { transform: scale(1.06); box-shadow: 0 4px 12px rgba(16, 24, 40, .15); }
+
+/* A card (the phone): its picture and name on a line, its price and what is left on another: nothing beside the name */
+.ad-c-top { display: flex; align-items: center; gap: 12px; }
+.ad-c-name { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ad-c-name strong { font-size: .98rem; font-weight: 800; line-height: 1.5; color: var(--text-h, #1f2937); overflow-wrap: anywhere; }
+.ad-c-name small { font-size: .76rem; font-weight: 600; color: var(--text-muted, #64748b); }
+.ad-c-arrow { flex-shrink: 0; color: var(--text-muted, #94a3b8); transition: transform .3s ease; }
+.ad-open .ad-c-arrow { transform: rotate(180deg); color: var(--accent, #ef4444); }
+.ad-c-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding-top: 10px; border-top: 1px solid var(--border, #eef0f3); }
+.ad-c-foot .ad-price { font-size: 1.05rem; font-weight: 900; }
+/* Opened: what is left is said under, once */
+.ad-open .ad-c-foot .tc-paid-state.owed { display: none; }
+
+/* Opened by a tap, as a card of «الانشغالات»: it stands out and grows to all its details */
+.ad-page .ad-c.ad-open { border-color: var(--accent, #ef4444); box-shadow: 0 4px 10px rgba(16, 24, 40, .06), 0 18px 40px rgba(16, 24, 40, .14); animation: ad-grow .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes ad-grow { 0% { transform: scale(.97); } 60% { transform: scale(1.02); } 100% { transform: scale(1); } }
+.ad-more { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; opacity: 0; visibility: hidden; margin-top: -10px; transition: grid-template-rows .35s ease, opacity .25s ease, margin .35s ease, visibility .35s; }
+.ad-more > div { overflow: hidden; min-height: 0; min-width: 0; }
+.ad-open .ad-more { grid-template-rows: 1fr; opacity: 1; visibility: visible; margin-top: 0; }
+.ad-more-in { display: flex; flex-direction: column; gap: 12px; }
+
+/* What is paid and left, and how far it is */
+.ad-sum { padding: 12px 14px; border-radius: 14px; background: rgba(148, 163, 184, .1); border: 1px solid rgba(148, 163, 184, .18); }
+.ad-sum-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+.ad-sum-row > span { display: flex; flex-direction: column; gap: 2px; }
+.ad-sum-row small { font-size: .74rem; font-weight: 600; color: var(--text-muted, #64748b); }
+.ad-sum-row b { font-size: .92rem; font-weight: 800; white-space: nowrap; }
+.ad-sum-row b.paid { color: #059669; }
+.ad-sum-row b.left { color: #d97706; }
+.ad-bar { height: 7px; margin-top: 10px; border-radius: 99px; overflow: hidden; background: rgba(148, 163, 184, .28); }
+.ad-bar i { display: block; height: 100%; border-radius: 99px; background: #10b981; }
+
+/* Its picture or file */
+.ad-more-pic { display: block; width: 100%; height: 150px; padding: 0; border: 1px solid var(--border, #e5e7eb); border-radius: 14px; overflow: hidden; background: var(--bg, #f1f5f9); cursor: zoom-in; }
+.ad-more-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ad-more-file { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); color: var(--text-h, #1f2937); font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
+.ad-more-file svg { flex-shrink: 0; color: var(--accent, #ef4444); }
+.ad-more-file span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Each detail: its icon, its name, and under it the whole value */
+.ad-lines { margin: 0; display: grid; gap: 12px; }
+.ad-lines > div { display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 11px; align-items: center; }
+.ad-line-icon { grid-row: span 2; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+.ad-lines dt { font-size: .74rem; font-weight: 600; line-height: 1.5; color: var(--text-muted, #64748b); }
+.ad-lines dd { margin: 0; font-size: .9rem; font-weight: 700; line-height: 1.6; color: var(--text-h, #1f2937); overflow-wrap: anywhere; }
+.ad-lines dd.over { color: #dc2626; }
+.ad-by { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding-top: 10px; border-top: 1px dashed var(--border, #e5e7eb); font-size: .76rem; font-weight: 600; color: var(--text-muted, #64748b); }
+
+/* The computer's window: its type and price, then its details two by two */
+.ad-view-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.ad-view-top .ad-price { font-size: 1.15rem; font-weight: 900; }
+.ad-view .ad-more-in { gap: 16px; }
+.ad-view .ad-lines { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 20px; }
+.ad-view .ad-more-pic { height: 220px; }

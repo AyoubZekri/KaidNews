@@ -1,0 +1,101 @@
+/* «النقل والقهوة»: the page uses the equipment pages' table, header and dialog; these are its own bits, in the app's red */
+.tc-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: .82rem; font-weight: 700; background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+.tc-avatar { color: var(--accent, #ef4444) !important; background: var(--accent-bg, rgba(239, 68, 68, .1)) !important; }
+
+/* The add dialog */
+.tc-dialog { max-width: 520px; }
+.tc-form { display: flex; flex-direction: column; gap: 16px; padding: 24px !important; max-height: 68vh; overflow-y: auto; }
+
+/* Transport or coffee */
+.tc-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tc-kind {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; cursor: pointer;
+  border: 2px solid var(--border, #e5e7eb); border-radius: 16px; background: var(--bg, #f9fafb); color: var(--text-muted, #6b7280);
+  font-family: inherit; font-size: 1.05rem; font-weight: 700; transition: all .15s;
+}
+.tc-kind.on { border-color: var(--accent, #ef4444); background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+
+.tc-field { display: flex; flex-direction: column; gap: 8px; }
+.tc-field > label, .tc-types-head label { font-weight: 600; font-size: .9rem; color: var(--text-h, #111827); }
+.tc-field input, .tc-type-form input {
+  width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--border, #e5e7eb); border-radius: 12px;
+  background: var(--bg, #f9fafb); color: var(--text-h, #111827); font-family: inherit; font-size: 1rem;
+}
+.tc-field input:focus, .tc-type-form input:focus { outline: none; border-color: var(--accent, #ef4444); }
+.tc-err { color: #ef4444; font-size: .8rem; }
+.tc-empty { color: var(--text-muted, #6b7280); text-align: center; margin: 8px 0; font-size: .9rem; }
+
+/* The kinds of coffee */
+.tc-types-head { display: flex; align-items: center; justify-content: space-between; }
+.tc-link { display: inline-flex; align-items: center; gap: 4px; border: none; background: none; color: var(--accent, #ef4444); font-family: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+.tc-type-form { display: grid; grid-template-columns: 1fr 100px auto auto; gap: 6px; align-items: center; }
+.tc-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+.tc-type {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 6px 10px; cursor: pointer;
+  border: 2px solid var(--border, #e5e7eb); border-radius: 14px; background: var(--bg, #f9fafb); color: var(--accent, #ef4444); text-align: center;
+}
+.tc-type strong { color: var(--text-h, #111827); font-size: .92rem; }
+.tc-type span { font-size: .8rem; color: var(--text-muted, #6b7280); font-weight: 600; }
+.tc-type.on { border-color: var(--accent, #ef4444); background: var(--accent-bg, rgba(239, 68, 68, .1)); }
+
+/* How many: a label and a − n + stepper on one line */
+.tc-qty { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; background: var(--bg, #f3f4f6); }
+.tc-qty label { font-weight: 600; font-size: .9rem; color: var(--text-h, #111827); }
+.tc-stepper { display: inline-flex; align-items: center; border: 1px solid var(--border, #e5e7eb); border-radius: 12px; background: var(--card-bg, #fff); overflow: hidden; }
+.tc-stepper button { width: 40px; height: 38px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--accent, #ef4444); }
+.tc-stepper button:disabled { color: var(--text-muted, #9ca3af); opacity: .5; cursor: default; }
+.tc-stepper b { min-width: 42px; text-align: center; font-size: 1.1rem; border-inline: 1px solid var(--border, #e5e7eb); line-height: 38px; color: var(--text-h, #111827); }
+
+.tc-total { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 12px; background: var(--bg, #f3f4f6); }
+.tc-total b { font-size: 1.25rem; }
+
+
+.tc-icon { border: 1px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); border-radius: 10px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted, #6b7280); flex-shrink: 0; }
+.tc-icon.ok { background: #10b981; border-color: #10b981; color: #fff; }
+
+.tc-op-amount { white-space: nowrap; font-size: .95rem; }
+.tc-op-amount.transport { color: #ef4444; }
+.tc-op-amount.coffee { color: #10b981; }
+
+.tc-spin { animation: tc-spin 1s linear infinite; }
+@keyframes tc-spin { to { transform: rotate(360deg); } }
+
+/* Not paid in full: the rest owed */
+.tc-paid-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tc-paid-switch button { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 11px; border-radius: 12px; border: 2px solid var(--border, #e5e7eb); background: var(--bg, #f9fafb); color: var(--text-muted, #6b7280); font-family: inherit; font-weight: 700; cursor: pointer; }
+.tc-paid-switch button.on.done { border-color: #10b981; background: rgba(16, 185, 129, .1); color: #059669; }
+.tc-paid-switch button.on.owed { border-color: #f59e0b; background: rgba(245, 158, 11, .12); color: #b45309; }
+.tc-paid-state { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.tc-paid-state.done { background: rgba(16, 185, 129, .12); color: #059669; }
+.tc-paid-state.owed { background: rgba(245, 158, 11, .14); color: #b45309; }
+
+/* Choosing several operations or kinds (long press) */
+.tc-row-picked td { background: var(--accent-bg, rgba(239, 68, 68, .1)) !important; }
+.tc-op-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.meq-op.tc-op-row.picked { outline: 2px solid var(--accent, #ef4444); background: var(--accent-bg, rgba(239, 68, 68, .1)); }
+.tc-row-check { color: var(--accent, #ef4444); vertical-align: middle; margin-inline-end: 6px; }
+.tc-op-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.tc-type { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tc-type.picking { border-style: dashed; }
+.tc-type.picking.on { border-style: solid; }
+.tc-type-check { position: absolute; top: 6px; left: 6px; color: var(--accent, #ef4444); }
+.tc-pick-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 12px; background: var(--accent-bg, rgba(239, 68, 68, .1)); }
+.tc-pick-bar span { font-weight: 700; font-size: .88rem; margin-inline-end: auto; color: var(--accent, #ef4444); }
+.tc-pick-bar button:not(.tc-icon) { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--border, #e5e7eb); background: var(--card-bg, #fff); color: var(--text-h, #111827); font-family: inherit; font-weight: 700; cursor: pointer; }
+.tc-pick-bar button.danger { background: var(--accent, #ef4444); border-color: var(--accent, #ef4444); color: #fff; }
+
+/* Phones */
+@media (max-width: 768px) {
+  .tc-page .tk-mfilters { grid-template-columns: 1fr; }
+  .tc-form { padding: 18px !important; max-height: none; }
+  .tc-type-form { grid-template-columns: 1fr 80px auto auto; }
+  .meq-op-top .tc-op-amount { font-size: .88rem; }
+}
+
+/* Hidden while choosing, so the bar at the bottom is clear */
+.tc-page .tk-fab.rc-fab-hidden { display: none; }
+
+/* The selection bar at the bottom (as on «المهام»): every button as its icon only */
+.tsk-selbar.icons-only button:not(.tsk-selbar-x) { width: 40px !important; padding: 0 !important; justify-content: center; }
+.tsk-selbar.icons-only button > span { display: none !important; }
+.tsk-selbar .tsk-selbar-extra.tc-pay { background: rgba(245, 158, 11, .14); color: #b45309; }

@@ -2,17 +2,18 @@
   // F5 / the green ▶ in «Run and Debug»: pick what to run from the list
   "version": "0.2.0",
   "configurations": [
+
     {
-      "name": "🌐 Web (المتصفح)",
+      "name": "🌐 Web ",
       "type": "node-terminal",
       "request": "launch",
       "command": "npm run dev"
     },
     {
-      "name": "📱 Web (للهاتف على نفس الشبكة)",
+      "name": "📱 Android",
       "type": "node-terminal",
       "request": "launch",
-      "command": "npm run dev:phone"
+      "command": "npm run android"
     },
     {
       "name": "🗄️ Backend (Laravel)",

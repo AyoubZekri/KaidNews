@@ -4,9 +4,11 @@ import { DateInput } from '../shared/DateInput';
 
 interface CustomInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
+  /** A message under the field (red) */
+  error?: string | null;
 }
 
-export const CustomInput: React.FC<CustomInputProps> = ({ label, type, ...props }) => {
+export const CustomInput: React.FC<CustomInputProps> = ({ label, type, error, ...props }) => {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === 'password';
   const inputType = isPassword ? (showPassword ? 'text' : 'password') : type;
@@ -46,6 +48,7 @@ export const CustomInput: React.FC<CustomInputProps> = ({ label, type, ...props 
           </button>
         )}
       </div>
+      {error && <span style={{ color: '#EF4444', fontSize: '0.85rem', marginTop: '4px', display: 'block' }}>{error}</span>}
     </div>
   );
 };

@@ -1,0 +1,1111 @@
+.fin-scope { display: contents; }
+
+/* OEO's shared styles (from its Home / Members / other pages' CSS, global there) that the finance pages use, kept to
+   the finance pages (.fin-scope) so the rest of KaidNews is untouched */
+/* index.css */
+:where(.fin-scope) .close-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* index.css */
+:where(.fin-scope) .close-btn:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-h);
+}
+
+/* index.css */
+:where(.fin-scope) .btn-cancel {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* index.css */
+:where(.fin-scope) .btn-cancel:hover {
+  background-color: var(--bg-hover);
+}
+
+/* index.css */
+:where(.fin-scope) .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+/* index.css */
+:where(.fin-scope) .form-group label {
+  font-size: 0.95rem;
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+/* index.css */
+:where(.fin-scope) .form-group input, :where(.fin-scope) .form-group select, :where(.fin-scope) .form-group textarea, :where(.fin-scope) .form-control {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background-color: var(--bg);
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+  outline: none;
+  box-sizing: border-box;
+}
+
+/* index.css */
+:where(.fin-scope) .form-group input:focus, :where(.fin-scope) .form-group select:focus, :where(.fin-scope) .form-group textarea:focus, :where(.fin-scope) .form-control:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+/* index.css */
+:where(.fin-scope) .form-row {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+}
+
+/* index.css */
+@media (max-width: 640px) {
+  :where(.fin-scope) .form-row {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+/* index.css */
+:where(.fin-scope) .table-pagination-wrapper {
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--border);
+}
+
+/* index.css */
+:where(.fin-scope) .custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: transparent;
+}
+
+/* index.css */
+:where(.fin-scope) .custom-table th, :where(.fin-scope) .custom-table td {
+  padding: 16px 20px;
+  text-align: start;
+}
+
+/* index.css */
+:where(.fin-scope) .custom-table thead th {
+  background-color: transparent;
+  color: var(--text-muted, #64748b);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* index.css */
+:where(.fin-scope) .custom-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: all 0.2s ease;
+}
+
+/* index.css */
+:where(.fin-scope) .custom-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+/* index.css */
+:where(.fin-scope) .custom-table tbody tr:hover {
+  background-color: var(--bg-hover);
+  transform: scale(1.002);
+}
+
+/* index.css */
+:where(.fin-scope) .custom-table td {
+  vertical-align: middle;
+  font-size: 0.95rem;
+  color: var(--text-h);
+}
+
+/* index.css */
+@media (max-width: 768px) {
+  :where(.fin-scope) .table-pagination-wrapper {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  :where(.fin-scope) .custom-table {
+    display: block;
+    border: none;
+    background-color: transparent;
+    box-shadow: none;
+  }
+  :where(.fin-scope) .custom-table thead {
+    display: none;
+  }
+  :where(.fin-scope) .custom-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  :where(.fin-scope) .custom-table tbody tr {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--card-bg, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    margin-bottom: 0;
+  }
+  :where(.fin-scope) .custom-table tbody tr:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+  }
+  :where(.fin-scope) .custom-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+  :where(.fin-scope) .custom-table td:last-child {
+    border-bottom: none;
+  }
+  :where(.fin-scope) .custom-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    background-color: var(--bg-hover);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  :where(.fin-scope) .custom-table td.actions-cell::before {
+    display: none !important;
+  }
+}
+
+/* index.css */
+@media (max-width: 480px) {
+  :where(.fin-scope) .custom-table tbody {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  :where(.fin-scope) .custom-table tbody tr {
+    padding: 12px;
+    border-radius: 14px;
+  }
+  :where(.fin-scope) .custom-table td {
+    padding: 8px 0;
+    font-size: 0.88rem;
+  }
+  :where(.fin-scope) .custom-table td::before {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+}
+
+/* index.css */
+@media (max-width: 320px) {
+  :where(.fin-scope) .custom-table tbody {
+    gap: 10px;
+  }
+  :where(.fin-scope) .custom-table tbody tr {
+    padding: 10px;
+    border-radius: 12px;
+  }
+  :where(.fin-scope) .custom-table td {
+    padding: 6px 0;
+    font-size: 0.8rem;
+  }
+  :where(.fin-scope) .custom-table td::before {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+  }
+}
+
+/* index.css */
+:where(.fin-scope) .payments-actions {
+  flex-direction: row-reverse !important;
+  justify-content: flex-end !important;
+}
+
+/* index.css */
+:where(.fin-scope) .funds-actions { justify-content: flex-start !important; }
+
+/* index.css */
+:where(.fin-scope) .sticky-top { position: sticky; top: 0; z-index: 20; margin-top: -20px !important; padding-top: 20px; padding-bottom: 12px; background: var(--bg); }
+
+/* index.css */
+:where(.fin-scope) .sticky-top-m { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 20; margin-inline: -20px; padding: 8px 20px 10px; background: var(--bg); }
+
+/* View\Mobile\MobileAbsences\MobileAbsences.css */
+:where(.fin-scope) .me-input.is-missing { border-color: #ef4444 !important; }
+
+/* View\Mobile\MobileDisciplinary\MobileDisciplinary.css */
+:where(.fin-scope) .tone-amber { --md-type: #f59e0b; }
+
+/* View\Mobile\MobileDisciplinary\MobileDisciplinary.css */
+:where(.fin-scope) .tone-red { --md-type: #ef4444; }
+
+/* View\Mobile\MobileDisciplinary\MobileDisciplinary.css */
+:where(.fin-scope) .tone-blue { --md-type: #3b82f6; }
+
+/* View\Mobile\MobileDisciplinary\MobileDisciplinary.css */
+:where(.fin-scope) .tone-violet { --md-type: #8b5cf6; }
+
+/* View\Mobile\MobileDisciplinary\MobileDisciplinaryActions.css */
+:where(.fin-scope) a.me-btn { text-decoration: none; }
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-card);
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-section-title > span {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--ms-accent);
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ms-muted);
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-label svg { color: var(--ms-accent); }
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-btn {
+  flex: 1;
+  height: 50px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-card);
+  color: var(--ms-text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-btn:active { transform: scale(0.98); }
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-btn.primary {
+  flex: 2;
+  border: none;
+  background: linear-gradient(135deg, #f87171, #ef4444 55%, #dc2626);
+  color: #fff;
+  box-shadow: 0 12px 24px -10px rgba(239, 68, 68, 0.8);
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-btn.danger {
+  color: var(--me-weak);
+  background: color-mix(in srgb, var(--me-weak) 10%, transparent);
+  border-color: color-mix(in srgb, var(--me-weak) 30%, transparent);
+}
+
+/* View\Mobile\MobileEvaluations\MobileEvaluations.css */
+:where(.fin-scope) .me-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* View\Mobile\MobileMedical\MobileMedical.css */
+:where(.fin-scope) .tone-red { --mmd2-s: #ef4444; }
+
+/* View\Mobile\MobileMedical\MobileMedical.css */
+:where(.fin-scope) .tone-amber { --mmd2-s: #f59e0b; }
+
+/* View\Mobile\MobileMedical\MobileMedical.css */
+:where(.fin-scope) .tone-blue { --mmd2-s: #3b82f6; }
+
+/* View\Mobile\MobileMedical\MobileMedical.css */
+:where(.fin-scope) .tone-green { --mmd2-s: #10b981; }
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .amount-cell {
+  font-weight: 800;
+  font-family: var(--sans);
+  color: var(--text-h);
+  font-size: 1.05rem;
+}
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .btn-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .btn-action.view-btn {
+  background-color: #eff6ff;
+  color: #3b82f6;
+  font-weight: 600;
+  font-family: var(--sans);
+}
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .btn-action.view-btn:hover { background-color: #dbeafe; transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2); }
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .btn-action.edit-btn { background-color: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .btn-action.edit-btn:hover { background-color: #dcfce7; transform: scale(1.1); box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.2); }
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .btn-action.delete-btn { background-color: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+/* View\Screen\Contracts\Contracts.css */
+:where(.fin-scope) .btn-action.delete-btn:hover { background-color: #fee2e2; transform: scale(1.1); box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.2); }
+
+/* View\Screen\Contracts\Contracts.css */
+@media (max-width: 1100px) {
+  :where(.fin-scope) .btn-action.view-btn {
+    flex: 1;
+  }
+}
+
+/* View\Screen\Disciplinary\Dialogs\DecisionDesign.css */
+:where(.fin-scope) .tone-amber { --dv: #f59e0b; }
+
+/* View\Screen\Disciplinary\Dialogs\DecisionDesign.css */
+:where(.fin-scope) .tone-red { --dv: #ef4444; }
+
+/* View\Screen\Disciplinary\Dialogs\DecisionDesign.css */
+:where(.fin-scope) .tone-violet { --dv: #8b5cf6; }
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .receipt-wrapper {
+  position: relative;
+  width: 210mm;
+  height: 296mm;
+  font-family: Arial, Helvetica, sans-serif !important;
+  color: #000;
+  direction: rtl;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: white;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .receipt-wrapper * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .receipt-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: 30mm 15mm 20mm 15mm; 
+  box-sizing: border-box;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .receipt-main-title {
+  background-color: transparent;
+  color: #EF4444; 
+  text-align: center;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 900;
+  margin-bottom: 15px;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .top-details {
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid #000;
+  margin-bottom: 15px;
+  background-color: transparent;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .top-details > div {
+  padding: 5px 8px;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .top-details > div:first-child {
+  border-left: 1px solid #000;
+  flex: 1;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .section-title {
+  text-align: center;
+  color: #EF4444; 
+  font-weight: 800;
+  font-size: 18px;
+  margin: 10px 0 5px 0;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 15px;
+  background-color: transparent;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .receipt-table th, :where(.fin-scope) .receipt-table td {
+  border: 1px solid #000;
+  padding: 6px 8px;
+  font-size: 15px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .receipt-table th {
+  background-color: #f9fafb;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .col-50 { width: 50%; }
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .declaration-text {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 15px;
+  text-align: justify;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .signature-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 20px;
+  background-color: transparent;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .signature-table th, :where(.fin-scope) .signature-table td {
+  border: 1px solid #000;
+  text-align: center;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .signature-table th {
+  padding: 5px;
+  font-size: 15px;
+}
+
+/* View\Screen\Disciplinary\Printable\PrintableIncidentReport.css */
+:where(.fin-scope) .signature-table td {
+  height: 80px;
+  vertical-align: top;
+  padding: 5px;
+}
+
+/* View\Screen\Equipment\Equipment.css */
+:where(.fin-scope) .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+/* View\Screen\Equipment\Equipment.css */
+:where(.fin-scope) .form-group label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-h, #1f2937);
+}
+
+/* View\Screen\Equipment\EquipmentOperations.css */
+:where(.fin-scope) .form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+/* View\Screen\Equipment\EquipmentOperations.css */
+:where(.fin-scope) .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 0 !important;
+}
+
+/* View\Screen\Equipment\EquipmentOperations.css */
+:where(.fin-scope) .form-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #334155;
+  font-size: 0.95rem;
+}
+
+/* View\Screen\Equipment\EquipmentOperations.css */
+@media (max-width: 768px) {
+  :where(.fin-scope) .form-row {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* View\Screen\Equipment\PrintableReceipt\PrintableEquipmentReceipt.css */
+:where(.fin-scope) .receipt-wrapper {
+  position: relative;
+  width: 210mm;
+  height: 296mm; 
+  font-family: Arial, Helvetica, sans-serif !important;
+  color: #000;
+  direction: rtl;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: white;
+}
+
+/* View\Screen\Equipment\PrintableReceipt\PrintableEquipmentReceipt.css */
+:where(.fin-scope) .receipt-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  
+  padding: 30mm 15mm 20mm 15mm; 
+  box-sizing: border-box;
+}
+
+/* View\Screen\Feedback\Feedback.css */
+:where(.fin-scope) .tone-amber { --fb-t: #f59e0b; }
+
+/* View\Screen\Feedback\Feedback.css */
+:where(.fin-scope) .tone-red { --fb-t: #ef4444; }
+
+/* View\Screen\Feedback\Feedback.css */
+:where(.fin-scope) .tone-blue { --fb-t: #3b82f6; }
+
+/* View\Screen\Feedback\Feedback.css */
+:where(.fin-scope) .tone-green { --fb-t: #10b981; }
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .section-title {
+  font-size: 1.35rem;
+  color: var(--text-h);
+  margin: 0;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .section-title svg {
+  color: var(--accent);
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .amount-cell {
+  font-weight: 800 !important;
+  font-family: var(--sans);
+  font-size: 1.15rem;
+}
+
+/* View\Screen\Home\Home.css */
+@media (max-width: 768px) {
+  :where(.fin-scope) .dialog-content {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0;
+    margin: 0;
+  }
+  :where(.fin-scope) .dialog-body {
+    padding: 14px;
+    overflow-x: hidden;
+  }
+  :where(.fin-scope) .dialog-header {
+    padding: 16px;
+  }
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .dialog-content {
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .dialog-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .dialog-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--text-h);
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .close-btn:hover {
+  color: #ef4444;
+}
+
+/* View\Screen\Home\Home.css */
+:where(.fin-scope) .dialog-body {
+  padding: 24px;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-primary, :where(.fin-scope) .btn-cancel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-family: var(--sans);
+  font-weight: 600;
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-primary {
+  background-color: var(--accent);
+  color: white;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-primary:hover {
+  opacity: 0.9;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-cancel {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  color: var(--text-h);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-cancel:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .tabs-container {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 1px;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 12px 24px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--sans);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .tab-btn:hover {
+  color: var(--text-h);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .tab-btn.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .members-table-wrapper {
+  overflow-x: auto;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-action.view-btn {
+  background-color: #eff6ff;
+  color: #3b82f6;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-action.view-btn:hover {
+  background-color: #dbeafe;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-action.edit-btn {
+  background-color: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-action.edit-btn:hover {
+  background-color: #dcfce7;
+  transform: scale(1.1);
+  box-shadow: 0 4px 6px -1px rgba(22, 163, 74, 0.2);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-action.delete-btn {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .btn-action.delete-btn:hover {
+  background-color: #fee2e2;
+  transform: scale(1.1);
+  box-shadow: 0 4px 6px -1px rgba(220, 38, 38, 0.2);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .members-table-wrapper {
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease-out;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-content {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  width: 90%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-header {
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--card-bg);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-h);
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-title h2 {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-title span {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .close-btn:hover {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-body {
+  padding: 32px;
+  overflow-y: auto;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .dialog-footer {
+  padding: 20px 32px;
+  border-top: 1px solid var(--border);
+  background-color: var(--card-bg);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .form-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .form-group label {
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+/* View\Screen\Members\Members.css */
+@media print {
+  :where(.fin-scope) .dialog-content {
+    box-shadow: none;
+    border: none;
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+/* View\Screen\Members\Members.css */
+@media (max-width: 480px) {
+  :where(.fin-scope) .btn-action {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  :where(.fin-scope) .btn-action svg {
+    width: 15px;
+    height: 15px;
+  }
+  :where(.fin-scope) .dialog-content {
+    width: 96% !important;
+    max-height: 94vh !important;
+    border-radius: 14px;
+  }
+  :where(.fin-scope) .dialog-header {
+    padding: 16px;
+  }
+  :where(.fin-scope) .dialog-title h2 {
+    font-size: 1.15rem;
+  }
+  :where(.fin-scope) .dialog-body {
+    padding: 16px;
+  }
+  :where(.fin-scope) .form-row {
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  :where(.fin-scope) .dialog-footer {
+    padding: 14px 16px;
+  }
+}
+
+/* View\Screen\Members\Members.css */
+@media (max-width: 320px) {
+  :where(.fin-scope) .btn-action {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+  }
+  :where(.fin-scope) .btn-action svg {
+    width: 14px;
+    height: 14px;
+  }
+  :where(.fin-scope) .dialog-body {
+    padding: 12px;
+  }
+  :where(.fin-scope) .dialog-header {
+    padding: 12px;
+  }
+}
+
+/* View\Screen\Members\Members.css */
+:where(.fin-scope) .form-control.is-missing { border-color: #ef4444 !important; }
+
+/* View\Screen\Saidpar\Saidpar.css */
+:where(.fin-scope) .section-title {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+  margin-top: 0;
+  font-weight: 700;
+}
+
+/* View\Screen\Tasks\Tasks.css */
+:where(.fin-scope) .tk-field-error { display: flex; align-items: center; gap: 5px; margin-top: 6px; color: #ef4444; font-size: 0.78rem; font-weight: 700; }
+
+/* View\Screen\Tasks\Tasks.css */
+:where(.fin-scope) .tk-actions-row.tsk-sticky { position: sticky; top: 0; z-index: 20; margin-top: -20px; padding: 20px 0 12px; background: var(--bg); }
+
+/* View\Screen\Tasks\Tasks.css */
+:where(.fin-scope) .tk-toolbar.tsk-sticky-m { position: sticky; top: calc(62px + env(safe-area-inset-top)); z-index: 20; margin-inline: -20px; padding: 8px 20px 10px; background: var(--bg); }
+
+/* View\Screen\Travels\Travels.css */
+:where(.fin-scope) .tv-sec > header { align-items: flex-start; }
+
+/* View\Screen\Travels\Travels.css */
+:where(.fin-scope) .tv-sec h4 { display: flex; align-items: center; gap: 6px; }
+
+/* View\Screen\Travels\Travels.css */
+:where(.fin-scope) .tv-sec h4 svg { color: var(--tk-accent); }

@@ -1,0 +1,880 @@
+/* OEO's styles, kept to the finance pages (.fin-scope) */
+:where(.fin-scope) .home-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--sans);
+}
+
+/* Hero Banner */
+:where(.fin-scope) .home-hero {
+  background: linear-gradient(135deg, #EF4444 0%, #991B1B 100%);
+  border-radius: 20px;
+  padding: 32px 40px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 20px 25px -5px rgba(239, 68, 68, 0.3), 0 10px 10px -5px rgba(239, 68, 68, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+:where(.fin-scope) .home-hero::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none"/></svg>') repeat;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+body.dark-mode :where(.fin-scope) .home-hero {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(135deg, #991B1B 0%, #450a0a 100%);
+}
+
+:where(.fin-scope) .hero-content {
+  position: relative;
+  z-index: 10;
+}
+
+:where(.fin-scope) .page-title {
+  font-size: 2rem;
+  margin: 0 0 8px 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+:where(.fin-scope) .page-subtitle {
+  font-size: 1.05rem;
+  margin: 0;
+  opacity: 0.9;
+  font-weight: 500;
+}
+
+:where(.fin-scope) .hero-date {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  padding: 10px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  z-index: 10;
+}
+
+/* Metrics Grid */
+:where(.fin-scope) .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+:where(.fin-scope) .metric-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  position: relative;
+  overflow: hidden;
+}
+
+:where(.fin-scope) .metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 4px; height: 100%;
+  background-color: transparent;
+  transition: background-color 0.3s;
+}
+
+:where(.fin-scope) .metric-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  border-color: var(--border);
+}
+
+body.dark-mode :where(.fin-scope) .metric-card:hover {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+}
+
+:where(.fin-scope) .metric-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background-color: var(--bg-hover);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+
+:where(.fin-scope) .metric-card:hover .metric-icon {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+:where(.fin-scope) .metric-info {
+  flex: 1;
+}
+
+:where(.fin-scope) .metric-info h3 {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin: 0 0 10px 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+:where(.fin-scope) .metric-info .amount {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text-h);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+/* Specific Card Styling */
+:where(.fin-scope) .metric-card.highlight {
+  grid-column: 1 / -1; /* Span full width for the main metric */
+  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  border: none;
+}
+
+body.dark-mode :where(.fin-scope) .metric-card.highlight {
+  background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+}
+
+:where(.fin-scope) .metric-card.highlight .metric-info h3 {
+  color: #94a3b8;
+}
+
+:where(.fin-scope) .metric-card.highlight .metric-info .amount {
+  color: #f8fafc;
+  font-size: 2.5rem;
+}
+
+:where(.fin-scope) .metric-card.highlight .metric-icon {
+  background: rgba(255, 255, 255, 0.1);
+  color: #60a5fa;
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
+}
+
+:where(.fin-scope) .metric-card.highlight::before { background-color: var(--accent); }
+
+:where(.fin-scope) .metric-card.danger:hover { border-color: #ef4444; }
+:where(.fin-scope) .metric-card.danger::before { background-color: #ef4444; }
+:where(.fin-scope) .metric-card.danger .metric-icon {
+  background-color: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+}
+
+:where(.fin-scope) .metric-card.warning:hover { border-color: #f59e0b; }
+:where(.fin-scope) .metric-card.warning::before { background-color: #f59e0b; }
+:where(.fin-scope) .metric-card.warning .metric-icon {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+}
+
+:where(.fin-scope) .metric-card.success:hover { border-color: #10b981; }
+:where(.fin-scope) .metric-card.success::before { background-color: #10b981; }
+:where(.fin-scope) .metric-card.success .metric-icon {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+}
+
+/* Operations Section */
+:where(.fin-scope) .operations-section {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 15px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.02);
+}
+
+:where(.fin-scope) .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 20px;
+}
+
+:where(.fin-scope) .section-title {
+  font-size: 1.35rem;
+  color: var(--text-h);
+  margin: 0;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:where(.fin-scope) .section-title svg {
+  color: var(--accent);
+}
+
+:where(.fin-scope) .table-responsive {
+  overflow-x: auto;
+}
+
+/* Premium Table Styling */
+:where(.fin-scope) .premium-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+  text-align: right;
+  margin-top: -12px;
+}
+
+:where(.fin-scope) .premium-table th {
+  padding: 8px 24px;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: none;
+}
+
+:where(.fin-scope) .premium-table td {
+  padding: 16px 24px;
+  color: var(--text-h);
+  background-color: var(--bg-color);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:where(.fin-scope) .premium-table td:first-child {
+  border-right: 1px solid var(--border);
+  border-top-right-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+:where(.fin-scope) .premium-table td:last-child {
+  border-left: 1px solid var(--border);
+  border-top-left-radius: 16px;
+  border-bottom-left-radius: 16px;
+}
+
+:where(.fin-scope) .premium-table tr {
+  position: relative;
+}
+
+:where(.fin-scope) .premium-table tr:hover td {
+  background-color: var(--bg-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
+  border-color: transparent;
+  z-index: 10;
+}
+
+body.dark-mode :where(.fin-scope) .premium-table tr:hover td {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+}
+
+:where(.fin-scope) .op-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+:where(.fin-scope) .op-icon-wrapper {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--card-bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  border: 1px solid var(--border);
+}
+
+:where(.fin-scope) .date-cell {
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+:where(.fin-scope) .amount-positive {
+  color: #10b981 !important;
+}
+
+body.dark-mode :where(.fin-scope) .amount-positive {
+  color: #34d399 !important;
+}
+
+:where(.fin-scope) .amount-negative {
+  color: #ef4444 !important;
+}
+
+body.dark-mode :where(.fin-scope) .amount-negative {
+  color: #f87171 !important;
+}
+
+:where(.fin-scope) .amount-cell {
+  font-weight: 800 !important;
+  font-family: var(--sans);
+  font-size: 1.15rem;
+}
+
+/* Badges */
+:where(.fin-scope) .badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+:where(.fin-scope) .badge-blue {
+  background-color: var(--accent-bg);
+  color: var(--accent);
+}
+
+body.dark-mode :where(.fin-scope) .badge-blue { color: var(--accent); }
+
+:where(.fin-scope) .badge-purple {
+  background-color: rgba(139, 92, 246, 0.15);
+  color: #7c3aed;
+}
+
+body.dark-mode :where(.fin-scope) .badge-purple { color: #a78bfa; }
+
+:where(.fin-scope) .badge-green {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #059669;
+}
+
+body.dark-mode :where(.fin-scope) .badge-green { color: #34d399; }
+
+:where(.fin-scope) .badge-red {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+}
+
+body.dark-mode :where(.fin-scope) .badge-red { color: #f87171; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+@media (max-width: 768px) {
+  :where(.fin-scope) .home-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  :where(.fin-scope) .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  :where(.fin-scope) .metric-info .amount {
+    font-size: 1.3rem;
+  }
+
+  :where(.fin-scope) .metric-card.highlight .metric-info .amount {
+    font-size: 1.7rem;
+  }
+
+  /* Show labels on metric cards on mobile */
+  :where(.fin-scope) .metric-info h3 {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  /* ── Remove the operations section container on mobile ── */
+  :where(.fin-scope) .operations-section {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  :where(.fin-scope) .table-responsive {
+    overflow-x: hidden;
+  }
+
+  /* ── Premium card layout — no labels ── */
+  :where(.fin-scope) .premium-table {
+    display: block;
+    width: 100%;
+    margin-top: 0;
+  }
+
+  :where(.fin-scope) .premium-table thead {
+    display: none;
+  }
+
+  :where(.fin-scope) .premium-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Each row becomes a card */
+  :where(.fin-scope) .premium-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 6px 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    min-width: 0;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s;
+  }
+
+  :where(.fin-scope) .premium-table tr:hover td {
+    transform: none !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+  }
+
+  /* Hide all labels */
+  :where(.fin-scope) .premium-table td::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  /* All cells: reset desktop styles */
+  :where(.fin-scope) .premium-table td {
+    display: block;
+    padding: 0;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* Cell 1: name+icon → row 1 col 1 */
+  :where(.fin-scope) .premium-table td:nth-child(1) {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  /* Cell 1 icon wrapper */
+  :where(.fin-scope) .premium-table td:nth-child(1) .op-icon-wrapper {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  /* Cell 1 name text */
+  :where(.fin-scope) .premium-table td:nth-child(1) .op-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  :where(.fin-scope) .premium-table td:nth-child(1) .op-name-cell span {
+    font-size: 0.97rem;
+    font-weight: 700;
+    color: var(--text-h);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Cell 2: date → row 2 col 1 */
+  :where(.fin-scope) .premium-table td:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* Cell 3: badge (type) → row 1 col 2 */
+  :where(.fin-scope) .premium-table td:nth-child(3) {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  :where(.fin-scope) .premium-table td:nth-child(3) .badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+  }
+
+  /* Cell 4: amount → row 2 col 2 */
+  :where(.fin-scope) .premium-table td:nth-child(4) {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: left;
+    font-size: 1rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  /* ── Dialog Mobile Styles ── */
+  :where(.fin-scope) .dialog-content {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0;
+    margin: 0;
+  }
+  :where(.fin-scope) .dialog-body {
+    padding: 14px;
+    overflow-x: hidden;
+  }
+  :where(.fin-scope) .dialog-header {
+    padding: 16px;
+  }}
+
+/* Extra small devices (phones, 320px and up) */
+@media (max-width: 480px) {
+  :where(.fin-scope) .home-hero {
+    padding: 16px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+  
+  :where(.fin-scope) .page-title {
+    font-size: 1.35rem;
+  }
+  
+  :where(.fin-scope) .page-subtitle {
+    font-size: 0.9rem;
+  }
+  
+  :where(.fin-scope) .metric-card {
+    padding: 16px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+  
+  :where(.fin-scope) .metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+  
+  :where(.fin-scope) .metric-card.highlight .metric-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+  
+  :where(.fin-scope) .metric-info h3 {
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  :where(.fin-scope) .metric-info .amount {
+    font-size: 1.15rem;
+  }
+  
+  :where(.fin-scope) .metric-card.highlight .metric-info .amount {
+    font-size: 1.45rem;
+  }
+  
+  :where(.fin-scope) .home-container {
+    gap: 16px;
+  }
+  
+  :where(.fin-scope) .metrics-grid {
+    gap: 16px;
+  }
+  
+  /* Operations Table on 320px */
+  :where(.fin-scope) .premium-table tr {
+    padding: 12px;
+    gap: 6px;
+    grid-template-columns: 1fr auto;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(1) .op-icon-wrapper {
+    width: 32px;
+    height: 32px;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(1) .op-name-cell span {
+    font-size: 0.85rem;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(4) {
+    font-size: 0.9rem;
+  }}
+
+/* Ultra small devices (Galaxy Fold, smartwatches, below 320px) */
+@media (max-width: 320px) {
+  :where(.fin-scope) .home-hero {
+    padding: 12px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  
+  :where(.fin-scope) .page-title {
+    font-size: 1.15rem;
+  }
+  
+  :where(.fin-scope) .page-subtitle {
+    font-size: 0.8rem;
+  }
+  
+  :where(.fin-scope) .metric-card {
+    padding: 12px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+  
+  :where(.fin-scope) .metric-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  
+  :where(.fin-scope) .metric-card.highlight .metric-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  
+  :where(.fin-scope) .metric-info h3 {
+    font-size: 0.65rem;
+    margin-bottom: 2px;
+  }
+  
+  :where(.fin-scope) .metric-info .amount {
+    font-size: 0.95rem;
+  }
+  
+  :where(.fin-scope) .metric-card.highlight .metric-info .amount {
+    font-size: 1.15rem;
+  }
+  
+  :where(.fin-scope) .home-container {
+    gap: 12px;
+  }
+  
+  :where(.fin-scope) .metrics-grid {
+    gap: 12px;
+  }
+  
+  :where(.fin-scope) .premium-table tr {
+    padding: 10px;
+    gap: 4px;
+    grid-template-columns: 1fr auto;
+    border-radius: 12px;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(1) .op-icon-wrapper {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(1) .op-name-cell span {
+    font-size: 0.75rem;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(2) {
+    font-size: 0.7rem;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(3) .badge {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+  }
+  
+  :where(.fin-scope) .premium-table td:nth-child(4) {
+    font-size: 0.8rem;
+  }}
+
+/* Dialog Styles for Home */
+:where(.fin-scope) .dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+}
+
+:where(.fin-scope) .dialog-content {
+  background-color: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+:where(.fin-scope) .dialog-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+:where(.fin-scope) .dialog-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  color: var(--text-h);
+}
+
+:where(.fin-scope) .close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 0.2s;
+}
+
+:where(.fin-scope) .close-btn:hover {
+  color: #ef4444;
+}
+
+:where(.fin-scope) .dialog-body {
+  padding: 24px;
+}
+
+
+/* Mobile Dashboard Layout */
+:where(.fin-scope) .mobile-dashboard-wrapper {
+  display: none;
+}
+
+/* Transparent on desktop so the original layout is untouched */
+:where(.fin-scope) .desktop-dashboard-wrapper {
+  display: contents;
+}
+
+@media (max-width: 768px) {
+  :where(.fin-scope) .desktop-dashboard-wrapper {
+    display: none !important;
+  }
+
+  :where(.fin-scope) .mobile-dashboard-wrapper {
+    display: block;
+  }}
+
+/* Income / outgoings cards: the total, then each fund's value */
+:where(.fin-scope) .metric-card.metric-flows { align-items: flex-start; }
+:where(.fin-scope) .metric-funds { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 8px; }
+:where(.fin-scope) .metric-funds li { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .9rem; }
+:where(.fin-scope) .metric-funds li span { min-width: 0; color: var(--text-muted); font-weight: 600; overflow-wrap: anywhere; }
+:where(.fin-scope) .metric-funds li b { font-weight: 800; white-space: nowrap; }
+:where(.fin-scope) .metric-card.success .metric-funds li b { color: #10b981; }
+:where(.fin-scope) .metric-card.danger .metric-funds li b { color: #ef4444; }
+
+/* ── Home cards: no side line, no glow; the icon and the amount in the card's colour ── */
+:where(.fin-scope) .metric-card::before { display: none; }
+:where(.fin-scope) .metric-card.success, :where(.fin-scope) .metric-card.danger, :where(.fin-scope) .metric-card.warning {
+  --tone: #10b981;
+  background: var(--card-bg);
+}
+:where(.fin-scope) .metric-card.danger { --tone: #ef4444; }
+:where(.fin-scope) .metric-card.warning { --tone: #f59e0b; }
+:where(.fin-scope) .metric-card.success .metric-icon, :where(.fin-scope) .metric-card.danger .metric-icon, :where(.fin-scope) .metric-card.warning .metric-icon {
+  width: 60px; height: 60px; border-radius: 18px;
+  background: var(--tone); color: #fff;
+}
+:where(.fin-scope) .metric-card.warning .metric-icon svg { color: #fff; }
+:where(.fin-scope) .metric-card.success .metric-info .amount, :where(.fin-scope) .metric-card.danger .metric-info .amount, :where(.fin-scope) .metric-card.warning .metric-info .amount { color: var(--tone); }
+:where(.fin-scope) .metric-funds li {
+  padding: 8px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--tone, #10b981) 7%, transparent);
+}
+:where(.fin-scope) .metric-funds { border-top: none; padding-top: 0; }
+
+/* ── Home page, one look for every block: same padding, radius, icon, title and amount sizes ── */
+:where(.fin-scope) .desktop-dashboard-wrapper .metrics-grid { gap: 24px; }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-card {
+  padding: 24px; gap: 18px; border-radius: 20px;
+  box-shadow: none;
+}
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -16px rgba(15, 23, 42, 0.25); }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-card:hover .metric-icon { transform: none; }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-icon, :where(.fin-scope) .desktop-dashboard-wrapper .metric-card.highlight .metric-icon, :where(.fin-scope) .desktop-dashboard-wrapper .metric-card.success .metric-icon, :where(.fin-scope) .desktop-dashboard-wrapper .metric-card.danger .metric-icon, :where(.fin-scope) .desktop-dashboard-wrapper .metric-card.warning .metric-icon { width: 56px; height: 56px; border-radius: 16px; }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-card.highlight .metric-icon { background: rgba(255, 255, 255, 0.12); color: #f87171; }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-info h3 {
+  margin: 0 0 6px; font-size: .9rem; font-weight: 700;
+  text-transform: none; letter-spacing: 0;
+}
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-info .amount { font-size: 1.65rem; line-height: 1.2; }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-card.highlight .metric-info .amount { font-size: 2.1rem; }
+
+/* Income / outgoings: the head like the other cards, the funds across the whole card under it */
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-card.metric-flows { flex-direction: column; align-items: stretch; gap: 18px; }
+:where(.fin-scope) .metric-head { display: flex; align-items: center; gap: 18px; }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-funds { margin: 0; padding: 0; gap: 8px; }
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-funds li { padding: 10px 14px; }
+
+/* Debts: same height in their row */
+:where(.fin-scope) .desktop-dashboard-wrapper .metrics-grid > .metric-card { height: 100%; box-sizing: border-box; }
+
+/* Last operations: the same block as the cards, its title like the cards' titles */
+:where(.fin-scope) .desktop-dashboard-wrapper .operations-section { margin-top: 0; padding: 24px; border-radius: 20px; box-shadow: none; }
+:where(.fin-scope) .desktop-dashboard-wrapper .section-header { margin-bottom: 16px; padding-bottom: 16px; }
+:where(.fin-scope) .desktop-dashboard-wrapper .section-title { font-size: 1.05rem; font-weight: 800; color: var(--text-h); gap: 12px; }
+:where(.fin-scope) .desktop-dashboard-wrapper .section-title svg {
+  box-sizing: content-box; width: 22px; height: 22px; padding: 10px; border-radius: 14px;
+  background: var(--accent-bg); color: var(--accent);
+}
+
+/* A card that opens a page */
+:where(.fin-scope) .desktop-dashboard-wrapper .metric-card.clickable { cursor: pointer; }
+
+/* Titled groups: income & outgoings, debts — a title above the cards, no frame around them */
+:where(.fin-scope) .desktop-dashboard-wrapper .metrics-grid > .metric-card.highlight { grid-column: 1 / -1; }
+:where(.fin-scope) .home-block { display: flex; flex-direction: column; gap: 14px; }
+:where(.fin-scope) .desktop-dashboard-wrapper .home-block .section-header {
+  margin: 0; padding: 14px 20px;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--card-bg);
+}
+@media (max-width: 1024px) { :where(.fin-scope) .home-block .metrics-grid { grid-template-columns: 1fr; }}
+
+/* Group titles: in the app's red */
+:where(.fin-scope) .desktop-dashboard-wrapper .home-block .section-header { background: #fff4ec; border-color: #fecaca; }
+:where(.fin-scope) .desktop-dashboard-wrapper .home-block .section-title { color: #b91c1c; }
+:where(.fin-scope) .desktop-dashboard-wrapper .home-block .section-title svg { background: #ef4444; color: #fff; }
+body.dark-mode :where(.fin-scope) .desktop-dashboard-wrapper .home-block .section-header { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); }
+body.dark-mode :where(.fin-scope) .desktop-dashboard-wrapper .home-block .section-title { color: #fca5a5; }

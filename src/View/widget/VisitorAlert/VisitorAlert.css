@@ -1,0 +1,45 @@
+/* A visitor for me: a plain window over every page, the answer in one tap */
+.va-layer {
+  position: fixed; inset: 0; z-index: 5000; display: grid; place-items: center; padding: 16px;
+  background: rgba(15, 23, 42, 0.5);
+  animation: va-fade 0.18s ease-out;
+}
+@keyframes va-fade { from { opacity: 0; } }
+
+.va-card {
+  --va-card: #ffffff; --va-text: #0f172a; --va-muted: #64748b; --va-soft: #f8fafc; --va-line: #e2e8f0;
+  width: min(380px, 100%); background: var(--va-card); color: var(--va-text); border-radius: 18px;
+  border: 1px solid var(--va-line); box-shadow: 0 24px 48px -20px rgba(15, 23, 42, 0.45);
+  animation: va-pop 0.2s ease-out;
+}
+body.dark-mode .va-card { --va-card: #18181b; --va-text: #f4f4f5; --va-muted: #a1a1aa; --va-soft: #232327; --va-line: rgba(255, 255, 255, 0.1); }
+@keyframes va-pop { from { transform: translateY(10px); opacity: 0; } }
+
+/* Head: a small bell, what it is, how many wait */
+.va-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--va-line); }
+.va-ring {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center;
+  color: #dc2626; background: rgba(239, 68, 68, 0.1);
+}
+.va-kicker { flex: 1; margin: 0; font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.va-kicker b { font-size: 0.75rem; font-weight: 600; color: var(--va-muted); }
+
+/* The visitor */
+.va-body { display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.va-name { margin: 0; font-size: 1.3rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.va-reason { margin: -6px 0 0; font-size: 0.9rem; line-height: 1.55; color: var(--va-muted); overflow-wrap: anywhere; }
+
+
+/* The answer: يدخل, لا يدخل, ينتظر — one under the other, all the same */
+.va-actions { display: flex; flex-direction: column; gap: 8px; }
+.va-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 10px; padding: 12px;
+  font: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--va-line); background: var(--va-card); color: var(--va-text);
+}
+.va-btn:hover { background: var(--va-soft); }
+.va-btn:disabled { opacity: 0.6; cursor: wait; }
+
+@media (prefers-reduced-motion: reduce) { .va-card, .va-layer { animation: none; } }
+.va-spin { animation: va-spin 0.8s linear infinite; }
+@keyframes va-spin { to { transform: rotate(360deg); } }

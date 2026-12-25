@@ -1,0 +1,29 @@
+/* «الحقيبة الرقمية»: the ads page's table, cards and windows; these are its own bits */
+.bag-ico.document { background: var(--accent-bg, rgba(239, 68, 68, .1)); color: var(--accent, #ef4444); }
+.bag-ico.link { background: rgba(37, 99, 235, .1); color: #2563eb; }
+.bag-ico.note { background: rgba(245, 158, 11, .14); color: #b45309; }
+body.dark-mode .bag-ico.link { color: #60a5fa; }
+body.dark-mode .bag-ico.note { color: #fbbf24; }
+
+/* The first window: the three side by side, on the phone too */
+.ad-pick.bag-pick { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 480px) { .ad-pick.bag-pick { gap: 8px; } .bag-pick .ad-pick-opt { padding: 18px 6px; } }
+
+.tc-field textarea.bag-text {
+  width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px solid var(--border, #e5e7eb); border-radius: 12px; resize: vertical;
+  background: var(--bg, #f9fafb); color: var(--text-h, #111827); font-family: inherit; font-size: 1rem; line-height: 1.8;
+}
+.tc-field textarea.bag-text:focus { outline: none; border-color: var(--accent, #ef4444); }
+
+/* What it holds, on one line */
+.bag-gist { display: block; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted, #64748b); font-size: .84rem; }
+.bag-page .custom-table td .bag-gist { max-width: 320px; }
+.bag-page .custom-table td { white-space: nowrap; }
+.bag-page .custom-table td[data-label="العنوان"] { white-space: normal; min-width: 180px; }
+.bag-page .ad-name-cell strong { overflow-wrap: anywhere; }
+
+/* A note's whole text */
+.bag-body { margin: 0; padding: 14px 16px; border-radius: 14px; background: rgba(148, 163, 184, .1); border: 1px solid rgba(148, 163, 184, .18); font-size: .93rem; line-height: 1.9; color: var(--text-h, #1f2937); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+
+/* Two quick taps copy: no zoom */
+.bag-page .tc-op-row { touch-action: manipulation; }
