@@ -1,5 +1,5 @@
 import React from 'react';
-import { House, CalendarClock, CalendarRange, UsersRound, UserCog, ConciergeBell, LayoutGrid, KeyRound, Megaphone, Package, ArrowLeftRight, Banknote, Wallet, Landmark, BarChart3, PieChart, Coffee, MessageSquareWarning, BadgeDollarSign, BriefcaseBusiness, CalendarOff } from 'lucide-react';
+import { House, CalendarClock, CalendarRange, UsersRound, UserCog, ConciergeBell, LayoutGrid, KeyRound, Megaphone, Package, ArrowLeftRight, Banknote, Wallet, Landmark, BarChart3, PieChart, Coffee, MessageSquareWarning, BadgeDollarSign, BriefcaseBusiness, CalendarOff, Award } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
 import { usePageAllowed } from '../../../core/functions/useCan';
@@ -29,15 +29,16 @@ const NAV_ITEMS: NavPage[] = [
   { name: 'Reports', label: 'التقارير المالية', icon: BarChart3, color: '#6366f1' },
   { name: 'Equipment', label: 'العتاد', icon: Package, color: '#f59e0b' },
   { name: 'EquipmentOperations', label: 'عمليات العتاد', icon: ArrowLeftRight, color: '#14b8a6' },
+  { name: 'Honors', label: 'سجلّ الوفاء والتحفيز', icon: Award, color: '#d97706' },
   { name: 'Bag', label: 'الحقيبة الرقمية', icon: BriefcaseBusiness, color: '#2563eb' },
   { name: 'Passwords', label: 'كلمات المرور', icon: KeyRound, color: '#64748b' },
   { name: 'Feedback', label: 'الانشغالات', icon: MessageSquareWarning, color: '#e11d48' },
 ];
 
 /** More than this many pages: the others go into «المزيد» */
-const MAX_IN_BAR = 4;
-/** Who takes the bar's places, first come first: one without the reception or the coffee keeps the appointments and the program */
-const BAR_FIRST = ['Home', 'Reception', 'TransportCoffee', 'Members', 'Appointments', 'Program'];
+const MAX_IN_BAR = 5;
+/** Who takes the bar's places, first come first («الانشغالات» always has its own): one without the reception or the coffee keeps the appointments and the program */
+const BAR_FIRST = ['Home', 'Feedback', 'Reception', 'TransportCoffee', 'Members', 'Appointments', 'Program'];
 export const MORE_PAGE = 'More';
 
 /** The pages the user may open: those in the bar, and those in «المزيد» (none when all fit) */
@@ -50,7 +51,21 @@ export const useNavPages = () => {
   return { bar: pages.filter(p => inBar.includes(p.name)), more: pages.filter(p => !inBar.includes(p.name)) };
 };
 
-/** The phone's bottom bar (OEO's): the pages allowed, the one open in red; past four, «المزيد» */
+/** «صفحات سريعة» (the home page): these pages in this order, and their addresses (SaidparController) */
+const QUICK: [name: string, path: string][] = [
+  ['Roles', '/roles'], ['Finance', '/finance'], ['Coverages', '/coverages'],
+  ['Program', '/program'], ['Ads', '/ads'], ['Honors', '/honors'],
+];
+
+/** The quick pages the user may open */
+// eslint-disable-next-line react-refresh/only-export-components -- shared with «صفحات سريعة»
+export const useQuickPages = () => {
+  const pageAllowed = usePageAllowed();
+  return QUICK.filter(([name]) => VISIBLE_PAGES.includes(name) && pageAllowed(name))
+    .map(([name, path]) => ({ ...NAV_ITEMS.find(p => p.name === name)!, path }));
+};
+
+/** The phone's bottom bar (OEO's): the pages allowed, the one open in red; past five, «المزيد» */
 export const MobileBottomNav: React.FC<{ activeItem: string; onNavigate: (name: string) => void }> = ({ activeItem, onNavigate }) => {
   const { bar, more } = useNavPages();
   const items = more.length ? [...bar, { name: MORE_PAGE, label: 'المزيد', icon: LayoutGrid, color: '' }] : bar;

@@ -8,11 +8,12 @@ import { PageLoader } from '../../shared/PageLoader';
 import { MobileMyHome } from '../../Mobile/MobileTasks/MobileMyHome';
 import { useMyTasks, useNow } from './useTasks';
 import { TaskTable } from './parts/TaskTable';
+import { UnreadTotal } from './parts/TaskCard';
 import { TaskChatDialog, TaskDetails } from './parts/TaskDetails';
 import { taskMenu } from './parts/taskMenu';
 import { TaskForm } from './parts/TaskForm';
 import { confirmDelete } from '../../shared/confirmDelete';
-import { filterTasks, homeTasks, KIND_FILTERS, NATURE_FILTERS, onHome, presentStatusFilters, shortTitle, STATUS_FILTERS, type Task } from './taskUtils';
+import { filterTasks, homeTasks, KIND_FILTERS, kindOf, NATURE_FILTERS, onHome, presentStatusFilters, shortTitle, STATUS_FILTERS, type Task } from './taskUtils';
 import '../../shared/kit.css';
 import '../Travels/Travels.css';
 import '../Debts/Debts.css';
@@ -63,7 +64,7 @@ export const MyHome: React.FC = () => {
   const { live, archive } = homeTasks(filterTasks(shown, status, query, nature, kind), now);
   const archiveShown = archive.slice((archivePage - 1) * ARCHIVE_PAGE, archivePage * ARCHIVE_PAGE);
   const statusCount = (v: string) => shown.filter(STATUS_FILTERS.find(f => f.value === v)!.test).length;
-  const kindCount = (v: string) => shown.filter(t => !v || t.kind === v).length;
+  const kindCount = (v: string) => shown.filter(t => !v || kindOf(t) === v).length;
   const pick = (set: (v: string) => void) => (v: string) => { set(v === 'all' ? '' : v); setArchivePage(1); };
 
   return (
@@ -99,7 +100,7 @@ export const MyHome: React.FC = () => {
           <div className="tsk-sections">
             <section className="tsk-sec">
               <h3 className="tsk-sec-head">
-                <span className="tsk-sec-icon"><ClipboardList size={16} /></span>مهامي<b>{live.length}</b>
+                <span className="tsk-sec-icon"><ClipboardList size={16} /></span>مهامي<UnreadTotal tasks={live} /><b>{live.length}</b>
               </h3>
               {live.length
                 ? <div className="table-pagination-wrapper"><TaskTable tasks={live} onOpen={c.openTask} mine menu={menu} tint onChat={chat} /></div>
@@ -109,7 +110,7 @@ export const MyHome: React.FC = () => {
             {archive.length > 0 && (
               <section className="tsk-sec archive">
                 <h3 className="tsk-sec-head">
-                  <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<b>{archive.length}</b>
+                  <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<UnreadTotal tasks={archive} /><b>{archive.length}</b>
                 </h3>
                 <div className="table-pagination-wrapper">
                   <TaskTable tasks={archiveShown} onOpen={c.openTask} mine menu={menu} onChat={chat} />

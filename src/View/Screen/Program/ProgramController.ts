@@ -4,7 +4,7 @@ import { DATA_CHANGED } from '../../../core/api/dataChanged';
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import { useCan } from '../../../core/functions/useCan';
 import { useAuth } from '../../../core/context/AuthContext';
-import { addDays, localToday, monthWeekOf, MODEL_WEEK, type Entry, type Parked, type Slot, type Week } from './program_model';
+import { addDays, localToday, monthWeekOf, MODEL_WEEK, type Entry, type Member, type Parked, type Slot, type Week } from './program_model';
 import { PARAMS_EVENT } from '../../../core/functions/router';
 
 /** ?date=YYYY-MM-DD in the address, or null */
@@ -19,8 +19,15 @@ const errorText = (e: unknown, fallback: string) => {
 };
 const fail = (e: unknown, fallback: string) => showSnackbar('خطأ', errorText(e, fallback), '#ef4444');
 
+/** The members in this order (the ones not in it stay last) */
+const inOrder = (members: Member[], ids: number[] | null) => {
+  if (!ids) return members;
+  const place = (m: Member) => { const i = ids.indexOf(m.id); return i === -1 ? ids.length : i; };
+  return [...members].sort((a, b) => place(a) - place(b));
+};
+
 /** The add / edit window: a new activity in a cell, or one to edit */
-export type EntryDraft = { entry?: Entry; user_id?: number; slot_id?: number; date: string };
+export type EntryDraft = { entry?: Entry; user_id?: number; slot_id?: number; span?: number; date: string };
 
 /**
  * «الشبكة البرامجية»: the chosen day's week (loaded once per week), what can be done, and every change (shown at once,
@@ -43,6 +50,11 @@ export const useProgram = (templateId?: number) => {
   /** Activities chosen by a long press, to delete together */
   const [selected, setSelected] = useState<number[]>([]);
   const loadedFor = useRef('');
+  /** A member chosen by a long press, to move up or down */
+  const [pickedMember, setPickedMember] = useState<number | null>(null);
+  // The members' new order while it is being saved: a reload meanwhile keeps it
+  const order = useRef<number[] | null>(null);
+  const savingOrder = useRef(false);
 
   const load = useCallback(async (day: string) => {
     try {
@@ -63,7 +75,7 @@ export const useProgram = (templateId?: number) => {
         entries = [...entries, ...second.entries];
         seasons = [...seasons, ...(second.seasons || []).filter(s => !seasons.some(x => x.id === s.id))];
       }
-      setWeek({ ...first, ...range, seasons, entries: entries.filter(e => e.date >= range.from && e.date <= range.to) });
+      setWeek({ ...first, members: inOrder(first.members, order.current), ...range, seasons, entries: entries.filter(e => e.date >= range.from && e.date <= range.to) });
       loadedFor.current = day;
     } catch (e) {
       fail(e, 'تعذر تحميل الشبكة البرامجية');
@@ -99,15 +111,21 @@ export const useProgram = (templateId?: number) => {
   }, [refresh]);
 
   // Another day: nothing chosen any more
-  useEffect(() => { setSelected([]); }, [date]);
+  useEffect(() => { setSelected([]); setPickedMember(null); }, [date]);
 
   // A template: everything in it with the templates' right
   const allowed = (action: string) => can('program', templateId ? 'templates' : action);
   // The chosen day's season (a template applied then): its own slots are the grid's columns that day
   const season = useMemo(() => (week?.seasons || []).find(s => date >= s.from && date <= s.to) || null, [week, date]);
   const view = useMemo(() => (week && season ? { ...week, slots: season.slots } : week), [week, season]);
-  const toggleSelect = (id: number) => setSelected(list => (list.includes(id) ? list.filter(x => x !== id) : [...list, id]));
+  const toggleSelect = (id: number) => { setPickedMember(null); setSelected(list => (list.includes(id) ? list.filter(x => x !== id) : [...list, id])); };
   const clearSelection = () => setSelected([]);
+  /** The members' order: with the right to edit, on the team's grid (a template shows the same one) */
+  const canOrder = !templateId && Boolean(week?.all) && can('program', 'edit');
+  /** A member's information edited from here: with the members' right */
+  const canEditMember = !templateId && Boolean(week?.all) && (can('members', 'edit') || can('usersAndRoles', 'editUsers'));
+  const canPick = canOrder || canEditMember;
+  const pickMember = (id: number | null) => { setSelected([]); setPickedMember(id); };
   const dayEntries = useMemo(() => (week?.entries || []).filter(e => e.date === date), [week, date]);
 
   const patchEntries = (fn: (list: Entry[]) => Entry[]) => setWeek(w => (w ? { ...w, entries: fn(w.entries) } : w));
@@ -232,6 +250,33 @@ export const useProgram = (templateId?: number) => {
     }
   };
 
+  /** A member put before or after another one: shown at once, the same order for everyone */
+  const moveMember = async (id: number, target: number, after: boolean) => {
+    const ids = (week?.members || []).map(m => m.id).filter(x => x !== id);
+    const at = ids.indexOf(target);
+    if (id === target || at === -1) return;
+    ids.splice(at + (after ? 1 : 0), 0, id);
+    order.current = ids;
+    setWeek(w => (w ? { ...w, members: inOrder(w.members, ids) } : w));
+    // One save at a time: the last order asked is the last one saved
+    if (savingOrder.current) return;
+    savingOrder.current = true;
+    try {
+      let sent: number[] | null = null;
+      while (order.current && order.current !== sent) {
+        sent = order.current;
+        await client.post('/program/members/order', { ids: sent });
+      }
+      order.current = null;
+    } catch (e) {
+      order.current = null;
+      fail(e, 'تعذر ترتيب الأعضاء');
+      await refresh();
+    } finally {
+      savingOrder.current = false;
+    }
+  };
+
   const saveSlots = async (slots: Partial<Slot>[]) => {
     try {
       await client.post('/program/slots', { slots, template_id: templateId });
@@ -246,6 +291,7 @@ export const useProgram = (templateId?: number) => {
   return {
     me, date, setDate, week: view, loading, refresh, allowed, templateId, season,
     dayEntries, draft, setDraft,
+    canOrder, canEditMember, canPick, pickedMember, pickMember, moveMember,
     selected, toggleSelect, clearSelection, deleteSelected,
     saveEntry, moveEntry, copyEntry, deleteEntry, saveSlots, cancelEntry, restoreParked, discardParked,
     prevWeek: () => setDate(d => addDays(d, -7)),

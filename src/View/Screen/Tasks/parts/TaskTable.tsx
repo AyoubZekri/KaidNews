@@ -2,10 +2,10 @@ import React from 'react';
 import { MessageCircle, AlertTriangle, CalendarClock, Check, Lock } from 'lucide-react';
 import { ActionsMenu, type ActionsMenuItem } from '../../../widget/ActionsMenu';
 import {
-  dateText, isOpen, KIND_META, NATURE_META, showSoon, sourceMeta, type Task,
+  dateText, isOpen, KIND_META, kindOf, NATURE_META, showSoon, sourceMeta, type Task,
 } from '../taskUtils';
 import { initials } from '../../../shared/dates';
-import { KindBadge, StatusBadge, TaskChatButton } from './TaskCard';
+import { AddedDate, KindBadge, StatusBadge, TaskChatButton } from './TaskCard';
 import type { TaskSelection } from './useTaskSelection';
 import '../../UsersManagement/Users/Users.css';
 
@@ -18,7 +18,7 @@ export const TaskTable: React.FC<{
   onOpen: (t: Task) => void;
   mine?: boolean;
   menu: (t: Task) => ActionsMenuItem[];
-  /** The home page: each row in its kind's colour (urgent red, appointment orange, voice note pale blue, normal white) */
+  /** The home page: each row in its kind's colour (urgent red, appointment orange, normal white) */
   tint?: boolean;
   /** Deleting several: hold a row to select it, then click the others */
   select?: TaskSelection;
@@ -50,7 +50,7 @@ export const TaskTable: React.FC<{
             <>
               <strong>
                 {picked && <span className="tsk-pick" aria-label="محددة"><Check size={12} strokeWidth={3} /></span>}
-                {tint && (t.kind === 'urgent' || t.kind === 'scheduled') && isOpen(t) && <span className="tsk-live" aria-hidden="true" />}
+                {tint && kindOf(t) !== 'normal' && isOpen(t) && <span className="tsk-live" aria-hidden="true" />}
                 {t.is_private && !t.is_reminder && !t.appointment && <Lock size={13} className="tsk-private" aria-label="مهمة خاصة" />}
                 <span className="tsk-clip">{t.title}</span>
                 {!onChat && t.unread > 0 && <span className="tsk-unread" title="رسائل جديدة"><MessageCircle size={13} />{t.unread} جديدة</span>}
@@ -62,7 +62,7 @@ export const TaskTable: React.FC<{
           return (
             <tr
               key={t.id}
-              className={`tk-row ${isOpen(t) ? '' : 'done'} ${tint ? `tsk-tint-${t.kind}` : ''} ${t.unread > 0 ? 'has-new' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''} ${upcoming ? `tsk-urow ${t.source === 'periodic' ? 'periodic' : ''}` : ''}`}
+              className={`tk-row ${isOpen(t) ? '' : 'done'} ${tint ? `tsk-tint-${kindOf(t)}` : ''} ${t.unread > 0 ? 'has-new' : ''} ${select?.enabled ? 'tsk-selectable' : ''} ${picked ? 'tsk-picked' : ''} ${upcoming ? `tsk-urow ${t.source === 'periodic' ? 'periodic' : ''}` : ''}`}
               tabIndex={0}
               {...(select ? select.rowProps(t, open) : { onClick: open })}
               onKeyDown={e => { if (e.key === 'Enter') open(); }}
@@ -79,7 +79,12 @@ export const TaskTable: React.FC<{
               <td data-label="النوع"><KindBadge task={t} /></td>
               <td data-label="الطبيعة">{NATURE_META[t.nature].label}</td>
               {/* Who does it: nothing shown when no one is given it yet */}
-              <td data-label={mine ? 'من طرف' : 'المكلّف'} className="tsk-who-cell"><span className="tsk-who-clamp" title={mine ? undefined : t.assignee?.name}>{mine ? t.created_by || 'النظام' : t.assignee?.name}</span></td>
+              <td data-label={mine ? 'من طرف' : 'المكلّف'} className="tsk-who-cell">
+                <span className="tsk-who-line">
+                  <span className="tsk-who-clamp" title={mine ? undefined : t.assignee?.name}>{mine ? t.created_by || 'النظام' : t.assignee?.name}</span>
+                  <AddedDate task={t} />
+                </span>
+              </td>
               <td data-label="آخر أجل"><span className={`tk-due ${late ? 'late' : ''}`}>{t.due_at ? dateText(t.due_at) : '—'}</span></td>
               <td data-label="الحالة"><StatusBadge task={t} /></td>
               <td data-label="إجراءات" className="actions-cell" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
@@ -134,9 +139,12 @@ export const UpcomingTable: React.FC<{ tasks: Task[]; onOpen: (t: Task) => void;
               <td data-label="تاريخ التنبيه"><span className="tsk-ushow" dir="ltr">{dateText(t.alert_at)}</span></td>
               <td data-label="آخر أجل"><span className="tk-due" dir="ltr">{t.due_at ? dateText(t.due_at) : '—'}</span></td>
               <td data-label={mine ? 'من طرف' : 'المكلّف'} className="tsk-who-cell">
+                <span className="tsk-who-line">
                 {mine ? (t.created_by || 'النظام') : t.assignee
                   ? <span className="tsk-uwho"><span className="tk-avatar xs">{initials(t.assignee.name)}</span><span className="tsk-who-clamp" title={t.assignee.name}>{t.assignee.name}</span></span>
                   : <span className="tsk-unassigned"><AlertTriangle size={13} />بلا مكلّف</span>}
+                <AddedDate task={t} />
+                </span>
               </td>
               <td data-label="إجراءات" className="actions-cell" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
                 <ActionsMenu label="إجراءات المهمة" items={menu(t)} />

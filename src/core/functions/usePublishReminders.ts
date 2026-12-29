@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import client from '../api/client';
 import { showSnackbar } from './Snacpar';
+import { playAlertSound } from './alertSound';
 
 /**
  * The presentation's publishing rule («النشر في الانترنات: يكون في كل 5 دقائق من آخر نصف ساعة، عبر منبه»), as a
- * reminder in the app: during the last half hour of one's own publishing activities today, a notice (and a short
- * sound) every 5 minutes, wherever one is in the app.
+ * reminder in the app: during the last half hour of one's own publishing activities today, a notice (and the
+ * alerts' sound) every 5 minutes, wherever one is in the app.
  */
 const CHECK_MS = 30000;
 const RELOAD_MS = 5 * 60000;
@@ -13,24 +14,6 @@ const RELOAD_MS = 5 * 60000;
 type Mine = { slots: { id: number; start_time: string; end_time: string }[]; entries: { id: number; slot_id: number; span: number; type: string; title: string | null; task_deleted?: boolean }[] };
 
 const toMin = (t: string) => { const [h, m] = t.split(':').map(Number); return h * 60 + (m || 0); };
-
-const beep = () => {
-  try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.0001, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
-    o.connect(g).connect(ctx.destination);
-    o.start();
-    o.stop(ctx.currentTime + 0.4);
-    o.onended = () => ctx.close();
-  } catch { /* no sound: the notice still shows */ }
-};
 
 export const usePublishReminders = (enabled: boolean) => {
   useEffect(() => {
@@ -64,7 +47,7 @@ export const usePublishReminders = (enabled: boolean) => {
         if (told.has(key)) return;
         told.add(key);
         showSnackbar('وقت النشر', `${e.title ? `${e.title}: ` : ''}انشر الآن — كل 5 دقائق حتى ${last.end_time}`, '#2563eb');
-        beep();
+        playAlertSound();
       });
     };
 

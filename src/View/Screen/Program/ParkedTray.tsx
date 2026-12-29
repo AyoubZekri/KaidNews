@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Archive, ChevronDown, GripVertical, X, Undo2 } from 'lucide-react';
-import type { Entry, Parked } from './program_model';
+import { typeMeta, type Entry, type Parked } from './program_model';
 import { DRAG, PARK_DRAG } from './ProgramGrid';
 import type { ProgramController } from './ProgramController';
 import { DeleteScopeDialog, type CancelScope } from './DeleteScopeDialog';
@@ -65,7 +65,7 @@ export const ParkedTray: React.FC<{ c: ProgramController; mobile: boolean; weekE
               onDragStart={e => { e.dataTransfer.setData(PARK_DRAG, String(p.id)); e.dataTransfer.effectAllowed = 'move'; }}
             >
               {!mobile && canAdd && <GripVertical size={15} className="pg-tray-grip" />}
-              <span className="pg-tray-text"><strong>{p.title || 'نشاط'}</strong></span>
+              <span className="pg-tray-text"><strong>{p.title || typeMeta(p.type).label}</strong>{p.title && p.type !== 'other' && <small>{typeMeta(p.type).label}</small>}</span>
               {mobile && canAdd && backable(p) && (
                 <button type="button" className="pg-tray-btn" onClick={() => c.restoreParked(p, { user_id: p.user_id!, slot_id: p.slot_id!, span: p.span })} aria-label="إرجاع إلى الشبكة" title="إرجاع إلى الشبكة">
                   <Undo2 size={16} />

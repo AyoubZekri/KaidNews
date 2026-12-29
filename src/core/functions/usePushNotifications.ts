@@ -5,13 +5,16 @@ import client from '../api/client';
 import { DATA_CHANGED } from '../api/dataChanged';
 import { useAuth } from '../context/AuthContext';
 import { NAVIGATE_EVENT } from './router';
-import { playAlertSound } from './alertSound';
+import { playAlertSound, playReceptionSound } from './alertSound';
 
 // The notifications' channel (the server sends to it): heard, at the top of the screen, on the lock screen.
 // Its sound is the app's own (res/raw/kaid_alert.wav): some phones (Redmi) play no sound with their default one.
-// A channel's sound cannot be changed once made: a new channel («alerts» was the first, without it).
+// A channel's sound cannot be changed once made: a new channel («alerts» was the first, without it). It is kept by the
+// file's name, so a new recording in the same file is heard without a new channel.
 const CHANNEL = 'kaid_alerts';
 const OLD_CHANNEL = 'alerts';
+// The reception's (a visitor, a member's answer), with its own siren (res/raw/kaid_reception.wav)
+const RECEPTION_CHANNEL = 'kaid_reception';
 
 // The phone's last token: sent again at every sign-in, even before Firebase gives it again
 const SAVED = 'push.token';
@@ -23,7 +26,8 @@ const sendToken = (token: string) => {
     // Not kept: Firebase gives it again next time
   }
   // Its answer in the app's log (adb logcat: «push:»), to follow it on a phone
-  client.post('/me/push-token', { token })
+  // This version has the reception's channel: the server sends to it (an older one gets the usual sound)
+  client.post('/me/push-token', { token, reception: true })
     .then(() => console.info('push: token saved'))
     .catch(e => console.warn('push: token not saved', e?.response?.status ?? e?.message));
 };
@@ -65,13 +69,25 @@ export const usePushNotifications = () => {
         lightColor: '#EF4444',
         sound: 'kaid_alert.wav',
       });
+      await PushNotifications.createChannel({
+        id: RECEPTION_CHANNEL,
+        name: 'الاستقبال',
+        description: 'الزوار وردود الأعضاء',
+        importance: 5,
+        visibility: 1,
+        vibration: true,
+        lights: true,
+        lightColor: '#EF4444',
+        sound: 'kaid_reception.wav',
+      });
       await PushNotifications.deleteChannel({ id: OLD_CHANNEL }).catch(() => undefined);
       await PushNotifications.addListener('registration', t => {
         if (!closed) sendToken(t.value);
       });
       // A notification came with the app open (Android shows none then): its sound here, and the in-app alerts reload
-      await PushNotifications.addListener('pushNotificationReceived', () => {
-        playAlertSound();
+      await PushNotifications.addListener('pushNotificationReceived', n => {
+        if (String(n.data?.type || '').startsWith('visit')) playReceptionSound();
+        else playAlertSound();
         window.dispatchEvent(new Event(DATA_CHANGED));
       });
       await PushNotifications.addListener('pushNotificationActionPerformed', a => {

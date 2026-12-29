@@ -5,6 +5,7 @@ import { useAuth } from '../../../core/context/AuthContext';
 import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
 import { usePageAllowed } from '../../../core/functions/useCan';
 import { TOPBAR_SLOT_ID } from '../../widget/TopbarSearch';
+import { TopbarQuickPages } from '../../widget/QuickPages/QuickPages';
 import './Topbar.css';
 
 /** The pages opened from the bar (each with its permission) */
@@ -71,8 +72,9 @@ export const Topbar: React.FC<TopbarProps> = ({ title, controller }) => {
         <div id={TOPBAR_SLOT_ID} className="topbar-slot" />
       </div>
 
-      {/* End (left): the reception and the coffee, theme, then the account */}
+      {/* End (left): the quick pages, the reception and the coffee, theme, then the account */}
       <div className="topbar-actions">
+        <TopbarQuickPages onOpen={controller.handleItemClick} />
         {barPages.map(({ name: page, icon: Icon, label }) => (
           <button
             key={page}

@@ -6,6 +6,7 @@ import type { MobileRowMenuItem } from '../widgets/MobileRowMenu';
 import type { useMyTasks } from '../../Screen/Tasks/useTasks';
 import { filterTasks, homeTasks, onHome, presentStatusFilters, type Task } from '../../Screen/Tasks/taskUtils';
 import { MobileHomeTaskCard } from './MobileTaskRow';
+import { UnreadTotal } from '../../Screen/Tasks/parts/TaskCard';
 import { MobileTaskFilters, type TaskFilterState } from './MobileTaskFilters';
 import '../../shared/kit.css';
 import '../../Screen/Travels/Travels.css';
@@ -13,6 +14,7 @@ import '../../Screen/Debts/Debts.css';
 import '../../Screen/Tasks/Tasks.css';
 import './MobileTasks.css';
 import { StateIcon } from '../../widget/StateIcon';
+import { QuickPages } from '../../widget/QuickPages/QuickPages';
 
 const ARCHIVE_PAGE = 10;
 
@@ -52,7 +54,7 @@ export const MobileMyHome: React.FC<{
           <div className="tsk-sections">
             <section className="tsk-sec">
               <h3 className="tsk-sec-head">
-                <span className="tsk-sec-icon"><ClipboardList size={16} /></span>مهامي<b>{live.length}</b>
+                <span className="tsk-sec-icon"><ClipboardList size={16} /></span>مهامي<UnreadTotal tasks={live} /><b>{live.length}</b>
               </h3>
               {live.length
                 ? <div className="tsk-hcards">{live.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} mine onChat={onChat} />)}</div>
@@ -62,7 +64,7 @@ export const MobileMyHome: React.FC<{
             {archive.length > 0 && (
               <section className="tsk-sec archive">
                 <h3 className="tsk-sec-head">
-                  <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<b>{archive.length}</b>
+                  <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<UnreadTotal tasks={archive} /><b>{archive.length}</b>
                 </h3>
                 <div className="tsk-hcards">{archiveShown.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} mine onChat={onChat} />)}</div>
                 {archive.length > archiveShown.length && (
@@ -73,6 +75,7 @@ export const MobileMyHome: React.FC<{
           </div>
         )}
 
+      <QuickPages above={1} />
       <button type="button" className="tk-fab" onClick={onAdd} aria-label="مهمة جديدة">
         <Plus size={22} strokeWidth={2.5} />
       </button>

@@ -5,7 +5,6 @@ import './ColorLegend.css';
 const ITEMS = [
   { kind: 'urgent', label: 'عاجلة', hint: 'تنفَّذ فوراً (تومض)' },
   { kind: 'scheduled', label: 'موعد', hint: 'مرتبطة بحدث أو دورية' },
-  { kind: 'voice', label: 'تنبيه صوتي', hint: 'رسالة صوتية' },
   { kind: 'normal', label: 'عادية', hint: 'مهمة عادية' },
 ] as const;
 

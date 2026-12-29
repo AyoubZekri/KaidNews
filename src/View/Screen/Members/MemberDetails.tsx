@@ -6,6 +6,7 @@ import { openDocument } from '../../widget/openDocument';
 import { fileUrl } from '../../../LinkApi';
 import type { UserModel } from '../UsersManagement/Users/user_model';
 import { MemberPhoto } from './MemberPhoto';
+import { MemberServices } from './MemberServices';
 import '../../shared/kit.css';
 import './MemberDetails.css';
 
@@ -86,6 +87,8 @@ export const MemberDetails: React.FC<{
           <Fact icon={Landmark} label="حساب مالي" value={m.bank_account_number} ltr />
           <Fact icon={Briefcase} label="المنصب" value={m.position} />
         </section>
+
+        <MemberServices memberId={m.id} mobile={mobile} />
 
         {docs.length > 0 && (
           <section className="mdt-docs">

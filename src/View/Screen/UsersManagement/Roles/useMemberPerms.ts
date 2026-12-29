@@ -8,7 +8,7 @@ export interface FocusedMember {
   own: AppPermissions | null;
   /** Their post (the member's type) */
   type?: string | null;
-  /** The one using the app: their permissions are shown, never changed (by themselves) */
+  /** The one using the app: they start from what they have now, and keep the right to edit the roles */
   self?: boolean;
   /** The role's other members (their post, their saved permissions): one of the same post is copied */
   peers?: { id: string; type?: string | null; own: AppPermissions | null }[];
@@ -16,6 +16,13 @@ export interface FocusedMember {
 
 /** A member's permissions as changed in the window: their own, or null (back to the role's) */
 export type MemberChanges = Record<string, AppPermissions | null>;
+
+/** One's own rights to open and edit the roles: kept, or they could not come back to change anything */
+const keepRoles = (next: AppPermissions, was: AppPermissions): AppPermissions => {
+  const { view, viewRoles, editRoles } = was.usersAndRoles;
+  const u = next.usersAndRoles;
+  return { ...next, usersAndRoles: { ...u, view: u.view || view, viewRoles: u.viewRoles || viewRoles, editRoles: u.editRoles || editRoles } };
+};
 
 const copy = (p: AppPermissions): AppPermissions => JSON.parse(JSON.stringify(p));
 
@@ -35,9 +42,13 @@ export const useMemberPerms = (rolePerms: AppPermissions) => {
 
   /** A change, for the tapped member only */
   const edit = (fn: (p: AppPermissions) => AppPermissions) => {
-    if (!focus || focus.self) return;
+    if (!focus) return;
     const m = focus;
-    setChanges(c => ({ ...c, [m.id]: fn(copy(baseOf(c, m))) }));
+    setChanges(c => {
+      const was = baseOf(c, m);
+      const next = fn(copy(was));
+      return { ...c, [m.id]: m.self ? keepRoles(next, was) : next };
+    });
   };
   /** The tapped member back to the role's permissions */
   const resetToRole = () => { if (focus) setChanges(c => ({ ...c, [focus.id]: null })); };
@@ -49,6 +60,7 @@ export const useMemberPerms = (rolePerms: AppPermissions) => {
    */
   const focusOn = (m: FocusedMember | null) => {
     setFocus(m);
+    // Oneself: what they have now, changed only by a tap
     if (!m || m.self) return;
     setChanges(c => {
       if (m.id in c) return c;

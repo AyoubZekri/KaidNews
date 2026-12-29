@@ -35,6 +35,7 @@ export const usePageAllowed = () => {
     if (page === 'Reports') return has('reports');
     if (page === 'Ads') return has('ads');
     if (page === 'Bag') return has('bag');
+    if (page === 'Honors') return has('honors');
     // «الاستقبال» and «التغطيات»: everyone (without its permission, only the visitors who came for them / the coverages
     // one is given)
     if (page === 'Roles') return has('usersAndRoles') || has('usersAndRoles', 'viewUsers') || has('usersAndRoles', 'viewRoles');

@@ -37,6 +37,7 @@ import { Finance } from './View/Screen/Finance/Finance';
 import { Feedback } from './View/Screen/Feedback/Feedback';
 import { Ads } from './View/Screen/Ads/Ads';
 import { Bag } from './View/Screen/Bag/Bag';
+import { Honors } from './View/Screen/Honors/Honors';
 import { Absences } from './View/Screen/Absences/Absences';
 import { TransportCoffee } from './View/Screen/TransportCoffee/TransportCoffee';
 import { Payments } from './View/Screen/Payments/Payments';
@@ -55,7 +56,7 @@ function App() {
   const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
   // Phones: the pages with their own app bar (as OEO's) show it instead of the top bar
-  const ownAppBar = isMobile && ['Home', 'Appointments', 'Program', 'Members', 'Roles', 'More', 'Reception', 'Passwords', 'Coverages', 'Equipment', 'EquipmentOperations', 'Finance', 'TransportCoffee', 'Payments', 'Funds', 'Debts', 'Reports', 'Feedback', 'Absences', 'Ads', 'Bag'].includes(controller.activeItem);
+  const ownAppBar = isMobile && ['Home', 'Appointments', 'Program', 'Members', 'Roles', 'More', 'Reception', 'Passwords', 'Coverages', 'Equipment', 'EquipmentOperations', 'Finance', 'TransportCoffee', 'Payments', 'Funds', 'Debts', 'Reports', 'Feedback', 'Absences', 'Ads', 'Bag', 'Honors'].includes(controller.activeItem);
   const can = useCan();
   // Phones: a page opened from «المزيد» goes back to it (its app bar's button, and the phone's back button)
   const { more } = useNavPages();
@@ -105,6 +106,7 @@ function App() {
   if (controller.activeItem === 'Feedback') pageTitle = t('sidebar.feedback', 'الانشغالات');
   if (controller.activeItem === 'Ads') pageTitle = t('sidebar.ads', 'الإشهارات');
   if (controller.activeItem === 'Bag') pageTitle = t('sidebar.bag', 'الحقيبة الرقمية');
+  if (controller.activeItem === 'Honors') pageTitle = t('sidebar.honors', 'سجلّ الوفاء والتحفيز');
   if (controller.activeItem === 'Absences') pageTitle = t('sidebar.absences', 'الغيابات');
   if (controller.activeItem === 'Tasks') pageTitle = t('sidebar.tasks');
   if (controller.activeItem === 'Roles') pageTitle = t('sidebar.users_management');
@@ -176,6 +178,7 @@ function App() {
           {controller.activeItem === 'Feedback' && allowedNow && <Feedback />}
           {controller.activeItem === 'Ads' && allowedNow && <Ads />}
           {controller.activeItem === 'Bag' && allowedNow && <Bag />}
+          {controller.activeItem === 'Honors' && allowedNow && <Honors />}
           {controller.activeItem === 'Absences' && allowedNow && <Absences />}
 
           {/* «كلمات المرور»: the team's shared accounts (only with its permission) */}

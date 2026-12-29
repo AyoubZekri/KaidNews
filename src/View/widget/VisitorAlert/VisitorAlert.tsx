@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { ConciergeBell, Check, Hourglass, X, Loader2 } from 'lucide-react';
 import client from '../../../core/api/client';
 import { useAuth } from '../../../core/context/AuthContext';
-import { playAlertSound } from '../../../core/functions/alertSound';
+import { playReceptionSound } from '../../../core/functions/alertSound';
 import { useReceptionVersion, type Visit, type VisitStatus } from '../../Screen/Reception/receptionModel';
 import './VisitorAlert.css';
 
@@ -23,7 +23,7 @@ export const VisitorAlert: React.FC = () => {
       setPending(list);
       // A new visitor, or the desk told me again: the sound
       const keys = list.map(v => `${v.id}:${v.reminded_at || 0}`);
-      if (keys.some(k => !heard.current.has(k))) playAlertSound();
+      if (keys.some(k => !heard.current.has(k))) playReceptionSound();
       keys.forEach(k => heard.current.add(k));
     } catch {
       // Not signed in any more, or the server away: the next check tries again

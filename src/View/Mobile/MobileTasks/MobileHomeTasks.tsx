@@ -9,6 +9,7 @@ import { TaskSelectionBar } from '../../Screen/Tasks/parts/TaskSelection';
 import { useTaskSelection } from '../../Screen/Tasks/parts/useTaskSelection';
 import { filterTasks, homeTasks, onHome, presentStatusFilters } from '../../Screen/Tasks/taskUtils';
 import { MobileHomeTaskCard } from './MobileTaskRow';
+import { UnreadTotal } from '../../Screen/Tasks/parts/TaskCard';
 import { MobileTaskFilters, type TaskFilterState } from './MobileTaskFilters';
 import '../../shared/kit.css';
 import '../../Screen/Travels/Travels.css';
@@ -16,6 +17,7 @@ import '../../Screen/Debts/Debts.css';
 import '../../Screen/Tasks/Tasks.css';
 import './MobileTasks.css';
 import { StateIcon } from '../../widget/StateIcon';
+import { QuickPages } from '../../widget/QuickPages/QuickPages';
 import { AddedTodayBar, AddedTodayChip } from '../../Screen/Tasks/parts/AddedToday';
 import type { AddedToday } from '../../Screen/Tasks/parts/useAddedToday';
 import { AppointmentCard } from '../../Screen/Tasks/parts/AppointmentCard';
@@ -53,13 +55,13 @@ export const MobileHomeTasks: React.FC<{ c: TasksAdmin; added: AddedToday }> = (
         <AddedTodayBar a={added} />
         <div className="tsk-sections tsk-today">
           <section className="tsk-sec">
-            <h3 className="tsk-sec-head"><span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<b>{todayTasks.length}</b></h3>
+            <h3 className="tsk-sec-head"><span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<UnreadTotal tasks={todayTasks} /><b>{todayTasks.length}</b></h3>
             {todayTasks.length
               ? <div className="tsk-hcards">{todayTasks.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} onChat={chat} />)}</div>
               : <StateIcon />}
           </section>
           <section className="tsk-sec">
-            <h3 className="tsk-sec-head"><span className="tsk-sec-icon"><CalendarClock size={16} /></span>المواعيد<b>{appointments.length + templates.length}</b></h3>
+            <h3 className="tsk-sec-head"><span className="tsk-sec-icon"><CalendarClock size={16} /></span>المواعيد<UnreadTotal tasks={appointments} /><b>{appointments.length + templates.length}</b></h3>
             {appointments.length > 0 && <div className="tsk-hcards">{appointments.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} onChat={chat} />)}</div>}
             {templates.length > 0 && <div className="tk-list">{templates.map(t => <AppointmentCard key={t.id} t={t} onView={() => navigate('/tasks')} />)}</div>}
             {!appointments.length && !templates.length && <StateIcon />}
@@ -86,7 +88,7 @@ export const MobileHomeTasks: React.FC<{ c: TasksAdmin; added: AddedToday }> = (
           <div className="tsk-sections">
             <section className="tsk-sec">
               <h3 className="tsk-sec-head">
-                <span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<b>{live.length}</b>
+                <span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<UnreadTotal tasks={live} /><b>{live.length}</b>
               </h3>
               {live.length
                 ? <div className="tsk-hcards">{live.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} select={select} onChat={chat} />)}</div>
@@ -96,7 +98,7 @@ export const MobileHomeTasks: React.FC<{ c: TasksAdmin; added: AddedToday }> = (
             {archive.length > 0 && (
               <section className="tsk-sec archive">
                 <h3 className="tsk-sec-head">
-                  <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<b>{archive.length}</b>
+                  <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<UnreadTotal tasks={archive} /><b>{archive.length}</b>
                 </h3>
                 <div className="tsk-hcards">{archiveShown.map(t => <MobileHomeTaskCard key={t.id} task={t} onOpen={c.openTask} menu={menu(t)} select={select} onChat={chat} />)}</div>
                 {archive.length > archiveShown.length && (
@@ -109,6 +111,8 @@ export const MobileHomeTasks: React.FC<{ c: TasksAdmin; added: AddedToday }> = (
 
       <TaskSelectionBar s={select} tasks={[...live, ...archiveShown]} mobile onSend={share} onEdit={c.can('edit') ? id => { const t = c.tasks.find(x => x.id === id); if (t) c.openForm({ task: t }); } : undefined} onDelete={c.can('delete') ? c.removeMany : undefined} />
 
+      {/* Over the two others */}
+      {!select.active && <QuickPages above={Number(c.can('voice') && VOICE_NOTES) + Number(c.can('add') || c.canAppointments('add'))} />}
       {!select.active && c.can('voice') && VOICE_NOTES && (
         <button type="button" className={`tk-fab ${c.can('add') || c.canAppointments('add') ? 'tsk-fab-voice' : ''}`} onClick={() => c.openForm({ voice: true })} aria-label="تنبيه صوتي">
           <Mic size={22} strokeWidth={2.5} />

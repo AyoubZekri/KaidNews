@@ -13,7 +13,7 @@ import { VoicePlayer } from './VoicePlayer';
 import { initials, parseDate } from '../../../shared/dates';
 import { useTaskChat } from '../useTasks';
 import {
-  dateText, dueText, EVENT_LINK, eventLink, isOpen, NATURE_META, SET_STATUSES, shownStatus, sourceMeta, STATUS_META, STATUSES, type Task, type TaskMessage, type TaskStatus,
+  dateText, dueText, EVENT_LINK, eventLink, isOpen, KIND_META, kindOf, NATURE_META, SET_STATUSES, shownStatus, sourceMeta, STATUS_META, STATUSES, type Task, type TaskMessage, type TaskStatus,
 } from '../taskUtils';
 
 /**
@@ -30,6 +30,8 @@ export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () =>
   // Its status: none for a new one (on time)
   const s = shownStatus(t);
   const src = sourceMeta(t);
+  const kind = kindOf(t);
+  const meta = KIND_META[kind];
   const nature = NATURE_META[t.nature];
   const late = t.overdue && isOpen(t);
   const live = t.kind === 'urgent' && isOpen(t);
@@ -48,9 +50,9 @@ export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () =>
       footer={mobile ? undefined : <div className="tk-actions"><button type="button" className="btn-cancel tk-dlg-btn tk-actions-side" onClick={onClose}>إغلاق</button></div>}
     >
       <div className="tsk-d">
-        <section className={`tsk-d-hero kind-${t.kind} ${live ? 'live' : ''}`}>
+        <section className={`tsk-d-hero kind-${kind} ${live ? 'live' : ''}`}>
           <div className="tsk-d-hero-top">
-            <span className="tsk-d-pill">{live && <span className="tsk-live" aria-hidden="true" />}<src.icon size={13} />{src.label}</span>
+            <span className="tsk-d-pill">{live && <span className="tsk-live" aria-hidden="true" />}<meta.icon size={13} />{meta.label}</span>
             {s && <span className={`tsk-d-pill status tone-${s.tone}`}><s.icon size={13} />{s.label}</span>}
           </div>
           <h2 className={t.title.length > 150 ? 'long' : ''}>{t.title}</h2>
@@ -63,7 +65,7 @@ export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () =>
               <ExternalLink size={14} />{EVENT_LINK[t.event.type].open}
             </button>
           )}
-          <span className="tsk-d-hero-mark" aria-hidden="true"><src.icon size={88} strokeWidth={1.4} /></span>
+          <span className="tsk-d-hero-mark" aria-hidden="true"><meta.icon size={88} strokeWidth={1.4} /></span>
         </section>
 
         {/* One block: the deadline with its date beside the assignee, who gave it, then the recording and the details */}
@@ -82,6 +84,7 @@ export const TaskDetails: React.FC<{ task: Task; mobile: boolean; onClose: () =>
               <span>
                 <small>{people[0].label}</small>
                 <strong>{people[0].name}</strong>
+                {t.created_at && <em dir="ltr">{dateText(t.created_at)}</em>}
               </span>
             </div>
           </div>

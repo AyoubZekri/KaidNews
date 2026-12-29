@@ -36,7 +36,12 @@ const placeMenu = (button: HTMLElement, count: number): React.CSSProperties => {
  * ⋮ button with a small menu of actions. The menu is drawn over the whole page (above the cards and everything
  * else), next to the button; it closes on a choice, a click outside, Escape, or when the page scrolls.
  */
-export const MobileRowMenu: React.FC<{ items: MobileRowMenuItem[]; label?: string }> = ({ items, label = 'الإجراءات' }) => {
+export const MobileRowMenu: React.FC<{
+  items: MobileRowMenuItem[];
+  label?: string;
+  /** Another button than ⋮ */
+  trigger?: { className: string; content: React.ReactNode };
+}> = ({ items, label = 'الإجراءات', trigger }) => {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<React.CSSProperties>({});
 
@@ -61,7 +66,7 @@ export const MobileRowMenu: React.FC<{ items: MobileRowMenuItem[]; label?: strin
     <>
       <button
         type="button"
-        className={`mrm-trigger ${open ? 'open' : ''}`}
+        className={`${trigger?.className ?? 'mrm-trigger'} ${open ? 'open' : ''}`}
         onClick={e => {
           e.stopPropagation();
           if (!open) setPosition(placeMenu(e.currentTarget, items.length));
@@ -71,7 +76,7 @@ export const MobileRowMenu: React.FC<{ items: MobileRowMenuItem[]; label?: strin
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <MoreVertical size={20} />
+        {trigger?.content ?? <MoreVertical size={20} />}
       </button>
 
       {open && createPortal(

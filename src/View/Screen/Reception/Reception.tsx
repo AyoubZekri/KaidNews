@@ -4,7 +4,7 @@ import { Archive, ConciergeBell, ChevronDown, ListFilter, Plus, UserPlus, UserRo
 import { useAuth } from '../../../core/context/AuthContext';
 import client from '../../../core/api/client';
 import { useCan } from '../../../core/functions/useCan';
-import { playAlertSound } from '../../../core/functions/alertSound';
+import { playReceptionSound } from '../../../core/functions/alertSound';
 import { showAlert } from '../../shared/appDialog';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { fileUrl } from '../../../LinkApi';
@@ -79,7 +79,7 @@ export const Reception: React.FC = () => {
       // An answer came (it was waiting): a sound
       const answered = desk && list.some(v => v.status !== 'pending' && known.current.get(v.id) === 'pending');
       known.current = new Map(list.map(v => [v.id, v.status]));
-      if (answered) playAlertSound();
+      if (answered) playReceptionSound();
       setVisits(list);
     } catch {
       setVisits(v => v ?? []);

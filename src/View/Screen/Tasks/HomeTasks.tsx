@@ -8,11 +8,12 @@ import { PageLoader } from '../../shared/PageLoader';
 import { MobileHomeTasks } from '../../Mobile/MobileTasks/MobileHomeTasks';
 import { useNow, useTasksAdmin } from './useTasks';
 import { TaskTable } from './parts/TaskTable';
+import { UnreadTotal } from './parts/TaskCard';
 import { useTaskActions } from './parts/useTaskActions';
 import { VOICE_NOTES } from './parts/voiceNote';
 import { TaskSelectionBar } from './parts/TaskSelection';
 import { useTaskSelection } from './parts/useTaskSelection';
-import { filterTasks, homeTasks, KIND_FILTERS, NATURE_FILTERS, onHome, presentStatusFilters, STATUS_FILTERS } from './taskUtils';
+import { filterTasks, homeTasks, KIND_FILTERS, kindOf, NATURE_FILTERS, onHome, presentStatusFilters, STATUS_FILTERS } from './taskUtils';
 import '../../shared/kit.css';
 import '../Travels/Travels.css';
 import '../Debts/Debts.css';
@@ -53,7 +54,7 @@ export const HomeTasks: React.FC = () => {
   const shown = onHome(c.tasks, now);
   const { live, archive } = homeTasks(filterTasks(shown, status, query, nature, kind), now);
   const statusCount = (v: string) => shown.filter(STATUS_FILTERS.find(f => f.value === v)!.test).length;
-  const kindCount = (v: string) => shown.filter(t => !v || t.kind === v).length;
+  const kindCount = (v: string) => shown.filter(t => !v || kindOf(t) === v).length;
   // A filter changed: the archive from its first page
   const pick = (set: (v: string) => void) => (v: string) => { set(v === 'all' ? '' : v); setArchivePage(1); };
   const archiveShown = archive.slice((archivePage - 1) * ARCHIVE_PAGE, archivePage * ARCHIVE_PAGE);
@@ -68,7 +69,7 @@ export const HomeTasks: React.FC = () => {
       <div className="tsk-sections">
         <section className="tsk-sec">
           <h3 className="tsk-sec-head tone-blue">
-            <span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<b>{live.length}</b>
+            <span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<UnreadTotal tasks={live} /><b>{live.length}</b>
           </h3>
           {live.length
             ? <div className="table-pagination-wrapper"><TaskTable tasks={live} onOpen={c.openTask} menu={menu} tint select={select} onChat={chat} /></div>
@@ -78,7 +79,7 @@ export const HomeTasks: React.FC = () => {
         {archive.length > 0 && (
           <section className="tsk-sec archive">
             <h3 className="tsk-sec-head tone-slate">
-              <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<b>{archive.length}</b>
+              <span className="tsk-sec-icon"><Archive size={16} /></span>المنجزة والملغاة<UnreadTotal tasks={archive} /><b>{archive.length}</b>
             </h3>
             <div className="table-pagination-wrapper">
               <TaskTable tasks={archiveShown} onOpen={c.openTask} menu={menu} select={select} onChat={chat} />
@@ -99,7 +100,7 @@ export const HomeTasks: React.FC = () => {
         <div className="tsk-sections tsk-today">
           <section className="tsk-sec">
             <h3 className="tsk-sec-head tone-blue">
-              <span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<b>{todayTasks.length}</b>
+              <span className="tsk-sec-icon"><ClipboardList size={16} /></span>المهام<UnreadTotal tasks={todayTasks} /><b>{todayTasks.length}</b>
             </h3>
             {todayTasks.length
               ? <div className="table-pagination-wrapper"><TaskTable tasks={todayTasks} onOpen={c.openTask} menu={menu} tint onChat={chat} /></div>
@@ -107,7 +108,7 @@ export const HomeTasks: React.FC = () => {
           </section>
           <section className="tsk-sec">
             <h3 className="tsk-sec-head tone-orange">
-              <span className="tsk-sec-icon"><CalendarClock size={16} /></span>المواعيد<b>{appointments.length + templates.length}</b>
+              <span className="tsk-sec-icon"><CalendarClock size={16} /></span>المواعيد<UnreadTotal tasks={appointments} /><b>{appointments.length + templates.length}</b>
             </h3>
             {appointments.length > 0 && <div className="table-pagination-wrapper"><TaskTable tasks={appointments} onOpen={c.openTask} menu={menu} tint onChat={chat} /></div>}
             {templates.length > 0 && <div className="table-pagination-wrapper"><AppointmentTable templates={templates} onView={() => navigate('/tasks')} /></div>}

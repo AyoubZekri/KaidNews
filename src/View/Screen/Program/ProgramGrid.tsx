@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Check } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { fileUrl } from '../../../LinkApi';
-import { TYPE_META, minutes, placeOf, taskStateOf, type Entry, type Member, type Slot } from './program_model';
+import { typeMeta, minutes, placeOf, taskStateOf, type Entry, type Member, type Slot } from './program_model';
 import { editableNow } from '../../../core/functions/editWindow';
 import type { ProgramController } from './ProgramController';
 import { useLongPress } from './useLongPress';
@@ -11,6 +11,8 @@ import { useLongPress } from './useLongPress';
 export const DRAG = 'application/x-kn-program-entry';
 /** A cancelled activity dragged from the tray at the bottom: its id */
 export const PARK_DRAG = 'application/x-kn-program-parked';
+/** A member dragged up or down the side: their id */
+const MEMBER_DRAG = 'application/x-kn-program-member';
 /** Ctrl (⌥ on a Mac) held while dragging an activity: a copy, the first one staying where it was */
 export const copying = (e: React.DragEvent) => e.ctrlKey || e.altKey;
 
@@ -31,8 +33,9 @@ const lanesOf = (entries: Entry[], slots: Slot[]) => {
 
 /**
  * The computer's grid: the members down the side, the day's slots across (as the presentation). A tap on an empty cell
- * adds an activity there; an activity is dragged to another cell (member / slot), stretched by its edge over more
- * slots, or tapped to edit it.
+ * adds an activity there; several cells of a member taken with the mouse (pressed and drawn over them, or Ctrl and a click
+ * on each) make one activity over them all; an activity is dragged to another cell (member / slot), stretched by its edge over more
+ * slots, or tapped to edit it. A member is dragged up or down to another place (or held, then moved with the arrows).
  */
 export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> = ({ c, members }) => {
   const press = useLongPress();
@@ -49,6 +52,79 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
   const canAdd = c.allowed('add');
   const canEdit = c.allowed('edit');
   const [over, setOver] = useState<string | null>(null);
+  // Where a dragged member would land: before or after this one
+  const [land, setLand] = useState<{ id: number; after: boolean } | null>(null);
+  const memberOver = (e: React.DragEvent<HTMLElement>, id: number) => {
+    if (!e.dataTransfer.types.includes(MEMBER_DRAG)) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    const r = e.currentTarget.getBoundingClientRect();
+    const after = e.clientY > r.top + r.height / 2;
+    if (land?.id !== id || land.after !== after) setLand({ id, after });
+  };
+  const memberDrop = (e: React.DragEvent<HTMLElement>, id: number) => {
+    const moved = Number(e.dataTransfer.getData(MEMBER_DRAG));
+    const r = e.currentTarget.getBoundingClientRect();
+    setLand(null);
+    if (!moved) return;
+    e.preventDefault();
+    c.moveMember(moved, id, e.clientY > r.top + r.height / 2);
+  };
+  // Cells being taken for one activity: a member's, from one slot to another
+  const [taking, setTaking] = useState<{ user: number; from: number; to: number; ctrl: boolean } | null>(null);
+  const addOver = (user: number, from: number, to: number) => c.setDraft({ date: c.date, user_id: user, slot_id: slots[from].id, span: to - from + 1 });
+  /** Pressed on a cell and drawn over the next ones: the add window over them, once let go */
+  const startTaking = (ev: React.PointerEvent, user: number, at: number) => {
+    if (!canAdd || ev.button !== 0 || ev.pointerType === 'touch') return;
+    const heads = [...(gridRef.current?.querySelectorAll('.pg-head') || [])].map(h => h.getBoundingClientRect().left);
+    let to = at;
+    // The day runs right to left: the first column whose left edge is before the pointer
+    const onMove = (m: PointerEvent) => {
+      const i = heads.findIndex(left => m.clientX >= left);
+      const now = i === -1 ? slots.length - 1 : i;
+      if (now === to) return;
+      to = now;
+      setTaking({ user, from: Math.min(at, to), to: Math.max(at, to), ctrl: false });
+    };
+    const stop = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+    };
+    const onCancel = () => { stop(); setTaking(null); };
+    // One cell only: its own click adds there
+    const onUp = () => {
+      stop();
+      if (to === at) { setTaking(t => (t?.ctrl ? t : null)); return; }
+      setTaking(null);
+      window.setTimeout(() => addOver(user, Math.min(at, to), Math.max(at, to)), 0);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+  };
+  /** Ctrl and a click: that cell too (the ones between with it); one already taken: up to before it */
+  const takeCell = (user: number, i: number) => setTaking(t => {
+    if (!t?.ctrl || t.user !== user) return { user, from: i, to: i, ctrl: true };
+    if (i < t.from || i > t.to) return { ...t, from: Math.min(t.from, i), to: Math.max(t.to, i) };
+    if (t.from === t.to) return null;
+    return i === t.from ? { ...t, from: i + 1 } : { ...t, to: i - 1 };
+  });
+  // Ctrl let go: the add window over the cells taken; Escape, or another window: none any more
+  useEffect(() => {
+    if (!taking?.ctrl) return;
+    const onUp = (e: KeyboardEvent) => {
+      if (e.key !== 'Control' && e.key !== 'Meta') return;
+      setTaking(null);
+      addOver(taking.user, taking.from, taking.to);
+    };
+    const onDown = (e: KeyboardEvent) => { if (e.key === 'Escape') setTaking(null); };
+    const away = () => setTaking(null);
+    window.addEventListener('keyup', onUp);
+    window.addEventListener('keydown', onDown);
+    window.addEventListener('blur', away);
+    return () => { window.removeEventListener('keyup', onUp); window.removeEventListener('keydown', onDown); window.removeEventListener('blur', away); };
+  }, [taking]); // eslint-disable-line react-hooks/exhaustive-deps -- on the cells taken only
   // An activity being stretched: its new number of slots, shown while dragging its edge
   const [stretch, setStretch] = useState<{ id: number; span: number } | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -173,8 +249,23 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
           row += count;
           return (
             <React.Fragment key={m.id}>
-              <div className="pg-member" style={{ gridRow: `${top} / span ${count}`, gridColumn: 1 }}>
-                <img src={m.photo ? fileUrl(m.photo) : defaultAvatar} alt="" onError={e => { e.currentTarget.src = defaultAvatar; }} />
+              <div
+                className={`pg-member ${c.canPick ? 'pickable' : ''} ${c.canOrder ? 'movable' : ''} ${c.pickedMember === m.id ? 'picked' : ''} ${land?.id === m.id ? (land.after ? 'land-after' : 'land-before') : ''}`}
+                style={{ gridRow: `${top} / span ${count}`, gridColumn: 1 }}
+                data-member={m.id}
+                {...(c.canPick ? {
+                  ...press.bind(() => c.pickMember(m.id)),
+                  draggable: c.canOrder,
+                  onDragStart: (ev: React.DragEvent) => { press.stop(); ev.dataTransfer.setData(MEMBER_DRAG, String(m.id)); ev.dataTransfer.effectAllowed = 'move'; },
+                  onDragOver: (ev: React.DragEvent<HTMLElement>) => memberOver(ev, m.id),
+                  onDragLeave: () => setLand(l => (l?.id === m.id ? null : l)),
+                  onDrop: (ev: React.DragEvent<HTMLElement>) => memberDrop(ev, m.id),
+                  onDragEnd: () => setLand(null),
+                  // Another one chosen: a click takes it instead
+                  onClick: () => { if (!press.consumed() && c.pickedMember !== null) c.pickMember(c.pickedMember === m.id ? null : m.id); },
+                } : {})}
+              >
+                <img draggable={false} src={m.photo ? fileUrl(m.photo) : defaultAvatar} alt="" onError={e => { e.currentTarget.src = defaultAvatar; }} />
                 <span><strong>{m.name}</strong>{m.position && <small>{m.position}</small>}</span>
               </div>
               {slots.map((s, i) => {
@@ -184,20 +275,26 @@ export const ProgramGrid: React.FC<{ c: ProgramController; members: Member[] }> 
                     key={key}
                     className={`pg-cell ${i === nowSlot ? 'now' : ''} ${over === key ? 'drop' : ''}`}
                     style={{ gridRow: `${top} / span ${count}`, gridColumn: i + 2 }}
+                    onPointerDown={e => startTaking(e, m.id, i)}
                     onDragOver={e => allowDrop(e, key)}
                     onDragLeave={() => setOver(o => (o === key ? null : o))}
                     onDrop={e => drop(e, m.id, i)}
                   >
                     {canAdd && (
-                      <button type="button" className={`pg-add ${taken.has(i) ? 'more' : ''}`} title={taken.has(i) ? 'إضافة نشاط آخر في نفس الوقت' : undefined} onClick={() => c.setDraft({ date: c.date, user_id: m.id, slot_id: s.id })} aria-label={`إضافة نشاط لـ ${m.name} في ${s.start_time}`}>
+                      <button type="button" className={`pg-add ${taken.has(i) ? 'more' : ''}`} title={taken.has(i) ? 'إضافة نشاط آخر في نفس الوقت' : undefined} onClick={e => { if (e.ctrlKey || e.metaKey) takeCell(m.id, i); else { setTaking(null); c.setDraft({ date: c.date, user_id: m.id, slot_id: s.id }); } }} aria-label={`إضافة نشاط لـ ${m.name} في ${s.start_time}`}>
                         <Plus size={16} />
                       </button>
                     )}
                   </div>
                 );
               })}
+              {taking?.user === m.id && (
+                <div className="pg-taking" style={{ gridRow: `${top} / span ${count}`, gridColumn: `${taking.from + 2} / span ${taking.to - taking.from + 1}` }}>
+                  {slots[taking.from].start_time} – {slots[taking.to].end_time}
+                </div>
+              )}
               {placed.map(({ e, start, lane }) => {
-                const meta = TYPE_META[e.type];
+                const meta = typeMeta(e.type);
                 const span = stretch?.id === e.id ? stretch.span : e.span;
                 const done = e.task_status === 'done';
                 return (

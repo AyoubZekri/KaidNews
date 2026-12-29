@@ -1,0 +1,9 @@
+/* «صفحات سريعة» in the top bar (the phone has its own, on the home page) */
+.topbar-icon-btn.qp-top.open { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+@media (max-width: 768px) { .topbar-icon-btn.qp-top { display: none; } }
+
+/* Phones: floating over the voice note's and the new task's buttons (64px each) */
+.tk-fab.qp-fab { background: #fff; color: #ef4444; box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.45); }
+.tk-fab.qp-fab.n1 { bottom: 160px; }
+.tk-fab.qp-fab.n2 { bottom: 224px; }
+body.dark-mode .tk-fab.qp-fab { background: #1f2025; }

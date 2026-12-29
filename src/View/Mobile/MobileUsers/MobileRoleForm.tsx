@@ -153,7 +153,7 @@ export const MobileRoleForm: React.FC<MobileRoleFormProps> = ({ role, saving, on
       ) : (
       <div className="mus-modules" ref={modulesRef}>
         <div className="rd-all">
-          <button type="button" className={allOn ? 'on' : ''} onClick={() => setAll(!allOn)} disabled={member.focus?.self}>
+          <button type="button" className={allOn ? 'on' : ''} onClick={() => setAll(!allOn)}>
             <span className="rd-action-check">{allOn ? <Check size={12} strokeWidth={3} /> : null}</span>
             {allOn ? 'إلغاء الكل' : 'تحديد الكل'}
           </button>
@@ -172,7 +172,6 @@ export const MobileRoleForm: React.FC<MobileRoleFormProps> = ({ role, saving, on
                   <GroupLevel
                     level={level}
                     label={t(`roles_permissions.domains.${d.key}`)}
-                    disabled={member.focus?.self}
                     onPick={l => {
                       if (l === 'part') {
                         if (level !== 'part') d.items.forEach(m => { setModule(m.key, false); setAction(m.key, 'view', true); });
@@ -193,7 +192,7 @@ export const MobileRoleForm: React.FC<MobileRoleFormProps> = ({ role, saving, on
                   <div className="mus-module-head">
                     <span className="mus-module-icon"><m.icon size={19} /></span>
                     <strong>{label}</strong>
-                    <Switch checked={active} disabled={member.focus?.self} onChange={v => setModule(m.key, v)} label={label} />
+                    <Switch checked={active} onChange={v => setModule(m.key, v)} label={label} />
                   </div>
                   {active && m.actions.length > 0 && (
                     <ul className="mus-actions">
@@ -204,7 +203,7 @@ export const MobileRoleForm: React.FC<MobileRoleFormProps> = ({ role, saving, on
                           <li key={a}>
                             <Icon size={15} />
                             <span>{actionLabel}</span>
-                            <Switch checked={mp[a] || false} disabled={member.focus?.self} onChange={v => setAction(m.key, a, v)} label={actionLabel} />
+                            <Switch checked={mp[a] || false} onChange={v => setAction(m.key, a, v)} label={actionLabel} />
                           </li>
                         );
                       })}

@@ -20,6 +20,7 @@ export const MODULE_ICONS: Record<PermissionModule, PermissionIcon> = {
   advertisersContracts: FileSignature,
   ads: Megaphone,
   bag: Briefcase,
+  honors: Award,
   missionOrders: FileText,
   exitPermits: LogOut,
   correspondences: Mail,

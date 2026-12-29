@@ -72,7 +72,8 @@ const readDismissed = (): string[] => {
  * near, late, a message or a status change), and — with the tasks' permission — the ones they follow; with the
  * equipment operations' permission, what was lent outside and whose return day came.
  * Computer: a stack at the side of the screen, folded into a small bell. Phone: behind the app bar's bell, each new
- * one dropping in from the top for a few seconds (the Android app: a Firebase notification instead).
+ * one dropping in from the top for a few seconds (the Android app: a Firebase notification instead); a conversation's
+ * message is only that notice, with the sound, never in the bell's list.
  */
 export const TaskAlerts: React.FC = () => {
   const canDo = useCan();
@@ -209,20 +210,25 @@ export const TaskAlerts: React.FC = () => {
   });
   const [toast, setToast] = useState<{ alert: AppAlert; more: number } | null>(null);
 
-  useEffect(() => { alertsBell.setCount(isMobile ? alerts.length : 0); }, [isMobile, alerts.length]);
+  // The list behind the bell: without the conversations' messages (a notice at the top only)
+  const listed = useMemo(() => alerts.filter(a => !a.chat), [alerts]);
+  useEffect(() => { alertsBell.setCount(isMobile ? listed.length : 0); }, [isMobile, listed.length]);
 
   useEffect(() => {
     // The Android app: a new alert comes as a Firebase notification on the phone, not dropped in here
     if (!isMobile || IN_APP || toast || bell.open) return;
     const fresh = alerts.filter(a => !announced.includes(a.key));
     if (fresh.length === 0) return;
+    // A message is not in the bell's list: each has its own notice, one after the other
+    const message = fresh.find(a => a.chat);
+    const told = message ? [message] : fresh;
     // Only the keys of alerts that still exist are kept, so the list does not grow forever
     const live = new Set(all.map(a => a.key));
-    const next = [...announced.filter(k => live.has(k)), ...fresh.map(a => a.key)];
+    const next = [...announced.filter(k => live.has(k)), ...told.map(a => a.key)];
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a new alert arrived: announce it once
     setAnnounced(next);
     try { localStorage.setItem(ANNOUNCED_KEY, JSON.stringify(next)); } catch { /* only not remembered */ }
-    setToast({ alert: fresh[0], more: fresh.length - 1 });
+    setToast({ alert: told[0], more: told.length - 1 });
   }, [isMobile, alerts, all, announced, toast, bell.open]);
 
   // It goes when its animation ends (in, stays, out); the timer is only a fallback (no animation, reduced motion)
@@ -323,8 +329,8 @@ export const TaskAlerts: React.FC = () => {
           </div>
         )}
         {bell.open && (
-          <MobileSheet title={alerts.length ? `التنبيهات (${alerts.length})` : 'التنبيهات'} onClose={alertsBell.close}>
-            {alerts.length === 0 ? (
+          <MobileSheet title={listed.length ? `التنبيهات (${listed.length})` : 'التنبيهات'} onClose={alertsBell.close}>
+            {listed.length === 0 ? (
               <div className="ta-empty">
                 <Bell size={28} />
                 <span>لا توجد تنبيهات</span>
@@ -332,7 +338,7 @@ export const TaskAlerts: React.FC = () => {
             ) : (
               <div className="ta-list ta-sheet-list">
                 {/* Pulled sideways: closed, like its ✕ */}
-                {alerts.map(a => (
+                {listed.map(a => (
                   <SwipeAway key={a.key} onAway={() => dismiss(a)}>
                     {card(a, () => { alertsBell.close(); open(a); })}
                   </SwipeAway>

@@ -5,7 +5,7 @@ import { Approutes } from '../../../core/constant/routes';
 import { useAuth } from '../../../core/context/AuthContext';
 import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
 import { usePageAllowed } from '../../../core/functions/useCan';
-import { Megaphone, FileText, CalendarDays, BadgeDollarSign, BriefcaseBusiness, CalendarOff } from 'lucide-react';
+import { Megaphone, FileText, CalendarDays, BadgeDollarSign, BriefcaseBusiness, CalendarOff, Award } from 'lucide-react';
 
 /** Switches day / night (sent by the phone's account menu) */
 export const TOGGLE_THEME_EVENT = 'kn:toggle-theme';
@@ -62,7 +62,7 @@ export const useSaidparController = () => {
     const go = (e: Event) => {
       const to = String((e as CustomEvent<string>).detail || '/');
       const [path, query = ''] = to.split('?');
-      const page = path === '/' ? 'Home' : path === '/tasks' ? 'Appointments' : path === '/members' ? 'Members' : path === '/roles' ? 'Roles' : path === '/program' ? 'Program' : path === '/reception' ? 'Reception' : path === '/passwords' ? 'Passwords' : path === '/coverages' ? 'Coverages' : path === '/equipment' ? 'Equipment' : path === '/equipment-operations' ? 'EquipmentOperations' : path === '/finance' ? 'Finance' : path === '/transport-coffee' ? 'TransportCoffee' : path === '/payments' ? 'Payments' : path === '/funds' ? 'Funds' : path === '/debts' ? 'Debts' : path === '/reports' ? 'Reports' : path === '/feedback' ? 'Feedback' : path === '/absences' ? 'Absences' : path === '/ads' ? 'Ads' : path === '/bag' ? 'Bag' : null;
+      const page = path === '/' ? 'Home' : path === '/tasks' ? 'Appointments' : path === '/members' ? 'Members' : path === '/roles' ? 'Roles' : path === '/program' ? 'Program' : path === '/reception' ? 'Reception' : path === '/passwords' ? 'Passwords' : path === '/coverages' ? 'Coverages' : path === '/equipment' ? 'Equipment' : path === '/equipment-operations' ? 'EquipmentOperations' : path === '/finance' ? 'Finance' : path === '/transport-coffee' ? 'TransportCoffee' : path === '/payments' ? 'Payments' : path === '/funds' ? 'Funds' : path === '/debts' ? 'Debts' : path === '/reports' ? 'Reports' : path === '/feedback' ? 'Feedback' : path === '/absences' ? 'Absences' : path === '/ads' ? 'Ads' : path === '/bag' ? 'Bag' : path === '/honors' ? 'Honors' : null;
       if (!page) return;
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
       setActiveItem(page);
@@ -217,6 +217,13 @@ export const useSaidparController = () => {
             { name: 'Equipment', label: 'sidebar.equipment_list', route: '/equipment' },
             { name: 'EquipmentOperations', label: 'sidebar.equipment_operations', route: '/equipment-operations' },
           ],
+        },
+        {
+          // «سجلّ الوفاء والتحفيز» (only with its permission)
+          name: 'Honors',
+          icon: Award,
+          isDropdown: false,
+          label: 'sidebar.honors',
         },
         {
           // «الحقيبة الرقمية»: documents, links and notes (only with its permission)

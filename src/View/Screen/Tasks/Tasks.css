@@ -60,6 +60,15 @@
 }
 .tsk-sections .tsk-sec-icon svg { width: 22px; height: 22px; }
 .tsk-sections .tsk-sec-head b { margin-inline-start: auto; background: #EF4444; color: #fff; }
+/* The unread messages of the bar's tasks, beside its count: it glows until they are read */
+.tsk-sec-unread { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin-inline-start: auto; padding: 0 10px; border-radius: 99px; background: linear-gradient(135deg, #F87171, #EF4444 55%, #DC2626); color: #fff; font-size: 0.8rem; font-weight: 900; line-height: 1; animation: tsk-sec-unread 1.3s ease-in-out infinite; }
+.tsk-sections .tsk-sec-head .tsk-sec-unread + b { margin-inline-start: 0; background: #fff; color: #DC2626; box-shadow: inset 0 0 0 1px #FECACA; }
+body.dark-mode .tsk-sections .tsk-sec-head .tsk-sec-unread + b { background: transparent; color: #FCA5A5; box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.5); }
+@keyframes tsk-sec-unread {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6); filter: brightness(1); }
+  50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.12), 0 0 18px 4px rgba(239, 68, 68, 0.75); filter: brightness(1.18); }
+}
+@media (prefers-reduced-motion: reduce) { .tsk-sec-unread { animation: none; box-shadow: 0 0 12px 2px rgba(239, 68, 68, 0.6); } }
 body.dark-mode .tsk-sections .tsk-sec-head { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.35); color: #FCA5A5; }
 
 /* The home page: each row in its kind's colour — urgent red, appointment orange, voice note pale blue, normal white */
@@ -178,7 +187,8 @@ body.dark-mode .tk-table tbody tr.tsk-tint-voice td, body.dark-mode .tsk-mrow.ts
 .tk-table .tk-title-cell strong > .tsk-clip { min-width: 0; }
 .tsk-d-hero-foot { position: relative; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.82rem; font-weight: 700; opacity: 0.95; }
 .tsk-d-hero-foot span { display: inline-flex; align-items: center; gap: 6px; }
-.tsk-d-hero.kind-normal .tsk-d-pill { background: rgba(239, 68, 68, 0.12); color: #DC2626; }
+.tsk-d-hero.kind-normal .tsk-d-pill { background: #B4BBC6; color: #1F2937; }
+body.dark-mode .tsk-d-hero.kind-normal .tsk-d-pill:not(.status) { background: rgba(148, 163, 184, 0.32); color: #E2E8F0; }
 .tsk-d-hero.kind-normal .tsk-d-pill.status { background: color-mix(in srgb, var(--tk-t) 14%, transparent); color: var(--tk-t); }
 .tsk-d-hero.kind-normal .tsk-d-hero-foot { color: var(--tk-muted); }
 .tsk-d-hero.kind-normal .tsk-d-hero-foot svg { color: var(--tk-accent); }
@@ -1458,6 +1468,10 @@ body.dark-mode .tk-table tbody tr.tk-row.done:hover { background: rgba(148, 163,
 .tk-row td.tsk-who-cell .tsk-uwho { font-weight: 600; gap: 5px; }
 /* Several given it: two lines at most (the row stays short), all of them on hover */
 .tk-row td.tsk-who-cell .tsk-who-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; width: 170px; max-width: 170px; line-height: 1.35; white-space: normal; word-break: normal; overflow-wrap: break-word; }
+/* The day it was added, beside who does it */
+.tsk-who-line { display: flex; align-items: center; gap: 8px; }
+.tk-row td.tsk-who-cell .tsk-who-line .tsk-who-clamp { width: max-content; }
+.tsk-added { flex-shrink: 0; padding: 1px 7px; border-radius: 6px; background: rgba(107, 114, 128, 0.12); font-size: 0.68rem; font-weight: 700; white-space: nowrap; }
 
 /* The conversation, as in Telegram: a message's menu, the edit bar, a voice message, recording */
 .tsk-bubble.actionable { cursor: pointer; user-select: none; -webkit-user-select: none; transition: filter 0.15s ease, transform 0.15s ease; }
@@ -1884,6 +1898,9 @@ body.dark-mode .tsk-hcard.live { animation-name: tsk-hcard-flare-dark; }
   .tk-table tbody tr.tsk-tint-urgent td, .tsk-mrow.tsk-tint-urgent, .tsk-hcard.live, .tsk-hcard.live-appt,
   .tk-table tbody tr.tsk-tint-scheduled td::before, .tsk-mrow.tsk-tint-scheduled::before { animation: none; }
 }
+/* «عادية»: on a clear grey (the word only, its row stays white) */
+.tk-badge.tsk-plain { background: #B4BBC6; color: #1F2937; }
+body.dark-mode .tk-badge.tsk-plain { background: rgba(148, 163, 184, 0.32); color: #E2E8F0; }
 /* With the chat button: it is a little bigger when it has new messages */
 .tk-table tbody tr.has-new .tsk-chat-btn.has-new, .tsk-hcard.has-new .tsk-chat-btn.has-new { transform: scale(1.12); }
 /* An open appointment: its badge solid orange, as urgent's is solid red */
@@ -2055,3 +2072,39 @@ body.dark-mode .tk-scope.tsk-add-dlg:is(.tk-mobile-body, .msh-body > *) .tk-labe
 .tsk-today-back { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border, #e5e7eb); background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .tsk-today { animation: tsk-today-in .25s ease; }
 @keyframes tsk-today-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* «موعد توقيتي»: the next seven days — a tap records, the count unfolds the day's appointments */
+.tsk-days7 { display: flex; flex-direction: column; gap: 8px; }
+.tsk-day { border: 1.5px solid #E5E7EB; border-radius: 16px; background: #F3F4F6; overflow: hidden; transition: border-color .2s, background .2s; }
+.msh-body .tsk-day { background: #fff; border-color: #CBD5E1; }
+.tsk-day.tsk-day.rec, .tsk-day.tsk-day.open { border-color: #EF4444; background: #fff; }
+.tsk-day-row { display: flex; align-items: center; gap: 8px; padding-inline-end: 10px; }
+.tsk-day-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 7px 12px; border: none; background: none; color: var(--text-h); font: inherit; text-align: start; cursor: pointer; }
+.tsk-day-main strong { font-size: 1rem; font-weight: 800; }
+.tsk-day-main small { font-size: .82rem; font-weight: 700; color: var(--text-muted, #64748b); }
+.tsk-day-main:focus-visible, .tsk-day-count:focus-visible, .tsk-day-fold button:focus-visible { outline: 2px solid #EF4444; outline-offset: -2px; border-radius: 14px; }
+.tsk-day-mic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #EF4444; background: rgba(239, 68, 68, .1); transition: background .2s, color .2s; }
+.tsk-day.rec .tsk-day-mic { background: #EF4444; color: #fff; }
+.tsk-day-count { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: none; border-radius: 12px; background: rgba(249, 115, 22, .13); color: #C2410C; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
+.tsk-day-arrow { transition: transform .3s; }
+.tsk-day.open .tsk-day-arrow { transform: rotate(180deg); }
+.tsk-day-rec { padding: 4px 12px 14px; display: flex; flex-direction: column; align-items: stretch; gap: 10px; color: #EF4444; animation: tsk-day-in .3s ease both; }
+.tsk-day-rec > .tk-spin { align-self: center; margin: 18px; }
+.tsk-day-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .32s cubic-bezier(.2, .8, .2, 1), visibility .32s; }
+.tsk-day.open .tsk-day-fold { grid-template-rows: 1fr; visibility: visible; }
+.tsk-day-fold ul { min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 10px; display: flex; flex-direction: column; gap: 6px; }
+.tsk-day-fold li:last-child { margin-bottom: 10px; }
+.tsk-day-fold li > * { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border: 1px solid transparent; border-radius: 12px; background: #F3F4F6; color: var(--text-h); font: inherit; font-size: .9rem; font-weight: 700; text-align: start; }
+.tsk-day-fold li > button { cursor: pointer; }
+.tsk-day-fold time { flex: none; font-weight: 900; color: #EF4444; font-variant-numeric: tabular-nums; }
+.tsk-day-fold li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tsk-day-fold li svg { flex: none; color: var(--text-muted, #64748b); }
+.tsk-day-fold li.done svg { color: #10b981; }
+.tsk-day.open .tsk-day-fold li { animation: tsk-day-in .34s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 55ms + 60ms); }
+.tsk-day.open .tsk-day-fold li.new > * { background: rgba(16, 185, 129, .12); border-color: #10b981; }
+@keyframes tsk-day-in { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+body.dark-mode .tsk-day, body.dark-mode .msh-body .tsk-day { background: rgba(255, 255, 255, .06); border-color: var(--border); }
+body.dark-mode .tsk-day.tsk-day.rec, body.dark-mode .tsk-day.tsk-day.open { border-color: #EF4444; background: rgba(255, 255, 255, .06); }
+body.dark-mode .tsk-day-fold li > * { background: rgba(255, 255, 255, .07); }
+body.dark-mode .tsk-day-count { color: #FDBA74; }
+@media (prefers-reduced-motion: reduce) { .tsk-day *, .tsk-day.open .tsk-day-fold li { animation: none; transition: none; } }

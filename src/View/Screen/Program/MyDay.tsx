@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BellRing, CheckCircle2, AlarmClock, Clock3, Sparkles } from 'lucide-react';
 import { NATURE_META } from '../Tasks/taskUtils';
-import { STATUS_WORDS, TYPE_META, minutes, placeOf, type Entry, type Slot } from './program_model';
+import { STATUS_WORDS, typeMeta, minutes, placeOf, type Entry, type Slot } from './program_model';
 import './MyDay.css';
 
 /** A publishing activity in its last half hour (the presentation's rule: every 5 minutes, by an alarm) */
@@ -64,7 +64,7 @@ export const MyDay: React.FC<{ entries: Entry[]; slots: Slot[]; today: boolean; 
       <ol className="md-line">
         {list.map((x, i) => {
           const { e, from, to } = x;
-          const meta = TYPE_META[e.type] || TYPE_META.other;
+          const meta = typeMeta(e.type);
           const state = stateOf(x, i);
           const nature = e.nature ? NATURE_META[e.nature] : null;
           const publishing = today && e.type === 'publish' && !e.task_deleted && publishWindow(from, to, nowMin);

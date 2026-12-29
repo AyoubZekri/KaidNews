@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Check, ChevronDown } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { fileUrl } from '../../../LinkApi';
-import { TYPE_META, minutes, placeOf, taskStateOf, type Entry, type Member } from './program_model';
+import { typeMeta, minutes, placeOf, taskStateOf, type Entry, type Member } from './program_model';
 import { editableNow } from '../../../core/functions/editWindow';
 import type { ProgramController } from './ProgramController';
 import { useLongPress } from './useLongPress';
@@ -16,7 +16,12 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
   const press = useLongPress();
   // The members whose activities are shown: every card starts closed, a tap on its head opens / closes it
   const [open, setOpen] = useState<Set<number>>(() => new Set());
-  const toggle = (id: number) => setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = (id: number) => {
+    // A member held: chosen, to move up or down; another one is then taken by a tap
+    if (press.consumed()) return;
+    if (c.pickedMember !== null) { c.pickMember(c.pickedMember === id ? null : id); return; }
+    setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  };
   const isHidden = (id: number) => !open.has(id);
   const choosing = c.selected.length > 0;
   // A long press chooses; while choosing, a tap adds / removes; otherwise it opens the activity
@@ -32,9 +37,9 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
       {members.map(m => {
         const list = c.dayEntries.filter(e => e.user_id === m.id).map(e => ({ e, ...placeOf(e, slots) })).sort((a, b) => minutes(a.from) - minutes(b.from));
         return (
-          <article key={m.id} className={`pg-team-card ${isHidden(m.id) ? 'folded' : ''}`}>
+          <article key={m.id} data-member={m.id} className={`pg-team-card ${isHidden(m.id) ? 'folded' : ''} ${c.pickedMember === m.id ? 'picked' : ''}`}>
             <header>
-              <button type="button" className="pg-team-head" onClick={() => toggle(m.id)} aria-expanded={!isHidden(m.id)} aria-label={`${isHidden(m.id) ? 'إظهار' : 'إخفاء'} أنشطة ${m.name}`}>
+              <button type="button" className="pg-team-head" {...(c.canPick ? press.bind(() => c.pickMember(m.id)) : {})} onClick={() => toggle(m.id)} aria-expanded={!isHidden(m.id)} aria-label={`${isHidden(m.id) ? 'إظهار' : 'إخفاء'} أنشطة ${m.name}`}>
                 <img src={m.photo ? fileUrl(m.photo) : defaultAvatar} alt="" onError={e => { e.currentTarget.src = defaultAvatar; }} />
                 <span><strong>{m.name}</strong>{m.position && <small>{m.position}</small>}</span>
                 {list.length > 0 && <em className="pg-team-count" aria-label={`${list.length} أنشطة`}>{list.length}</em>}
@@ -47,7 +52,7 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
             {isHidden(m.id) ? null : list.length === 0 ? <p className="pg-hint">لا أنشطة.</p> : (
               <div className="pg-team-list">
                 {list.map(({ e, from, to }) => {
-                  const meta = TYPE_META[e.type];
+                  const meta = typeMeta(e.type);
                   return (
                     <button
                       key={e.id}
@@ -58,7 +63,7 @@ export const TeamDay: React.FC<{ c: ProgramController; members: Member[] }> = ({
                       onClick={() => tap(e)}
                     >
                       {c.selected.includes(e.id) ? <span className="pg-chosen-mark inline" aria-hidden="true"><Check size={12} strokeWidth={3} /></span> : (() => { const st = taskStateOf(e, slots); return <span className={`pg-state st-${st.key}`} title={st.label} aria-label={st.label}><st.icon size={16} /></span>; })()}
-                      <strong>{e.title || meta.label}</strong>
+                      <strong>{e.title || meta.label}{e.title && e.type !== 'other' && <em>{meta.label}</em>}</strong>
                       <small>{from}–{to}</small>
                     </button>
                   );

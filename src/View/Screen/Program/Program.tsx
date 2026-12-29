@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Search, ChevronRight, ChevronLeft, ChevronDown, Clock, Trash2, X, Loader2, CalendarDays, CalendarSearch, Check, LayoutTemplate } from 'lucide-react';
+import { Search, Pencil, ArrowDown, ArrowUp, ChevronRight, ChevronLeft, ChevronDown, Clock, Trash2, X, Loader2, CalendarDays, CalendarSearch, Check, LayoutTemplate } from 'lucide-react';
 import { MobileSheet } from '../../Mobile/widgets/MobileSheet';
 import { TopbarSearch } from '../../widget/TopbarSearch';
 import '../../Mobile/MobileMembers/MobileMembers.css';
@@ -11,6 +11,7 @@ import { useProgram } from './ProgramController';
 import { ProgramGrid, DRAG, copying } from './ProgramGrid';
 import { EntryDialog } from './EntryDialog';
 import { SlotsDialog } from './SlotsDialog';
+import { MemberEdit } from './MemberEdit';
 import { MyDay } from './MyDay';
 import { TeamDay } from './TeamDay';
 import { ParkedTray } from './ParkedTray';
@@ -78,13 +79,17 @@ const ProgramView: React.FC<{ template?: Template; onExit?: () => void; onTempla
   }, [pickYear]);
   const chosen = c.selected.length;
 
+  const picked = c.pickedMember;
+  // The member whose information is being edited
+  const [editingMember, setEditingMember] = useState<number | null>(null);
+
   // Escape: stop choosing
   useEffect(() => {
-    if (!chosen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') c.clearSelection(); };
+    if (!chosen && picked === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') c.pickMember(null); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [chosen]); // eslint-disable-line react-hooks/exhaustive-deps -- c.clearSelection is stable in effect
+  }, [chosen, picked]); // eslint-disable-line react-hooks/exhaustive-deps -- c.pickMember only sets state
 
   const removeChosen = async (scope: DeleteScope | CancelScope) => {
     setDeleting(true);
@@ -337,9 +342,36 @@ const ProgramView: React.FC<{ template?: Template; onExit?: () => void; onTempla
     </div>
   );
 
+  // A member chosen by a long press: their information edited, or up / down, one place among those shown
+  const place = members.findIndex(x => x.id === picked);
+  const moveBy = (step: -1 | 1) => {
+    const to = members[place + step];
+    if (picked === null || !to) return;
+    c.moveMember(picked, to.id, step > 0);
+    // Kept in sight as it goes
+    window.setTimeout(() => document.querySelector(`[data-member="${picked}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60);
+  };
+  const memberBar = place >= 0 && c.canPick && (
+    <div className={`pg-select-bar ${mobile ? 'phone' : ''}`} role="toolbar" aria-label="العضو المحدد">
+      <button type="button" className="pg-select-close" onClick={() => c.pickMember(null)} aria-label="إلغاء التحديد"><X size={18} /></button>
+      <strong>{members[place].name}</strong>
+      {c.canEditMember && (
+        <button type="button" className="pg-select-edit" onClick={() => { setEditingMember(members[place].id); c.pickMember(null); }} aria-label="تعديل العضو" title="تعديل العضو">
+          <Pencil size={17} />{!mobile && 'تعديل'}
+        </button>
+      )}
+      {c.canOrder && <span className="pg-order-btns">
+        <button type="button" onClick={() => moveBy(-1)} disabled={place === 0} aria-label="طلوع" title="طلوع"><ArrowUp size={19} /></button>
+        <button type="button" onClick={() => moveBy(1)} disabled={place === members.length - 1} aria-label="هبوط" title="هبوط"><ArrowDown size={19} /></button>
+      </span>}
+    </div>
+  );
+
   const overlays = (
     <>
       {selectionBar}
+      {memberBar}
+      {editingMember !== null && <MemberEdit key={editingMember} id={editingMember} onClose={() => { setEditingMember(null); c.refresh(); }} />}
       {daySheet}
       {askingDelete && chosen > 0 && (
         <DeleteScopeDialog
@@ -370,7 +402,7 @@ const ProgramView: React.FC<{ template?: Template; onExit?: () => void; onTempla
         {c.loading && !week ? <MobileLoader text="جاري تحميل الشبكة البرامجية..." /> : body}
         {team && !tpl && <ParkedTray c={c} mobile weekEnd={days[days.length - 1] || c.date} />}
         {/* «الفترات» at the bottom, as the home page's «مهمة جديدة» (hidden while activities are chosen) */}
-        {team && c.allowed('slots') && !chosen && (
+        {team && c.allowed('slots') && !chosen && picked === null && (
           <button type="button" className="tk-fab" onClick={() => setEditingSlots(true)} aria-label="الفترات" title="الفترات"><Clock size={24} /></button>
         )}
         {overlays}

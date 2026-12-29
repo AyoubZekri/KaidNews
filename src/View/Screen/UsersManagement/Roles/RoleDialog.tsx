@@ -189,7 +189,7 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
                 <div className="rd-no-member"><UserPlus size={34} /><span>أضف عضواً إلى الدور</span></div>
               ) : (<>
               <div className="rd-all">
-                <button type="button" className={allOn ? 'on' : ''} onClick={() => setAll(!allOn)} disabled={member.focus?.self}>
+                <button type="button" className={allOn ? 'on' : ''} onClick={() => setAll(!allOn)}>
                   <span className="rd-action-check">{allOn ? <Check size={12} strokeWidth={3} /> : null}</span>
                   {allOn ? 'إلغاء الكل' : 'تحديد الكل'}
                 </button>
@@ -217,7 +217,6 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
                       <GroupLevel
                         level={level}
                         label={t(`roles_permissions.domains.${domain.key}`)}
-                        disabled={member.focus?.self}
                         onPick={l => {
                           if (l === 'part') {
                             if (level !== 'part') items.forEach(m => { handleModuleToggle(m.key, false); handleActionChange(m.key, 'view', true); });
@@ -227,7 +226,7 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
                       />
                     </h3>
                     <div className={`rd-fold ${folded.has(domain.key) ? 'closed' : ''}`}><div className="rd-fold-in"><div className="rd-fold-pad">
-                    <div className={`rd-modules ${member.focus?.self ? 'locked' : ''}`}>
+                    <div className="rd-modules">
                       {items.map((module) => {
                       const modulePerms = permsShown(module.key);
                       const isModuleActive = modulePerms.view === true;
@@ -246,7 +245,6 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
                               aria-checked={isModuleActive}
                               aria-label={label}
                               className={`rd-switch ${isModuleActive ? 'on' : ''}`}
-                              disabled={member.focus?.self}
                               onClick={() => handleModuleToggle(module.key, !isModuleActive)}
                             >
                               <i />
@@ -262,7 +260,6 @@ export const RoleDialog: React.FC<RoleDialogProps> = ({ isOpen, onClose, onSave,
                                     key={action}
                                     type="button"
                                     className={`rd-action ${on ? 'on' : ''}`}
-                                    disabled={member.focus?.self}
                                     aria-pressed={on}
                               onClick={() => handleActionChange(module.key, action, !on)}
                                   >

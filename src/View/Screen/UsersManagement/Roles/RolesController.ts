@@ -6,6 +6,7 @@ import { RoleModel, serializePermissions } from './role_model';
 import type { MemberChanges } from './useMemberPerms';
 import { confirmDelete } from '../../../shared/confirmDelete';
 import client from '../../../../core/api/client';
+import { useAuth } from '../../../../core/context/AuthContext';
 
 /** A section of the roles page */
 export interface RoleSection { id: string; name: string }
@@ -16,6 +17,8 @@ const errorText = (e: unknown, fallback: string) => {
 };
 
 export const useRolesController = () => {
+  // Saved: one's own rights may have changed, the app follows at once
+  const { refresh } = useAuth();
   const [roles, setRoles] = useState<RoleModel[]>([]);
   // Loading from the start (the page's first load shows the loader)
   const [isLoading, setIsLoading] = useState(true);
@@ -141,6 +144,7 @@ export const useRolesController = () => {
       const response = await rolesData.editRole({ id: roleToEdit.id, ...payload });
       if (response && !response.error) {
         await saveMemberPermissions(memberChanges);
+        refresh();
         fetchRoles();
         closeDialog();
       } else {
@@ -150,6 +154,7 @@ export const useRolesController = () => {
       const response = await rolesData.addRole(payload);
       if (response && !response.error) {
         await saveMemberPermissions(memberChanges);
+        refresh();
         fetchRoles();
         closeDialog();
       } else {

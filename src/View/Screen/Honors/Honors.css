@@ -1,0 +1,78 @@
+/* The loyalty and encouragement register (beside the kit) */
+
+/* Desktop form: the members' list opens over the dialog's edge */
+.tk-dialog:has(.hn-form),
+.tk-dialog:has(.hn-form) .dialog-body { overflow: visible; max-height: none; }
+.tk-dialog:has(.hn-form) .dialog-header { border-radius: 22px 22px 0 0; }
+.tk-dialog:has(.hn-form) .dialog-footer { border-radius: 0 0 22px 22px; }
+
+/* White, its fields grey: the members' list too (its own colours are inline), and the details' boxes */
+.hn-dlg .modern-form-group > div:first-of-type { background: #F3F4F6 !important; border-color: #E5E7EB !important; box-shadow: none !important; height: 50px !important; }
+.hn-dlg .hn-details .tk-card-box { background: #F3F4F6; border-color: #E5E7EB; box-shadow: none; }
+body.dark-mode .hn-dlg .modern-form-group > div:first-of-type,
+body.dark-mode .hn-dlg .hn-details .tk-card-box { background: rgba(255, 255, 255, 0.06) !important; border-color: var(--border) !important; }
+/* Phone: the screen white too */
+body:not(.dark-mode) .m-screen:has(.hn-dlg) { --ms-bg: #fff; --ms-field: #F3F4F6; }
+body:not(.dark-mode) .m-screen .tk-scope.tsk-add-dlg.hn-dlg.tk-mobile-body { --tk-field: #F3F4F6; --tk-border: #E5E7EB; }
+body:not(.dark-mode) .m-screen .tk-scope.tsk-add-dlg.hn-dlg.tk-mobile-body .tk-input,
+body:not(.dark-mode) .m-screen .tk-scope.tsk-add-dlg.hn-dlg.tk-mobile-body .ms-trigger,
+body:not(.dark-mode) .m-screen .tk-scope.tsk-add-dlg.hn-dlg.tk-mobile-body .tsk-step-opt:not(.on) { background: #F3F4F6 !important; border-color: #E5E7EB !important; box-shadow: none !important; }
+
+.hn-who { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.hn-who i {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tk-accent) 12%, transparent);
+  color: var(--tk-accent);
+}
+.hn-who b { min-width: 0; font-size: 0.95rem; font-weight: 800; white-space: normal; overflow-wrap: anywhere; color: var(--tk-text); }
+
+.tk-table td.hn-text { max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.hn-details-top { flex-direction: row; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Phone: a line as a card */
+.hn-card-text { margin: 0; color: var(--tk-text); font-size: 0.92rem; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.hn-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--tk-border); }
+.hn-card-award { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.88rem; font-weight: 800; color: var(--tk-text); overflow-wrap: anywhere; }
+.hn-card-award svg { flex-shrink: 0; color: var(--tk-accent); }
+.hn-card-side { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 8px; }
+.hn-card.tsk-picked { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--accent-bg); }
+
+/* Its cards */
+.hn-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.tk-mpage .hn-cards { grid-template-columns: 1fr; gap: 12px; padding-bottom: 96px; }
+
+.hn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid var(--tk-border);
+  background: var(--tk-card);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.hn-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--tk-accent) 35%, var(--tk-border));
+  box-shadow: 0 14px 30px -18px rgba(15, 23, 42, 0.3);
+}
+
+.hn-card-top { display: flex; align-items: center; gap: 10px; }
+.hn-card-open { cursor: pointer; }
+.hn-card-open:hover { border-color: color-mix(in srgb, var(--tk-accent, #ef4444) 40%, var(--tk-border)); }
+
+/* One line's details */
+.hn-details { display: flex; flex-direction: column; gap: 12px; }
+.hn-details-goal { margin: 0; font-size: 1rem; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--tk-text, var(--text-h)); }

@@ -17,6 +17,7 @@ export type PermissionModule =
   | 'reception'
   | 'passwords'
   | 'bag'
+  | 'honors'
   | 'feedback'
   | 'absences'
   | 'coverages'
@@ -44,6 +45,8 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
   ads: ['add', 'edit', 'pay', 'delete'],
   // «الحقيبة الرقمية»: view = its documents, links and notes; add, edit, delete
   bag: ['add', 'edit', 'delete'],
+  // «سجلّ الوفاء والتحفيز»: view = the register; add, edit, delete
+  honors: ['add', 'edit', 'delete'],
   missionOrders: ['add', 'edit', 'delete', 'print'],
   exitPermits: ['add', 'edit', 'delete', 'print'],
   correspondences: ['add', 'changeStatus', 'delete'],
@@ -83,7 +86,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
 /** The sections grouped by domain (as the sidebar), in the order the role editors show them */
 export const PERMISSION_DOMAINS: { key: string; label: string; modules: PermissionModule[] }[] = [
   // «الإدارة»: the tasks, the appointments, the program, the coverages, then the members, the advertisements, the reception desk…
-  { key: 'admin', label: 'الإدارة', modules: ['tasks', 'appointments', 'program', 'coverages', 'dailyTasks', 'members', 'reception', 'feedback', 'absences', 'ads', 'advertisersContracts', 'bag', 'passwords'] },
+  { key: 'admin', label: 'الإدارة', modules: ['tasks', 'appointments', 'program', 'coverages', 'dailyTasks', 'members', 'reception', 'feedback', 'absences', 'ads', 'advertisersContracts', 'honors', 'bag', 'passwords'] },
   { key: 'finance', label: 'المالية', modules: ['dashboard', 'payments', 'funds', 'debts', 'reports', 'transportCoffee'] },
   { key: 'equipment', label: 'العتاد', modules: ['equipment', 'equipmentOperations'] },
   { key: 'hr', label: 'الموارد البشرية', modules: ['hr'] },

@@ -23,6 +23,8 @@ export interface AppAlert {
   target: { type: 'task' | 'equipment'; id: number; space: 'personal' | 'management' };
   /** Something that happened (created, decided, replied): opening it marks it seen. Otherwise it stays while its reason holds */
   event?: boolean;
+  /** A conversation's message: on phones a notice at the top with the sound, never a line in the alerts' list */
+  chat?: boolean;
 }
 
 const snippet = (text: string | null, max = 70) => {
@@ -90,7 +92,7 @@ export const myTaskAlerts = (tasks: Task[], now = Date.now()): AppAlert[] => tas
       key: `task:msg:${t.id}:${last.at}`, kind: 'task_msg', heading: t.title,
       title: last.status ? `${say(t, 'تحولت مهمتك', 'تحولت تغطيتك')} إلى «${TASK_STATUS[last.status].label}»` : t.unread > 1 ? `${t.unread} رسائل جديدة حول ${say(t, 'مهمة', 'تغطية')}` : `رسالة جديدة حول ${say(t, 'مهمة', 'تغطية')}`,
       detail: last.body ? `${last.by ? `${last.by}: ` : ''}${snippet(last.body)}` : last.by || '',
-      tone: last.status === 'cancelled' || last.status === 'on_hold' ? 'amber' : 'blue', target, event: true,
+      tone: last.status === 'cancelled' || last.status === 'on_hold' ? 'amber' : 'blue', target, event: true, chat: !last.status,
     });
   }
   return out;
@@ -132,7 +134,7 @@ export const managerTaskAlerts = (tasks: Task[], me: string | number | undefined
       out.push({
         key: `mtask:msg:${t.id}:${t.last_message.at}`, kind: 'mgr_task_msg', heading: t.title,
         title: t.unread > 1 ? `${t.unread} رسائل من المكلّف` : 'رسالة من المكلّف',
-        detail: `${who}: ${snippet(t.last_message.body || '')}`, tone: 'blue', target, event: true,
+        detail: `${who}: ${snippet(t.last_message.body || '')}`, tone: 'blue', target, event: true, chat: true,
       });
     }
     return out;

@@ -17,6 +17,8 @@ export interface ActionsMenuItem {
 interface ActionsMenuProps {
   items: ActionsMenuItem[];
   label?: string;
+  /** Another button than ⋮ */
+  trigger?: { className: string; content: React.ReactNode };
 }
 
 const MENU_WIDTH = 220;
@@ -26,7 +28,7 @@ const GAP = 6;
  * ⋮ button that opens a list of row actions.
  * The menu is rendered in <body> with fixed positioning so scrolling table wrappers cannot clip it.
  */
-export const ActionsMenu: React.FC<ActionsMenuProps> = ({ items, label = 'الإجراءات' }) => {
+export const ActionsMenu: React.FC<ActionsMenuProps> = ({ items, label = 'الإجراءات', trigger }) => {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -103,7 +105,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({ items, label = 'الإ
       <button
         ref={buttonRef}
         type="button"
-        className={`am-trigger ${open ? 'open' : ''}`}
+        className={`${trigger?.className ?? 'am-trigger'} ${open ? 'open' : ''}`}
         onClick={() => {
           setPos(null);
           setOpen(o => !o);
@@ -113,7 +115,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({ items, label = 'الإ
         aria-expanded={open}
         title={label}
       >
-        <MoreVertical size={18} />
+        {trigger?.content ?? <MoreVertical size={18} />}
       </button>
 
       {open && createPortal(

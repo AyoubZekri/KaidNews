@@ -7,7 +7,7 @@ import './MobileMore.css';
 
 /**
  * The phone's «المزيد» (OEO's): who I am, then the pages the bottom bar has no room for, under «الإدارة»
- * (opened from the bar's last button when the pages are more than four).
+ * (opened from the bar's last button when the pages are more than five).
  */
 export const MobileMore: React.FC<{ onNavigate: (name: string) => void }> = ({ onNavigate }) => {
   const { user } = useAuth();

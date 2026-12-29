@@ -1,9 +1,13 @@
 import { STATUS_META, OVERDUE_META } from '../Tasks/taskUtils';
-import { Camera, Scissors, Send, Mic, MessageCircle, BookOpen, CalendarCheck, type LucideIcon } from 'lucide-react';
+import {
+  Camera, Scissors, Send, Mic, MessageCircle, BookOpen, CalendarCheck, GraduationCap, PenLine, AudioLines, Newspaper, Users, Megaphone,
+  PackageCheck, ClipboardList, ClipboardCheck, Hourglass, type LucideIcon,
+} from 'lucide-react';
 
 /** The activity types of «الشبكة البرامجية»: each its colour and icon (never the colour alone) */
-/** other: named by its title only (the add window asks only for it); the others: activities written before */
-export type ActivityType = 'other' | 'shoot' | 'edit' | 'publish' | 'host' | 'reply' | 'prep';
+/** As the presentation's program and its notes; other: no type (activities named by their title only) */
+export type ActivityType = 'other' | 'shoot' | 'edit' | 'publish' | 'host' | 'reply' | 'prep' | 'training' | 'writing' | 'record'
+  | 'coverage' | 'guest' | 'promo' | 'gear' | 'briefing' | 'debriefing' | 'makeup';
 
 export const TYPE_META: Record<ActivityType, { label: string; icon: LucideIcon; tone: string }> = {
   other: { label: 'نشاط', icon: CalendarCheck, tone: 'red' },
@@ -12,9 +16,24 @@ export const TYPE_META: Record<ActivityType, { label: string; icon: LucideIcon; 
   publish: { label: 'نشر', icon: Send, tone: 'blue' },
   host: { label: 'تقديم', icon: Mic, tone: 'amber' },
   reply: { label: 'رد على الرسائل', icon: MessageCircle, tone: 'teal' },
-  prep: { label: 'تحضير وتدريب', icon: BookOpen, tone: 'gray' },
+  prep: { label: 'تحضير', icon: BookOpen, tone: 'gray' },
+  training: { label: 'تدريب', icon: GraduationCap, tone: 'green' },
+  writing: { label: 'معالجة وتحرير', icon: PenLine, tone: 'cyan' },
+  record: { label: 'تسجيل', icon: AudioLines, tone: 'pink' },
+  coverage: { label: 'تغطية', icon: Newspaper, tone: 'coral' },
+  guest: { label: 'استضافة', icon: Users, tone: 'amber' },
+  promo: { label: 'فيديو إعلاني', icon: Megaphone, tone: 'pink' },
+  gear: { label: 'متابعة العتاد', icon: PackageCheck, tone: 'gray' },
+  briefing: { label: 'Briefing', icon: ClipboardList, tone: 'blue' },
+  debriefing: { label: 'Debriefing', icon: ClipboardCheck, tone: 'purple' },
+  makeup: { label: 'وقت بديل', icon: Hourglass, tone: 'green' },
 };
-export const TYPES = Object.keys(TYPE_META) as ActivityType[];
+/** An activity's type (one this version does not know: as no type) */
+export const typeMeta = (type: ActivityType) => TYPE_META[type] || TYPE_META.other;
+/** The task's nature, from the activity's type: a coverage goes out, the replies are contacts, the rest is done inside */
+export const natureOf = (type: ActivityType): 'internal' | 'external' | 'call' => (type === 'coverage' ? 'external' : type === 'reply' ? 'call' : 'internal');
+/** The types to choose from */
+export const TYPES = (Object.keys(TYPE_META) as ActivityType[]).filter(t => t !== 'other');
 
 export interface Slot { id: number; label: string; start_time: string; end_time: string }
 export interface Member { id: number; name: string; position: string | null; photo: string | null }
@@ -94,7 +113,7 @@ export const taskStateOf = (e: Entry, slots: Slot[], now = new Date()) => {
   const open = st === 'new' || st === 'in_progress' || st === 'on_hold';
   const end = new Date(`${e.date}T${placeOf(e, slots).to || '23:59'}:00`);
   if (open && end.getTime() < now.getTime()) return { key: 'overdue', label: OVERDUE_META.label, icon: OVERDUE_META.icon };
-  const meta = TYPE_META[e.type] || TYPE_META.other;
+  const meta = typeMeta(e.type);
   return { key: 'none', label: meta.label, icon: meta.icon };
 };
 
