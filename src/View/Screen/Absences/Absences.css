@@ -9,8 +9,8 @@
 .abs-dates label { display: flex; flex-direction: column; gap: 4px; }
 .abs-dates label span { font-size: .78rem; font-weight: 700; color: var(--text-muted, #64748b); }
 
-/* The list */
-.abs-reason-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 280px; font-weight: 600; color: var(--text-h, #0f172a); }
+/* The list: the reason whole, as it was written */
+.abs-reason-text { display: block; min-width: 180px; max-width: 420px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; font-weight: 600; color: var(--text-h, #0f172a); }
 .abs-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .abs-who > span { display: flex; flex-direction: column; min-width: 0; }
 .abs-who small { color: var(--text-muted, #64748b); font-size: .76rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
@@ -29,8 +29,8 @@
 .abs-row.pending td:first-child { border-inline-start: 3px solid #f59e0b; }
 
 /* Phone rows */
-.abs-row-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border, #e5e7eb); }
-.abs-note { color: var(--text-muted, #64748b); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.abs-row-foot { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border, #e5e7eb); }
+.abs-note { color: var(--text-muted, #64748b); font-size: .85rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
 
 /* The bar's «قبول» and «رفض» */
 .tsk-selbar .tsk-selbar-extra.abs-ok { background: rgba(16, 185, 129, .14); color: #059669; }
@@ -61,3 +61,4 @@
 .abs-proof-filter:hover { border-color: #ef4444; }
 .abs-proof-filter.on { border-color: #ef4444; background: rgba(239, 68, 68, .08); color: #dc2626; }
 .abs-mbar.log .abs-proof-filter { height: 48px; }
+.abs-row-foot .abs-proof { flex: none; }

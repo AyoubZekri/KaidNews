@@ -142,3 +142,8 @@ body.dark-mode .cv-mine-note { background: rgba(245, 158, 11, .1); color: #FDE68
 body.dark-mode .cvf-title span { background: rgba(239, 68, 68, .14); color: #FCA5A5; }
 body.dark-mode .cvf-file-icon { background: rgba(37, 99, 235, .15); color: #93C5FD; }
 body.dark-mode .cvf-close:hover { background: rgba(239, 68, 68, .14); color: #FCA5A5; }
+
+/* A picture dragged over the form: where it goes lights up */
+.cv-form.drop .cv-poster-empty { border-color: #EF4444; color: #EF4444; background: #FEF2F2; }
+.cv-form.drop .cv-poster-pick { outline: 2px dashed #EF4444; outline-offset: 2px; }
+body.dark-mode .cv-form.drop .cv-poster-empty { background: rgba(239, 68, 68, .12); }

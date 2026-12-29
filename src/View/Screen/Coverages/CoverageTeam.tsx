@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Plus, ChevronDown, Check } from 'lucide-react';
 import defaultAvatar from '../../../assets/AVETER.png';
 import { fileUrl } from '../../../LinkApi';
@@ -6,6 +6,8 @@ import { minutes, type Member } from '../Program/program_model';
 import { isPast } from './coverage_model';
 import { CoverageChip } from './CoverageGrid';
 import { useCoveragePress } from './useCoveragePress';
+import { useLongPress } from '../Program/useLongPress';
+import { useMemberDrag } from '../Program/useMemberDrag';
 import type { CoveragesController } from './useCoverages';
 
 /**
@@ -18,16 +20,24 @@ export const CoverageTeam: React.FC<{ c: CoveragesController; members: Member[] 
   const canAdd = c.allowed('add');
   const pressing = useCoveragePress(c);
   const [open, setOpen] = useState<Set<number>>(() => new Set());
-  const toggle = (id: number) => setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  // A member held: chosen (edited, moved with the arrows), or drawn up or down with the finger
+  const press = useLongPress();
+  const box = useRef<HTMLDivElement>(null);
+  const hold = useMemberDrag(c, box);
+  const toggle = (id: number) => {
+    if (press.consumed()) return;
+    if (c.pickedMember !== null) { c.pickMember(c.pickedMember === id ? null : id); return; }
+    setOpen(o => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  };
   return (
-    <div className="pg-team">
+    <div className="pg-team" ref={box}>
       {members.map(m => {
         const list = c.dayList.filter(cv => cv.user_id === m.id).sort((a, b) => minutes(a.from) - minutes(b.from) || a.id - b.id);
         const hidden = !open.has(m.id);
         return (
-          <article key={m.id} className={`pg-team-card ${hidden ? 'folded' : ''}`}>
+          <article key={m.id} data-member={m.id} className={`pg-team-card ${hidden ? 'folded' : ''} ${c.pickedMember === m.id ? 'picked' : ''}`}>
             <header>
-              <button type="button" className="pg-team-head" onClick={() => toggle(m.id)} aria-expanded={!hidden} aria-label={`${hidden ? 'إظهار' : 'إخفاء'} تغطيات ${m.name}`}>
+              <button type="button" className="pg-team-head" {...(c.canPick ? press.bind(() => { c.pickMember(m.id); hold(m.id); }) : {})} onClick={() => toggle(m.id)} aria-expanded={!hidden} aria-label={`${hidden ? 'إظهار' : 'إخفاء'} تغطيات ${m.name}`}>
                 <img src={m.photo ? fileUrl(m.photo) : defaultAvatar} alt="" onError={e => { e.currentTarget.src = defaultAvatar; }} />
                 <span><strong>{m.name}</strong>{m.position && <small>{m.position}</small>}</span>
                 {list.length > 0 && <em className="pg-team-count" aria-label={`${list.length} تغطيات`}>{list.length}</em>}

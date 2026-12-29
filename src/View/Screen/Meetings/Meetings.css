@@ -1,0 +1,34 @@
+/* «الاجتماعات» (beside the kit; its cards and white dialog are the honours register's) */
+
+/* The form: the day and the hour side by side; the members open in its flow, their names scroll when many */
+.mt-when { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mt-when .tk-field { min-width: 0; }
+.mt-form .mp-panel { position: static; margin-top: 6px; box-shadow: none; }
+.mt-form .mp-chips { max-height: 104px; overflow-y: auto; }
+body:not(.dark-mode) .hn-dlg .mt-form .mp-field { background: #F3F4F6; }
+
+/* The list */
+.mt-topic { max-width: 380px; }
+.mt-day { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.mt-badge { flex: none; padding: 3px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800; white-space: nowrap; background: rgba(100, 116, 139, .14); color: #64748b; }
+.mt-badge.red { background: rgba(239, 68, 68, .12); color: #dc2626; }
+.mt-badge.orange { background: rgba(245, 158, 11, .15); color: #b45309; }
+.mt-faces { display: inline-flex; align-items: center; gap: 8px; }
+.mt-faces > span { display: inline-flex; }
+.mt-faces b { font-size: .86rem; white-space: nowrap; }
+.mt-photo { width: 30px; height: 30px; flex: none; border-radius: 50%; object-fit: cover; background: var(--bg, #F3F4F6); border: 2px solid var(--card-bg, #fff); }
+.mt-faces .mt-photo + .mt-photo { margin-inline-start: -10px; }
+.mt-card-when { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: .9rem; font-weight: 700; color: var(--tk-text); }
+.mt-card-when svg, .mt-details-when svg { color: var(--tk-accent); }
+.mt-card-when svg:last-of-type { margin-inline-start: 12px; }
+
+/* Its details */
+.mt-details-when { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px 22px; font-weight: 700; }
+.mt-details-when span { display: inline-flex; align-items: center; gap: 6px; }
+.mt-details-when .mt-badge { margin-inline-start: auto; }
+.mt-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.mt-people li { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mt-people .mt-photo { width: 38px; height: 38px; }
+.mt-people span { display: flex; flex-direction: column; min-width: 0; }
+.mt-people b, .mt-people small { overflow-wrap: anywhere; }
+.mt-people small { color: var(--tk-muted, #64748b); }

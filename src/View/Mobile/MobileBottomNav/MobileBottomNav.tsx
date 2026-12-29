@@ -1,5 +1,5 @@
 import React from 'react';
-import { House, CalendarClock, CalendarRange, UsersRound, UserCog, ConciergeBell, LayoutGrid, KeyRound, Megaphone, Package, ArrowLeftRight, Banknote, Wallet, Landmark, BarChart3, PieChart, Coffee, MessageSquareWarning, BadgeDollarSign, BriefcaseBusiness, CalendarOff, Award } from 'lucide-react';
+import { House, CalendarClock, CalendarRange, UsersRound, UserCog, ConciergeBell, LayoutGrid, KeyRound, Megaphone, Package, ArrowLeftRight, Banknote, Wallet, Landmark, BarChart3, PieChart, Coffee, MessageSquareWarning, BadgeDollarSign, BriefcaseBusiness, CalendarOff, Award, Presentation } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { VISIBLE_PAGES } from '../../../core/constant/visiblePages';
 import { usePageAllowed } from '../../../core/functions/useCan';
@@ -21,6 +21,7 @@ const NAV_ITEMS: NavPage[] = [
   { name: 'Finance', label: 'المالية', icon: PieChart, color: '#ea580c' },
   { name: 'Program', label: 'الشبكة البرامجية', icon: CalendarRange, color: '#8b5cf6' },
   { name: 'Coverages', label: 'التغطيات', icon: Megaphone, color: '#f97316' },
+  { name: 'Meetings', label: 'الاجتماعات', icon: Presentation, color: '#0d9488' },
   { name: 'Absences', label: 'الغيابات', icon: CalendarOff, color: '#0891b2' },
   { name: 'Ads', label: 'الإشهارات', icon: BadgeDollarSign, color: '#7c3aed' },
   { name: 'Payments', label: 'المصاريف والمدفوعات', icon: Banknote, color: '#16a34a' },

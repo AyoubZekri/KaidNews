@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useIsMobile } from '../../../core/functions/useIsMobile';
 import { MobileLoader } from '../../Mobile/widgets/MobileLoader';
@@ -13,6 +13,7 @@ import { CoverageForm } from './CoverageForm';
 import { CoverageSelectBar } from './CoverageSelectBar';
 import { CoverageFileDialog } from './CoverageFileDialog';
 import { NoteDialog } from './EvaluateDialog';
+import { MemberBar } from '../Program/MemberBar';
 import '../../Mobile/MobileMembers/MobileMembers.css';
 import '../../shared/kit.css';
 import '../Tasks/Tasks.css';
@@ -34,6 +35,15 @@ export const Coverages: React.FC = () => {
   const q = query.trim().toLowerCase();
   const members = (c.range?.members || []).filter(m => !q || m.name.toLowerCase().includes(q));
 
+  // Escape: the member let go
+  const picked = c.pickedMember;
+  useEffect(() => {
+    if (picked === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') c.pickMember(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [picked]); // eslint-disable-line react-hooks/exhaustive-deps -- c.pickMember only sets state
+
   const noteOf = c.noteId !== null ? c.range?.data.find(x => x.id === c.noteId) : undefined;
   const nav = <WeekNav date={c.date} today={today} setDate={c.setDate} countOn={c.countOn} mobile={mobile} onDropOn={(d, id) => c.moveTo(id, d)} />;
   // Without «view»: only one's own coverages, as a list
@@ -46,6 +56,7 @@ export const Coverages: React.FC = () => {
   const overlays = (
     <>
       <CoverageSelectBar c={c} mobile={mobile} />
+      <MemberBar c={c} members={members} mobile={mobile} />
       {c.viewing && <CoverageFileDialog cv={c.viewing} onClose={() => c.setViewing(null)} />}
       {noteOf && <NoteDialog mobile={mobile} coverage={noteOf} canEdit={c.allowed('evaluate')} onSave={note => c.evaluate(noteOf.id, { note })} onClose={() => c.setNoteId(null)} />}
       {c.draft && c.range && <CoverageForm key={c.draft.coverage?.id ?? `${c.draft.user_id}-${c.draft.slot_id}`} c={c} mobile={mobile} />}

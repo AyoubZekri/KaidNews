@@ -4,7 +4,8 @@ import { DATA_CHANGED } from '../../../core/api/dataChanged';
 import { showSnackbar } from '../../../core/functions/Snacpar';
 import { useCan } from '../../../core/functions/useCan';
 import { useAuth } from '../../../core/context/AuthContext';
-import { addDays, localToday, monthWeekOf, MODEL_WEEK, type Entry, type Member, type Parked, type Slot, type Week } from './program_model';
+import { addDays, localToday, monthWeekOf, MODEL_WEEK, type Entry, type Parked, type Slot, type Week } from './program_model';
+import { inOrder, useMembersOrder } from './useMembersOrder';
 import { PARAMS_EVENT } from '../../../core/functions/router';
 
 /** ?date=YYYY-MM-DD in the address, or null */
@@ -18,13 +19,6 @@ const errorText = (e: unknown, fallback: string) => {
   return typeof msg === 'string' && msg ? msg : fallback;
 };
 const fail = (e: unknown, fallback: string) => showSnackbar('خطأ', errorText(e, fallback), '#ef4444');
-
-/** The members in this order (the ones not in it stay last) */
-const inOrder = (members: Member[], ids: number[] | null) => {
-  if (!ids) return members;
-  const place = (m: Member) => { const i = ids.indexOf(m.id); return i === -1 ? ids.length : i; };
-  return [...members].sort((a, b) => place(a) - place(b));
-};
 
 /** The add / edit window: a new activity in a cell, or one to edit */
 export type EntryDraft = { entry?: Entry; user_id?: number; slot_id?: number; span?: number; date: string };
@@ -50,11 +44,8 @@ export const useProgram = (templateId?: number) => {
   /** Activities chosen by a long press, to delete together */
   const [selected, setSelected] = useState<number[]>([]);
   const loadedFor = useRef('');
-  /** A member chosen by a long press, to move up or down */
-  const [pickedMember, setPickedMember] = useState<number | null>(null);
   // The members' new order while it is being saved: a reload meanwhile keeps it
   const order = useRef<number[] | null>(null);
-  const savingOrder = useRef(false);
 
   const load = useCallback(async (day: string) => {
     try {
@@ -93,6 +84,12 @@ export const useProgram = (templateId?: number) => {
 
   const refresh = useCallback(() => load(loadedFor.current || date), [load, date]);
 
+  const { pickedMember, setPickedMember, moveMember } = useMembersOrder({
+    members: week?.members || [], orderRef: order, refresh,
+    show: ids => setWeek(w => (w ? { ...w, members: inOrder(w.members, ids) } : w)),
+    onError: e => fail(e, 'تعذر ترتيب الأعضاء'),
+  });
+
   // Saved elsewhere (another manager, a task done): the server's change number moved
   useEffect(() => {
     let version: string | null = null;
@@ -111,7 +108,7 @@ export const useProgram = (templateId?: number) => {
   }, [refresh]);
 
   // Another day: nothing chosen any more
-  useEffect(() => { setSelected([]); setPickedMember(null); }, [date]);
+  useEffect(() => { setSelected([]); setPickedMember(null); }, [date, setPickedMember]);
 
   // A template: everything in it with the templates' right
   const allowed = (action: string) => can('program', templateId ? 'templates' : action);
@@ -247,33 +244,6 @@ export const useProgram = (templateId?: number) => {
     } catch (e) {
       patchParked(list => [p, ...list]);
       fail(e, 'تعذر حذف النشاط');
-    }
-  };
-
-  /** A member put before or after another one: shown at once, the same order for everyone */
-  const moveMember = async (id: number, target: number, after: boolean) => {
-    const ids = (week?.members || []).map(m => m.id).filter(x => x !== id);
-    const at = ids.indexOf(target);
-    if (id === target || at === -1) return;
-    ids.splice(at + (after ? 1 : 0), 0, id);
-    order.current = ids;
-    setWeek(w => (w ? { ...w, members: inOrder(w.members, ids) } : w));
-    // One save at a time: the last order asked is the last one saved
-    if (savingOrder.current) return;
-    savingOrder.current = true;
-    try {
-      let sent: number[] | null = null;
-      while (order.current && order.current !== sent) {
-        sent = order.current;
-        await client.post('/program/members/order', { ids: sent });
-      }
-      order.current = null;
-    } catch (e) {
-      order.current = null;
-      fail(e, 'تعذر ترتيب الأعضاء');
-      await refresh();
-    } finally {
-      savingOrder.current = false;
     }
   };
 

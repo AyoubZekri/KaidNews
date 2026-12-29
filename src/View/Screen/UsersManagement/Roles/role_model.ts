@@ -53,7 +53,8 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
   certificates: ['add', 'delete', 'print'],
   certificateTemplates: ['add', 'edit', 'delete'],
   visits: ['add', 'edit', 'delete'],
-  meetings: ['add', 'edit', 'delete', 'attendance'],
+  // «الاجتماعات»: everyone sees the ones they are in; view = all of them, add, edit, delete
+  meetings: ['add', 'edit', 'delete'],
   decisions: ['add', 'edit', 'delete', 'progress'],
   damageReports: ['add', 'edit', 'delete', 'print'],
   agenda: ['add', 'edit', 'delete'],
@@ -86,12 +87,12 @@ export const MODULE_ACTIONS: Record<PermissionModule, string[]> = {
 /** The sections grouped by domain (as the sidebar), in the order the role editors show them */
 export const PERMISSION_DOMAINS: { key: string; label: string; modules: PermissionModule[] }[] = [
   // «الإدارة»: the tasks, the appointments, the program, the coverages, then the members, the advertisements, the reception desk…
-  { key: 'admin', label: 'الإدارة', modules: ['tasks', 'appointments', 'program', 'coverages', 'dailyTasks', 'members', 'reception', 'feedback', 'absences', 'ads', 'advertisersContracts', 'honors', 'bag', 'passwords'] },
+  { key: 'admin', label: 'الإدارة', modules: ['tasks', 'appointments', 'program', 'coverages', 'meetings', 'dailyTasks', 'members', 'reception', 'feedback', 'absences', 'ads', 'advertisersContracts', 'honors', 'bag', 'passwords'] },
   { key: 'finance', label: 'المالية', modules: ['dashboard', 'payments', 'funds', 'debts', 'reports', 'transportCoffee'] },
   { key: 'equipment', label: 'العتاد', modules: ['equipment', 'equipmentOperations'] },
   { key: 'hr', label: 'الموارد البشرية', modules: ['hr'] },
   { key: 'docs', label: 'الإدارة والوثائق', modules: ['missionOrders', 'exitPermits', 'correspondences', 'certificates', 'certificateTemplates', 'visits'] },
-  { key: 'meetings', label: 'الإجتماعات', modules: ['meetings', 'decisions', 'damageReports'] },
+  { key: 'meetings', label: 'الإجتماعات', modules: ['decisions', 'damageReports'] },
   { key: 'monitoring', label: 'الرصد والتخطيط والتحرير', modules: ['agenda'] },
   // «إدارة النظام»: only the users and roles, the very last
   { key: 'system', label: 'إدارة النظام', modules: ['usersAndRoles'] },

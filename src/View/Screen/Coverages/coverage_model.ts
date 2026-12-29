@@ -8,7 +8,9 @@ export interface Coverage {
   date: string;
   user_id: number;
   slot_id: number;
-  /** Its slot's start and end («HH:MM») */
+  /** How many slots it covers, from its slot on */
+  span: number;
+  /** Its first slot's start and its last one's end («HH:MM») */
   from: string;
   to: string;
   /** The coverage's poster (its link), or none */
@@ -40,6 +42,9 @@ export const isImage = (link: string | null | undefined) => !!link && /\.(jpe?g|
 /** What can be attached: a picture or a document */
 export const ATTACH_ACCEPT = 'image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt';
 
+/** What the server takes: its type, and 20 MB at most */
+export const canAttach = (f: File) => /\.(jpe?g|png|webp|gif|pdf|docx?|xlsx?|pptx?|txt)$/i.test(f.name) && f.size <= 20 * 1024 * 1024;
+
 /** A coverage dragged (to another cell, or another day) */
 export const COVERAGE_DRAG = 'application/x-kn-coverage';
 
@@ -47,6 +52,10 @@ export type CoverageStatus = 'in_progress' | 'done' | 'cancelled';
 
 /** A coverage's cell: a new one there, or one being edited */
 export interface CoverageDraft {
+  /** Several cells taken together */
+  span?: number;
+  /** A picture dropped on the cell from the computer: only its name is asked */
+  poster?: File;
   coverage?: Coverage;
   date: string;
   user_id: number;

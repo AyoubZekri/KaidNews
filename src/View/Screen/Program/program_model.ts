@@ -92,10 +92,25 @@ export const shortDate = (iso: string) => { const [, m, d] = iso.split('-'); ret
 export const dayName = (iso: string, from: string) => WEEK_DAYS[Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000)] || '';
 
 /** An activity's place: its first slot's index and its time (start of the first slot → end of the last) */
-export const placeOf = (e: Entry, slots: Slot[]) => {
+export const placeOf = (e: Pick<Entry, 'slot_id' | 'span'>, slots: Slot[]) => {
   const start = Math.max(0, slots.findIndex(s => s.id === e.slot_id));
   const end = Math.min(slots.length - 1, start + Math.max(1, e.span) - 1);
   return { start, end, from: slots[start]?.start_time || '', to: slots[end]?.end_time || '' };
+};
+
+/** A member's activities (or coverages) in lanes: two at the same time sit one under the other */
+export const lanesOf = <T extends Pick<Entry, 'slot_id' | 'span'>>(entries: T[], slots: Slot[]) => {
+  const lanes: { end: number }[][] = [];
+  const placed = entries
+    .map(e => ({ e, ...placeOf(e, slots) }))
+    .sort((a, b) => a.start - b.start || b.end - a.end)
+    .map(p => {
+      let lane = lanes.findIndex(l => l.every(x => x.end < p.start));
+      if (lane === -1) { lanes.push([]); lane = lanes.length - 1; }
+      lanes[lane].push({ end: p.end });
+      return { ...p, lane };
+    });
+  return { placed, count: Math.max(1, lanes.length) };
 };
 
 /** «HH:MM» → minutes of the day */

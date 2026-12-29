@@ -7,7 +7,7 @@ import { dueText as taskDueText, isOpen as taskOpen, STATUS_META as TASK_STATUS,
  */
 export type TaskAlertKind = 'task_new' | 'task_alert' | 'task_due' | 'task_late' | 'task_msg'
   | 'mgr_task_alert' | 'mgr_task_due' | 'mgr_task_urgent' | 'mgr_task_late' | 'mgr_task_msg';
-export type AlertKind = TaskAlertKind | 'equipment_back';
+export type AlertKind = TaskAlertKind | 'equipment_back' | 'absence_new' | 'absence_yes' | 'absence_no' | 'honor_meeting';
 
 export interface AppAlert {
   /** Changes when the reason or the deadline changes, so a new alert reopens a minimized stack */
@@ -19,8 +19,8 @@ export interface AppAlert {
   detail: string;
   tone: 'red' | 'amber' | 'blue' | 'violet';
   /** Where a click leads (a disciplinary action: in the member's personal space, or in the management space) */
-  /** Where a click leads: the task, on the home page; the loan's details, on the operations' page */
-  target: { type: 'task' | 'equipment'; id: number; space: 'personal' | 'management' };
+  /** Where a click leads: the task, on the home page; the loan's details, on the operations' page; the absences' page; the honours register */
+  target: { type: 'task' | 'equipment' | 'absence' | 'honor'; id: number; space: 'personal' | 'management' };
   /** Something that happened (created, decided, replied): opening it marks it seen. Otherwise it stays while its reason holds */
   event?: boolean;
   /** A conversation's message: on phones a notice at the top with the sound, never a line in the alerts' list */
@@ -154,5 +154,40 @@ export const equipmentAlerts = (loans: DueLoan[], now = Date.now()): AppAlert[] 
     key: `equip:back:${l.id}:${l.due_back}`, kind: 'equipment_back' as const, heading: l.external_name, title: 'حان إرجاع عتاد',
     detail: [snippet(l.items), l.due_back.replace(/-/g, '/')].filter(Boolean).join(' · '), tone: 'red' as const,
     target: { type: 'equipment' as const, id: l.id, space: 'management' as const },
+  }];
+});
+
+/** The absence requests waiting (for who answers), and the answers to one's own (GET /absences/alerts) */
+export interface AbsenceLine { id: number; name: string; reason: string; days: string }
+export interface AbsenceNews { requests: AbsenceLine[]; answers: (AbsenceLine & { status: 'approved' | 'rejected'; at: number })[] }
+
+/** A request stays until it is answered; an answer until it is opened */
+export const absenceAlerts = ({ requests, answers }: AbsenceNews): AppAlert[] => [
+  ...requests.map(a => ({
+    key: `absence:new:${a.id}`, kind: 'absence_new' as const, heading: a.name, title: 'طلب غياب جديد',
+    detail: `${a.days} · ${snippet(a.reason)}`, tone: 'amber' as const, target: { type: 'absence' as const, id: a.id, space: 'management' as const },
+  })),
+  ...answers.map(a => ({
+    key: `absence:answer:${a.id}:${a.at}`, kind: a.status === 'approved' ? 'absence_yes' as const : 'absence_no' as const, heading: a.days,
+    title: a.status === 'approved' ? 'تم قبول طلب غيابك' : 'تم رفض طلب غيابك', detail: snippet(a.reason),
+    tone: a.status === 'approved' ? 'blue' as const : 'red' as const, event: true, target: { type: 'absence' as const, id: a.id, space: 'personal' as const },
+  })),
+];
+
+/** A meeting as the honours register's reminder reads it */
+export interface HonorMeeting { id: number; topic: string; date: string; time: string }
+
+/** «سجلّ الوفاء والتحفيز» at every meeting (for who sees the register): a day before, an hour before, then during it (two hours) */
+export const honorMeetingAlerts = (meetings: HonorMeeting[], now = Date.now()): AppAlert[] => meetings.flatMap(m => {
+  const [y, mo, d] = (m.date || '').slice(0, 10).split('-').map(Number);
+  const [h, mi] = (m.time || '').split(':').map(Number);
+  const start = new Date(y, mo - 1, d, h, mi).getTime();
+  if (Number.isNaN(start) || start - now > 24 * 3600 * 1000 || now - start >= 2 * 3600 * 1000) return [];
+  const stage = start <= now ? 'live' : start - now <= 3600 * 1000 ? 'hour' : 'day';
+  const say = { live: 'الاجتماع جارٍ الآن', hour: 'اجتماع خلال ساعة', day: 'اجتماع قريب' }[stage];
+  return [{
+    key: `honor:${stage}:${m.id}:${m.date}:${m.time}`, kind: 'honor_meeting' as const, heading: m.topic, title: `سجلّ الوفاء والتحفيز: ${say}`,
+    detail: `${m.date.slice(0, 10).replace(/-/g, '/')} ${m.time.slice(0, 5)} · ${stage === 'live' ? 'سجّل التكريمات' : 'حضّر التكريمات'}`,
+    tone: stage === 'day' ? 'amber' as const : 'red' as const, target: { type: 'honor' as const, id: m.id, space: 'management' as const },
   }];
 });

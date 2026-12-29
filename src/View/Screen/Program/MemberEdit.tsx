@@ -1,4 +1,6 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { Loader2 } from 'lucide-react';
 import { useUsersController } from '../UsersManagement/Users/UsersController';
 import { MemberForm } from '../UsersManagement/Users/MemberForm';
 import '../UsersManagement/Users/Users.css';
@@ -18,5 +20,7 @@ export const MemberEdit: React.FC<{ id: number; onClose: () => void }> = ({ id, 
     opened.current = true;
     controller.openEditDialog(user);
   }, [controller.isLoading, controller.isFormOpen]); // eslint-disable-line react-hooks/exhaustive-deps -- when the list comes, then when the form closes
-  return controller.isFormOpen ? <MemberForm controller={controller} noAccount /> : null;
+  if (controller.isFormOpen) return <MemberForm controller={controller} noAccount />;
+  // Their information is on its way
+  return controller.isLoading ? createPortal(<div className="pg-member-wait" role="status" aria-label="جاري التحميل"><Loader2 size={34} className="tk-spin" /></div>, document.body) : null;
 };

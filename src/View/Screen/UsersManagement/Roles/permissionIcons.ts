@@ -3,7 +3,7 @@ import {
   ListChecks, FileX, CalendarDays, Shield, ClipboardList, Plus, Pencil, Trash2, Printer, Search, Eye, CheckCircle,
   ClipboardCheck, Target, ListPlus, FilePen, House, CalendarClock, CalendarCog, Clock, Mic, MessagesSquare, Power, Hourglass,
   ConciergeBell, UserPlus, KeyRound, Package, ArrowLeftRight, Undo2, Banknote, Wallet, Landmark, BarChart3, HandCoins, PieChart, History, Coffee, MessageSquareWarning, Reply,
-  CalendarOff, CheckCheck,
+  CalendarOff, CheckCheck, Presentation,
 } from 'lucide-react';
 import type { PermissionModule } from './role_model';
 
@@ -27,7 +27,7 @@ export const MODULE_ICONS: Record<PermissionModule, PermissionIcon> = {
   certificates: Award,
   certificateTemplates: LayoutTemplate,
   visits: CalendarCheck,
-  meetings: Briefcase,
+  meetings: Presentation,
   decisions: ListChecks,
   damageReports: FileX,
   agenda: CalendarDays,
